@@ -137,12 +137,21 @@ jobs:
           CONTENT_SHA: ${{ steps.content.outputs.sha }}
         run: |
           set -euo pipefail
-          # 配置 SSH key
+          # 配置 SSH key + 让 github.com 走这个 key
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$HEART_DEPLOY_KEY" > ~/.ssh/heart_deploy_key
           chmod 600 ~/.ssh/heart_deploy_key
           ssh-keyscan -H github.com >> ~/.ssh/known_hosts
+          # 关键：配置 SSH 让 git@github.com 用 heart_deploy_key，
+          # 否则默认 SSH 不会自动用这个 key，导致 Permission denied (publickey)。
+          cat > ~/.ssh/config <<'SSHCFG'
+          Host github.com
+            HostName github.com
+            IdentityFile ~/.ssh/heart_deploy_key
+            IdentitiesOnly yes
+          SSHCFG
+          chmod 600 ~/.ssh/config
 
           # clone heart 仓 deploy 分支
           rm -rf /tmp/heart-deploy
