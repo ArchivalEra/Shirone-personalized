@@ -1,17 +1,19 @@
 import {
 	MC_SPECS,
 	MC_STYLES,
+	type McScheme,
 	type McSpec,
 	type McStyle,
+	normalizeMcStyle,
 	resolveScheme,
 } from "@utils/mc-utils";
-import { getDefaultSpec, getDefaultStyle } from "@/config";
+import { getDefaultSpec, getDefaultStyle, siteConfig } from "@/config";
 
 const STYLE_KEY = "mc-style";
 const SPEC_KEY = "mc-spec";
 
 /** CSS custom-property names emitted for each M3/M3E role. */
-const ROLE_TO_CSS: Record<string, string> = {
+export const ROLE_TO_CSS: Record<string, string> = {
 	primary: "--mc-primary",
 	onPrimary: "--mc-on-primary",
 	primaryContainer: "--mc-primary-container",
@@ -66,7 +68,7 @@ const ROLE_TO_CSS: Record<string, string> = {
 };
 
 export function isMcStyle(v: string): v is McStyle {
-	return (MC_STYLES as readonly string[]).includes(v);
+	return MC_STYLES.some((s) => s.toLowerCase() === v.trim().toLowerCase());
 }
 
 export function isMcSpec(v: string): v is McSpec {
@@ -74,23 +76,51 @@ export function isMcSpec(v: string): v is McSpec {
 }
 
 export function getStyle(): McStyle {
+	if (siteConfig.themeColor.fixed) {
+		return normalizeMcStyle(getDefaultStyle());
+	}
 	const stored = localStorage.getItem(STYLE_KEY);
-	return stored && isMcStyle(stored) ? stored : (getDefaultStyle() as McStyle);
+	return stored && isMcStyle(stored) ? normalizeMcStyle(stored) : (getDefaultStyle() as McStyle);
 }
 
 export function getSpec(): McSpec {
+	if (siteConfig.themeColor.fixed) {
+		return getDefaultSpec() as McSpec;
+	}
 	const stored = localStorage.getItem(SPEC_KEY);
 	return stored && isMcSpec(stored) ? stored : (getDefaultSpec() as McSpec);
 }
 
 export function setStyle(style: McStyle): void {
+	if (siteConfig.themeColor.fixed) return;
 	localStorage.setItem(STYLE_KEY, style);
 	applyCurrentScheme();
 }
 
 export function setSpec(spec: McSpec): void {
+	if (siteConfig.themeColor.fixed) return;
 	localStorage.setItem(SPEC_KEY, spec);
 	applyCurrentScheme();
+}
+
+/**
+ * Generate inline SSR CSS rules for both light and dark themes based on given seed parameters.
+ */
+export function generateSchemeCss(
+	hue: number,
+	style: McStyle,
+	spec: McSpec,
+): string {
+	const light = resolveScheme(hue, false, style, spec);
+	const dark = resolveScheme(hue, true, style, spec);
+
+	const toRules = (scheme: McScheme) =>
+		Object.entries(ROLE_TO_CSS)
+			.map(([role, cssVar]) => (scheme[role] ? `${cssVar}:${scheme[role]};` : ""))
+			.filter(Boolean)
+			.join("");
+
+	return `:root{${toRules(light)}}:root.dark{${toRules(dark)}}`;
 }
 
 /**

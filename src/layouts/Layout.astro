@@ -55,6 +55,8 @@ const canonicalUrl = Astro.site
 	: Astro.url;
 
 const configHue = siteConfig.themeColor.hue;
+const isFixedColor = Boolean(siteConfig.themeColor.fixed);
+
 const lightTheme =
 	expressiveCodeConfig.lightTheme ?? expressiveCodeConfig.theme;
 const darkTheme = expressiveCodeConfig.darkTheme ?? expressiveCodeConfig.theme;
@@ -136,7 +138,7 @@ const hasMonoFont =
 			/>
 		))}
 
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled}}>
+		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, isFixedColor, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled}}>
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			let isDark = false;
 			switch (theme) {
@@ -157,7 +159,14 @@ const hasMonoFont =
 			}
 
 			document.documentElement.setAttribute('data-theme', isDark ? darkTheme : lightTheme);
-			const hue = localStorage.getItem('hue') || configHue;
+			if (isFixedColor) {
+				try {
+					localStorage.removeItem('hue');
+					localStorage.removeItem('mc-style');
+					localStorage.removeItem('mc-spec');
+				} catch (e) {}
+			}
+			const hue = isFixedColor ? configHue : (localStorage.getItem('hue') || configHue);
 			document.documentElement.style.setProperty('--hue', hue);
 			if (localStorage.getItem('mc-motion') === 'reduced') {
 				document.documentElement.classList.add('motion-reduced');
@@ -261,6 +270,7 @@ const hasMonoFont =
 <script>
 import { initLastUpdatedNotices } from "../utils/last-updated-notice";
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
+import { applyCurrentScheme } from "../utils/theme-utils";
 import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
 import { copyPageLink } from "../utils/copy-page-link";
 
@@ -285,6 +295,7 @@ function loadHue() { setHue(getHue()); }
 function init() {
 	loadTheme();
 	loadHue();
+	applyCurrentScheme();
 }
 init();
 initLastUpdatedNotices();

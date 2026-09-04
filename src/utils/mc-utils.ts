@@ -26,23 +26,15 @@ import {
 	SchemeVibrant,
 } from "@material/material-color-utilities";
 
-/** Palette style — mirrors `com.materialkolor.PaletteStyle`. */
-export const MC_STYLES = [
-	"tonalSpot",
-	"vibrant",
-	"content",
-	"expressive",
-	"rainbow",
-	"fruitSalad",
-	"monochrome",
-	"neutral",
-	"fidelity",
-] as const;
-export type McStyle = (typeof MC_STYLES)[number];
-
-/** Design spec version — mirrors `ColorSpec.SpecVersion`. */
-export const MC_SPECS = ["2021", "2025"] as const;
-export type McSpec = (typeof MC_SPECS)[number];
+export {
+	isMcSpec,
+	isMcStyle,
+	MC_SPECS,
+	MC_STYLES,
+	type McSpec,
+	type McStyle,
+	normalizeMcStyle,
+} from "../constants/mc-styles.ts";
 
 /** Hue used by the dynamic engine's seed (mid-tone, medium chroma). */
 const SEED_CHROMA = 60;
@@ -167,13 +159,14 @@ function initRoleMap(colors: MaterialDynamicColors) {
 
 /** Build the DynamicScheme for a style. */
 function buildScheme(
-	style: McStyle,
+	style: string,
 	isDark: boolean,
 	seed: number,
 	spec: McSpec,
 ): DynamicScheme {
 	const hct = Hct.fromInt(seed);
-	switch (style) {
+	const normalized = normalizeMcStyle(style);
+	switch (normalized) {
 		case "content":
 			return new SchemeContent(hct, isDark, 0, spec);
 		case "expressive":

@@ -109,7 +109,7 @@ const site: DeepPartial<SiteConfig> = {
 	themeColor: {
 		hue: 85,
 		fixed: true,
-		style: "Vibrant",
+		style: "vibrant",
 	},
 	texture: {
 		defaultPreset: "none",

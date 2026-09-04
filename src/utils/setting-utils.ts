@@ -110,17 +110,29 @@ export function setWallpaperMode(mode: WallpaperMode): void {
 }
 
 export function getDefaultHue(): number {
-	const fallback = "250";
+	const fallback = siteConfig.themeColor.hue ?? 250;
 	const configCarrier = document.getElementById("config-carrier");
-	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
+	return Number.parseInt(configCarrier?.dataset.hue || String(fallback), 10);
 }
 
 export function getHue(): number {
+	if (siteConfig.themeColor.fixed) {
+		return getDefaultHue();
+	}
 	const stored = localStorage.getItem("hue");
 	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
 }
 
 export function setHue(hue: number): void {
+	if (siteConfig.themeColor.fixed) {
+		const target = getDefaultHue();
+		const r = document.querySelector(":root") as HTMLElement;
+		if (r) {
+			r.style.setProperty("--hue", String(target));
+		}
+		applyCurrentScheme();
+		return;
+	}
 	localStorage.setItem("hue", String(hue));
 	const r = document.querySelector(":root") as HTMLElement;
 	if (!r) {

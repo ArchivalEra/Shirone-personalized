@@ -3,6 +3,7 @@ import type {
 	ResolvedTextureOptions,
 	TextureConfig,
 } from "@/types/textureConfig";
+import { normalizeMcStyle } from "../constants/mc-styles.ts";
 import { withUserConfig } from "../utils/config-overlay.ts";
 
 /**
@@ -171,7 +172,7 @@ export function resolveTextureOptions(
 
 /** 站点默认配色风格（访客未做选择时的回退值） */
 export function getDefaultStyle(): string {
-	return siteConfig.themeColor.style;
+	return normalizeMcStyle(siteConfig.themeColor.style);
 }
 
 /** 站点默认 Color Spec（2021 / 2025） */
