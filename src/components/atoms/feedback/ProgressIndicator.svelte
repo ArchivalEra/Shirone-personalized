@@ -1,3 +1,7 @@
+<script module lang="ts">
+let clipSeq = 0;
+</script>
+
 <script lang="ts">
 /**
  * M3E ProgressIndicator — 进度指示原子（官方 ProgressIndicator.kt / WavyProgressIndicator.kt 移植）。
@@ -39,6 +43,8 @@ import {
 	cubicBezier,
 } from "@utils/wavy-progress";
 import { untrack } from "svelte";
+
+const clipId = `pi-wavy-clip-${++clipSeq}`;
 
 let {
 	variant = "linear",
@@ -142,6 +148,7 @@ const wavyLinearPathD = $derived(
 		WAVY_LINEAR_H,
 		strokeWidth,
 		wavyAmp,
+		determinate ? -wavyLinearWaveLength : 0,
 	),
 );
 // pathLength=100 归一化：1px 宽度对应的归一化长度
@@ -298,18 +305,22 @@ const wavyStarD = $derived(
 	        aria-valuenow={determinate ? pct : undefined}
 	        aria-valuemin={determinate ? 0 : undefined}
 	        aria-valuemax={determinate ? 100 : undefined}
-	        style={`--pi-color: ${color}; --pi-track: ${trackColor}; --pi-wave-len: ${-wavyLinearShiftPx}; --pi-wave-dur: ${wavyLinearFlowMs}ms; --pi-wave-shift: ${-wavyLinearWaveLength}px`}
+	        style={`--pi-color: ${color}; --pi-track: ${trackColor}; --pi-wave-dur: ${wavyLinearFlowMs}ms; --pi-wave-shift: ${-wavyLinearWaveLength}px`}
 	    >
 	        {#if determinate}
 	            <svg class="m3-progress__wavy-svg" viewBox={`0 0 ${resolvedWidth} 10`} width="100%" height="10">
+	                <defs>
+	                    <clipPath id={clipId}>
+	                        <rect x="0" y="0" width={wavyLinearHeadPx} height="10" />
+	                    </clipPath>
+	                </defs>
 	                {#if wavyLinearTrackX2 > wavyLinearTrackX1}
 	                    <line x1={wavyLinearTrackX1} x2={wavyLinearTrackX2} y1="5" y2="5" stroke={trackColor} stroke-width={strokeWidth} stroke-linecap={strokeCap}></line>
 	                {/if}
 	                {#if progress > 0}
-	                    <g class="m3-progress__wavy-group">
-	                        <path class:m3-progress__wavy-flow={wavyAmp > 0} d={wavyLinearPathD} pathLength={wavyLinearPathW}
-	                              fill="none" stroke={color} stroke-width={strokeWidth} stroke-linecap={strokeCap}
-	                              stroke-dasharray={`${wavyLinearHeadPx} ${wavyLinearPathW}`}></path>
+	                    <g class="m3-progress__wavy-group" clip-path={`url(#${clipId})`}>
+	                        <path class:m3-progress__wavy-flow={wavyAmp > 0} d={wavyLinearPathD}
+	                              fill="none" stroke={color} stroke-width={strokeWidth} stroke-linecap={strokeCap}></path>
 	                    </g>
 	                {/if}
 	            </svg>
@@ -692,12 +703,10 @@ const wavyStarD = $derived(
             pointer-events: none
             transition: left var(--m3e-duration-short) var(--m3e-easing-standard)
 
-        /* determinate 波流动画：官方段 [s, head+s] 平移 -s 组合——dashoffset 前移一个波长
-           同时 translateX 左移一个波长（同时长同步），波浪连续填满 [0, head]，波峰自头部向尾部（左）流动，无空隙 */
+        /* determinate 波流动画：由 clipPath 严格限制有效显示窗口 [0, head]，
+           路径通过 -wavelength 的 translateX 平移流动，周期完全无缝重合，左边界绝无溢出与闪烁 */
         .m3-progress__wavy-flow
-            animation:
-                m3-progress-wavy-flow-dash var(--pi-wave-dur) linear infinite,
-                m3-progress-wavy-shift var(--pi-wave-dur) linear infinite
+            animation: m3-progress-wavy-shift var(--pi-wave-dur) linear infinite
 
         /* indeterminate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
         .m3-progress__wavy-shift
@@ -844,14 +853,7 @@ const wavyStarD = $derived(
         animation-timing-function: linear
     100%
         transform: rotate(1350deg)
-/* linear wavy 波流动画：dashoffset 平移一个波长（--pi-wave-len 负值，normalized 单位） */
-@keyframes m3-progress-wavy-flow-dash
-    from
-        stroke-dashoffset: 0
-    to
-        stroke-dashoffset: var(--pi-wave-len)
-
-/* linear wavy indeterminate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
+/* linear wavy indeterminate & determinate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
 @keyframes m3-progress-wavy-shift
     from
         transform: translateX(0)
