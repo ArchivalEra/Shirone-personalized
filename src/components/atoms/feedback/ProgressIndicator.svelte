@@ -1,7 +1,3 @@
-<script module lang="ts">
-let clipSeq = 0;
-</script>
-
 <script lang="ts">
 /**
  * M3E ProgressIndicator — 进度指示原子（官方 ProgressIndicator.kt / WavyProgressIndicator.kt 移植）。
@@ -43,8 +39,6 @@ import {
 	cubicBezier,
 } from "@utils/wavy-progress";
 import { untrack } from "svelte";
-
-const clipId = `pi-wavy-clip-${++clipSeq}`;
 
 let {
 	variant = "linear",
@@ -138,19 +132,11 @@ const wavyLinearWaveLength = $derived(
 const wavyLinearWaveSpeed = $derived(
 	waveSpeed > 0 ? waveSpeed : wavyLinearWaveLength,
 );
+// 实例级唯一 clipId，供 determinate wavy linear 模式裁切可视区域
+const clipId = `pi-wavy-clip-${Math.random().toString(36).slice(2, 9)}`;
+
 // 全宽路径 = 容器宽 + 左右各 2 个波长余量（官方 widthWithExtraPhase）
 const wavyLinearPathW = $derived(resolvedWidth + wavyLinearWaveLength * 2);
-// 振幅 0..1 直接重建路径（官方 scaleY 近似：controlY 按振幅缩放，stroke 保持 4dp）
-const wavyLinearPathD = $derived(
-	buildLinearWavePath(
-		wavyLinearPathW,
-		wavyLinearWaveLength,
-		WAVY_LINEAR_H,
-		strokeWidth,
-		wavyAmp,
-		determinate ? -wavyLinearWaveLength : 0,
-	),
-);
 // pathLength=100 归一化：1px 宽度对应的归一化长度
 const wavyLinearUnitsPerPx = $derived(100 / wavyLinearPathW);
 const wavyCapW = $derived(strokeCap === "butt" ? 0 : strokeWidth / 2);
@@ -276,6 +262,18 @@ $effect(() => {
 	wavyAmpJob = requestAnimationFrame(step);
 	return cleanup;
 });
+
+// wavy linear 波浪路径（随振幅更新；determinate 模式向左预留一个波长以消除平移闪烁）
+const wavyLinearPathD = $derived(
+	buildLinearWavePath(
+		wavyLinearPathW,
+		wavyLinearWaveLength,
+		WAVY_LINEAR_H,
+		strokeWidth,
+		wavyAmp,
+		determinate ? -wavyLinearWaveLength : 0,
+	),
+);
 
 // wavy circular 星形路径（随振幅 morph）
 const wavyStarD = $derived(
@@ -703,8 +701,7 @@ const wavyStarD = $derived(
             pointer-events: none
             transition: left var(--m3e-duration-short) var(--m3e-easing-standard)
 
-        /* determinate 波流动画：由 clipPath 严格限制有效显示窗口 [0, head]，
-           路径通过 -wavelength 的 translateX 平移流动，周期完全无缝重合，左边界绝无溢出与闪烁 */
+        /* determinate 波流动画：单一路水平平移，周期无缝衔接，由 clipPath 物理限定可视宽度 */
         .m3-progress__wavy-flow
             animation: m3-progress-wavy-shift var(--pi-wave-dur) linear infinite
 
@@ -853,7 +850,7 @@ const wavyStarD = $derived(
         animation-timing-function: linear
     100%
         transform: rotate(1350deg)
-/* linear wavy indeterminate & determinate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
+/* linear wavy indeterminate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
 @keyframes m3-progress-wavy-shift
     from
         transform: translateX(0)
