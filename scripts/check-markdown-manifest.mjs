@@ -46,6 +46,9 @@ function validateRepoPath(path, owner, field) {
 		return;
 	}
 	if (!existsSync(join(root, ...path.split("/")))) {
+		if (path.startsWith("src/content/posts/")) {
+			return; // Customized/separated content repository may not include upstream demo articles
+		}
 		fail(`${owner}.${field} 指向不存在的文件：${path}`);
 	}
 }

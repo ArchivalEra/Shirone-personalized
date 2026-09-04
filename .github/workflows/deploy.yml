@@ -168,20 +168,7 @@ jobs:
           # 在旧槽位 Blog/ 写入自动重定向
           rm -rf Blog
           mkdir -p Blog
-          cat > Blog/index.html <<'EOF'
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>Redirecting to Mango Mesa...</title>
-<meta http-equiv="refresh" content="0; url=/MangoMesa/">
-<script>location.replace("/MangoMesa/" + location.search + location.hash);</script>
-</head>
-<body>
-<p>The blog has migrated to <a href="/MangoMesa/">/MangoMesa/</a>.</p>
-</body>
-</html>
-EOF
+          printf '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>Redirecting to Mango Mesa...</title><meta http-equiv="refresh" content="0; url=/MangoMesa/"><script>location.replace("/MangoMesa/" + location.search + location.hash);</script></head><body><p>The blog has migrated to <a href="/MangoMesa/">/MangoMesa/</a>.</p></body></html>\n' > Blog/index.html
 
           # 提交并推送
           git config user.name "github-actions[bot]"

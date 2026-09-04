@@ -109,6 +109,7 @@ for (const entry of entries) {
 	for (const rel of extractRepoPaths(content)) {
 		pathCount += 1;
 		if (!existsSync(join(root, ...rel.split("/")))) {
+			if (rel.startsWith("src/content/")) continue;
 			fail(`${entry.name}/SKILL.md 引用了不存在的路径：${rel}`);
 		}
 	}
