@@ -609,8 +609,10 @@ const llms: DeepPartial<LlmsConfig> = {
 
 // config/umami.yaml
 const umami: DeepPartial<UmamiConfig> = {
-	enable: false,
-	shareUrl: "",
+	enable: true,
+	shareUrl: "https://cloud.umami.is/share/BywgdGzJ6ra6T7Pb",
+	websiteId: "d631deee-65eb-49f6-877b-d8cbd5be6573",
+	scriptUrl: "https://cloud.umami.is/script.js",
 };
 
 // config/nav-bar.yaml
@@ -633,11 +635,6 @@ const navBar: NavBarConfigOverride = {
 			icon: "material-symbols:train-outline-rounded",
 			url: "https://isui.ren/Bahnhof/",
 			external: true,
-		},
-		{
-			name: "Song-wall",
-			icon: "material-symbols:library-music-outline-rounded",
-			url: "/song-wall/",
 		},
 		{
 			preset: "Compass",
