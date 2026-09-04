@@ -198,14 +198,23 @@ const article: DeepPartial<ArticleConfig> = {
 
 // config/comment.yaml
 const comment: DeepPartial<CommentConfig> = {
-	enable: false,
-	provider: "none",
-	lazy: true,
-	twikoo: {
-		envId: "",
-		scriptUrl: "https://cdn.jsdelivr.net/npm/twikoo@1.7.19/dist/twikoo.min.js",
-		lang: "auto",
-		placeholder: "Share your thoughts...",
+	enable: true,
+	provider: "giscus",
+	lazy: false,
+	giscus: {
+		repo: "ArchivalEra/isui.ren-Blog-discussion",
+		repoId: "R_kgDOUOGRWw",
+		category: "Announcements",
+		categoryId: "DIC_kwDOUOGRW84DE22u",
+		mapping: "pathname",
+		strict: false,
+		reactionsEnabled: true,
+		emitMetadata: false,
+		inputPosition: "top",
+		theme: "light",
+		darkTheme: "transparent_dark",
+		lang: "zh-CN",
+		loading: "eager",
 	},
 };
 

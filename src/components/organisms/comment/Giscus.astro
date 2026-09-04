@@ -1,0 +1,180 @@
+---
+import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { CommentContext, GiscusConfig } from "@/types/commentConfig";
+
+interface Props {
+	context: CommentContext;
+	config: GiscusConfig;
+	lazy?: boolean;
+}
+
+const { context, config, lazy = false } = Astro.props;
+const resolvedLang =
+	config.lang === "auto" ? context.language : config.lang ?? "zh-CN";
+---
+
+<div
+	class="shirone-giscus-wrapper relative min-h-[160px] w-full"
+	data-giscus-repo={config.repo}
+	data-giscus-repo-id={config.repoId}
+	data-giscus-category={config.category}
+	data-giscus-category-id={config.categoryId}
+	data-giscus-mapping={config.mapping ?? "pathname"}
+	data-giscus-term={config.term ?? ""}
+	data-giscus-strict={config.strict ? "1" : "0"}
+	data-giscus-reactions-enabled={config.reactionsEnabled ? "1" : "0"}
+	data-giscus-emit-metadata={config.emitMetadata ? "1" : "0"}
+	data-giscus-input-position={config.inputPosition ?? "top"}
+	data-giscus-theme={config.theme ?? "light"}
+	data-giscus-dark-theme={config.darkTheme ?? "transparent_dark"}
+	data-giscus-lang={resolvedLang}
+	data-giscus-lazy={lazy ? "true" : "false"}
+>
+	<!-- 加载指示器 -->
+	<div
+		class="giscus-skeleton flex min-h-32 w-full flex-col items-center justify-center gap-3 py-6 text-sm text-[var(--on-surface-variant)]"
+		role="status"
+	>
+		<span aria-hidden="true">
+			<LoadingIndicator client:visible />
+		</span>
+		<span>{i18n(I18nKey.commentsLoading)}</span>
+	</div>
+
+	<!-- Giscus iframe 注入容器 -->
+	<div class="giscus-frame-container w-full min-h-[120px]"></div>
+
+	<!-- 无 JavaScript 降级提示 -->
+	<noscript>
+		<div class="p-4 rounded-[var(--shape-corner-m)] bg-[var(--surface-container-high)] text-[var(--on-surface-variant)] text-sm text-center">
+			{i18n(I18nKey.commentsRequiresJavaScript)}
+		</div>
+	</noscript>
+</div>
+
+<script>
+	function getCurrentTheme(lightTheme: string, darkTheme: string): string {
+		const isDark = document.documentElement.classList.contains("dark");
+		return isDark ? darkTheme : lightTheme;
+	}
+
+	function syncGiscusTheme(wrapper: HTMLElement) {
+		const iframe = wrapper.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+		if (!iframe?.contentWindow) return;
+
+		const lightTheme = wrapper.dataset.giscusTheme || "light";
+		const darkTheme = wrapper.dataset.giscusDarkTheme || "transparent_dark";
+		const currentTheme = getCurrentTheme(lightTheme, darkTheme);
+
+		iframe.contentWindow.postMessage(
+			{
+				giscus: {
+					setConfig: {
+						theme: currentTheme,
+					},
+				},
+			},
+			"https://giscus.app",
+		);
+	}
+
+	function initGiscusInstance(wrapper: HTMLElement) {
+		if (wrapper.dataset.giscusMounted === "true") return;
+
+		const repo = wrapper.dataset.giscusRepo;
+		const repoId = wrapper.dataset.giscusRepoId;
+		const category = wrapper.dataset.giscusCategory;
+		const categoryId = wrapper.dataset.giscusCategoryId;
+		const mapping = wrapper.dataset.giscusMapping || "pathname";
+		const term = wrapper.dataset.giscusTerm || "";
+		const strict = wrapper.dataset.giscusStrict || "0";
+		const reactionsEnabled = wrapper.dataset.giscusReactionsEnabled || "1";
+		const emitMetadata = wrapper.dataset.giscusEmitMetadata || "0";
+		const inputPosition = wrapper.dataset.giscusInputPosition || "top";
+		const lightTheme = wrapper.dataset.giscusTheme || "light";
+		const darkTheme = wrapper.dataset.giscusDarkTheme || "transparent_dark";
+		const lang = wrapper.dataset.giscusLang || "zh-CN";
+		const isLazy = wrapper.dataset.giscusLazy === "true";
+
+		const skeleton = wrapper.querySelector<HTMLElement>(".giscus-skeleton");
+		const container = wrapper.querySelector<HTMLElement>(".giscus-frame-container");
+
+		if (!repo || !repoId || !category || !categoryId || !container) return;
+
+		const currentTheme = getCurrentTheme(lightTheme, darkTheme);
+
+		const doInit = () => {
+			wrapper.dataset.giscusMounted = "true";
+			container.innerHTML = "";
+
+			const script = document.createElement("script");
+			script.src = "https://giscus.app/client.js";
+			script.setAttribute("data-repo", repo);
+			script.setAttribute("data-repo-id", repoId);
+			script.setAttribute("data-category", category);
+			script.setAttribute("data-category-id", categoryId);
+			script.setAttribute("data-mapping", mapping);
+			if (term) script.setAttribute("data-term", term);
+			script.setAttribute("data-strict", strict);
+			script.setAttribute("data-reactions-enabled", reactionsEnabled);
+			script.setAttribute("data-emit-metadata", emitMetadata);
+			script.setAttribute("data-input-position", inputPosition);
+			script.setAttribute("data-theme", currentTheme);
+			script.setAttribute("data-lang", lang);
+			script.setAttribute("crossorigin", "anonymous");
+			script.async = true;
+
+			script.onload = () => {
+				const checkIframe = setInterval(() => {
+					const iframe = container.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+					if (iframe) {
+						clearInterval(checkIframe);
+						skeleton?.classList.add("hidden");
+					}
+				}, 100);
+				setTimeout(() => clearInterval(checkIframe), 5000);
+			};
+
+			container.appendChild(script);
+		};
+
+		if (isLazy && "IntersectionObserver" in window) {
+			const observer = new IntersectionObserver(
+				(entries, obs) => {
+					if (entries[0].isIntersecting) {
+						obs.disconnect();
+						doInit();
+					}
+				},
+				{ rootMargin: "200px" },
+			);
+			observer.observe(wrapper);
+		} else {
+			doInit();
+		}
+	}
+
+	function setupAllGiscus() {
+		const wrappers = document.querySelectorAll<HTMLElement>(".shirone-giscus-wrapper");
+		wrappers.forEach(initGiscusInstance);
+	}
+
+	// 监听明暗主题切换
+	const themeObserver = new MutationObserver(() => {
+		const wrappers = document.querySelectorAll<HTMLElement>(".shirone-giscus-wrapper");
+		wrappers.forEach(syncGiscusTheme);
+	});
+	themeObserver.observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ["class", "data-theme"],
+	});
+
+	// 首次页面直达加载
+	setupAllGiscus();
+
+	// 响应 Swup 页面替换生命周期
+	document.addEventListener("swup:content:replace", setupAllGiscus);
+	document.addEventListener("swup:page:view", setupAllGiscus);
+</script>

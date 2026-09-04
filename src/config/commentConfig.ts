@@ -1,4 +1,4 @@
-import type { CommentConfig, TwikooConfig } from "@/types/commentConfig";
+import type { CommentConfig, GiscusConfig, TwikooConfig } from "@/types/commentConfig";
 import { withUserConfig } from "../utils/config-overlay.ts";
 
 /**
@@ -6,19 +6,13 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  *
  * 遵循「零额外负担」原则：默认全局关闭（enable: false），
  * 在未开启时不产生任何外部网络请求、零额外 DOM 占位与零包体积膨胀。
- *
- * 【开启 Twikoo 评论配置步骤】
- * 1. 部署 Twikoo 服务端并获取环境 ID（腾讯云 CloudBase / Vercel / Railway / 私有部署等）；
- * 2. 将 `enable` 置为 `true`，并将 `provider` 设置为 `"twikoo"`；
- * 3. 填入你的 `twikoo.envId`；
- * 4. （可选）自定义 `scriptUrl`（如使用自建 CDN 或官方 unpkg/jsdelivr 源）。
  */
 export const commentConfig: CommentConfig = withUserConfig("comment", {
 	/** 全局评论总开关：false 时完全不加载评论脚本与 DOM */
 	enable: false,
-	/** 评论提供商类型："none" | "twikoo" */
+	/** 评论提供商类型："none" | "twikoo" | "giscus" */
 	provider: "none",
-	/** 是否开启视口懒加载：滚动进入视口才动态加载评论组件（推荐 true） */
+	/** 是否开启视口懒加载：滚动进入视口才动态加载评论组件 */
 	lazy: true,
 	/** Twikoo 专有配置 */
 	twikoo: {
@@ -31,13 +25,36 @@ export const commentConfig: CommentConfig = withUserConfig("comment", {
 		/** 评论输入框占位提示文本 */
 		placeholder: "Share your thoughts...",
 	},
+	/** Giscus 专有配置 */
+	giscus: {
+		repo: "",
+		repoId: "",
+		category: "",
+		categoryId: "",
+		mapping: "pathname",
+		strict: false,
+		reactionsEnabled: true,
+		emitMetadata: false,
+		inputPosition: "top",
+		theme: "light",
+		darkTheme: "transparent_dark",
+		lang: "zh-CN",
+		loading: "eager",
+	},
 });
 
-export type ResolvedCommentOptions = {
-	provider: "twikoo";
-	lazy: boolean;
-	twikoo: TwikooConfig;
-} | null;
+export type ResolvedCommentOptions =
+	| {
+			provider: "twikoo";
+			lazy: boolean;
+			twikoo: TwikooConfig;
+	  }
+	| {
+			provider: "giscus";
+			lazy: boolean;
+			giscus: GiscusConfig;
+	  }
+	| null;
 
 /**
  * 解析并校验评论配置。未启用、提供商为 none 或关键参数缺失时返回 null。
@@ -49,8 +66,8 @@ export function resolveCommentOptions(
 		return null;
 	}
 	if (config.provider === "twikoo") {
-		const envId = config.twikoo.envId?.trim();
-		const scriptUrl = config.twikoo.scriptUrl?.trim();
+		const envId = config.twikoo?.envId?.trim();
+		const scriptUrl = config.twikoo?.scriptUrl?.trim();
 		if (!envId || !scriptUrl) {
 			return null;
 		}
@@ -61,6 +78,28 @@ export function resolveCommentOptions(
 				...config.twikoo,
 				envId,
 				scriptUrl,
+			},
+		};
+	}
+	if (config.provider === "giscus") {
+		const giscus = config.giscus;
+		if (!giscus?.repo || !giscus?.repoId || !giscus?.category || !giscus?.categoryId) {
+			return null;
+		}
+		return {
+			provider: "giscus",
+			lazy: config.lazy,
+			giscus: {
+				...giscus,
+				mapping: giscus.mapping ?? "pathname",
+				strict: giscus.strict ?? false,
+				reactionsEnabled: giscus.reactionsEnabled ?? true,
+				emitMetadata: giscus.emitMetadata ?? false,
+				inputPosition: giscus.inputPosition ?? "top",
+				theme: giscus.theme ?? "light",
+				darkTheme: giscus.darkTheme ?? "transparent_dark",
+				lang: giscus.lang ?? "zh-CN",
+				loading: giscus.loading ?? "eager",
 			},
 		};
 	}
