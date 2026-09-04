@@ -126,12 +126,23 @@ const permalink: DeepPartial<PermalinkConfig> = {
 const profile: DeepPartial<ProfileConfig> = {
 	avatar: "assets/images/avatar.jpg",
 	name: "ArchivalEra",
+	role: "沃艾持達汴",
 	bio: "我爱吃大便",
 	links: [
 		{
 			name: "GitHub",
 			icon: "fa6-brands:github",
 			url: "https://github.com/ArchivalEra",
+		},
+		{
+			name: "Email",
+			icon: "material-symbols:mail-outline-rounded",
+			url: "mailto:i@isui.ren",
+		},
+		{
+			name: "Telegram",
+			icon: "fa6-brands:telegram",
+			url: "https://t.me/archivalera",
 		},
 	],
 };

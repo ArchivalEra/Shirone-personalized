@@ -134,6 +134,7 @@ export type Favicon = {
 export type ProfileConfig = {
 	avatar?: string;
 	name: string;
+	role?: string;
 	bio?: string;
 	links: {
 		name: string;

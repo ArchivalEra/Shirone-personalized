@@ -82,17 +82,24 @@ if (typeof avatarAsset !== "string") {
     </a>
     <div class="px-2">
         <div class="font-bold text-xl text-center mb-1 text-90 transition">{config.name}</div>
+        {config.role && (
+            <div class="flex justify-center mb-1.5">
+                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[var(--primary-container)] text-[var(--on-primary-container)]">
+                    {config.role}
+                </span>
+            </div>
+        )}
         <div class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"></div>
         <div class="text-center text-50 mb-2.5 transition bio-rainbow">{config.bio}</div>
         <div class="flex flex-wrap gap-2 justify-center mb-1">
             {config.links.length > 1 && config.links.map(item =>
                 <Tooltip label={item.name} placement="top" client:load>
-                    <IconButton href={item.url} target="_blank" rel="me" label={item.name}>
+                    <IconButton href={item.url} target={item.url.startsWith("mailto:") ? undefined : "_blank"} rel="me" label={item.name}>
                         <Icon name={item.icon} class="text-[1.5rem]"></Icon>
                     </IconButton>
                 </Tooltip>
             )}
-            {config.links.length == 1 && <Button href={config.links[0].url} target="_blank" ariaLabel={config.links[0].name}
+            {config.links.length == 1 && <Button href={config.links[0].url} target={config.links[0].url.startsWith("mailto:") ? undefined : "_blank"} ariaLabel={config.links[0].name}
                                                  variant="text" size="small" class="!px-3 !font-bold !text-[var(--on-surface)]">
                 <Icon name={config.links[0].icon} class="text-[1.5rem]"></Icon>
                 {config.links[0].name}
