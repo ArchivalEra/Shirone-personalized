@@ -68,7 +68,7 @@ type DeepPartial<T> = T extends readonly unknown[]
 // config/site.yaml
 const site: DeepPartial<SiteConfig> = {
 	site: "https://isui.ren/",
-	base: "/Blog/",
+	base: "/MangoMesa/",
 	title: "isui.ren",
 	subtitle: "Mango Mesa",
 	lang: "zh_CN",
