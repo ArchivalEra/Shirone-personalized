@@ -378,19 +378,19 @@ const skills: DeepPartial<SkillsConfig> = {
 	enable: true,
 	categories: [
 		{
-			key: "frontend",
-			label: "前端",
-			icon: "material-symbols:web-rounded",
+			key: "software",
+			label: "软件开发",
+			icon: "material-symbols:terminal-rounded",
 		},
 		{
-			key: "backend",
-			label: "后端",
-			icon: "material-symbols:dns-rounded",
+			key: "hardware",
+			label: "工程与硬件",
+			icon: "material-symbols:precision-manufacturing-rounded",
 		},
 		{
-			key: "tooling",
-			label: "工具",
-			icon: "material-symbols:construction-rounded",
+			key: "automation",
+			label: "自动化与数据流转",
+			icon: "material-symbols:cloud-sync-rounded",
 		},
 	],
 };
@@ -485,7 +485,7 @@ const music: DeepPartial<MusicConfig> = {
 	meting: {
 		server: "netease",
 		type: "playlist",
-		id: "14164869977",
+		id: "1983391647",
 	},
 };
 
