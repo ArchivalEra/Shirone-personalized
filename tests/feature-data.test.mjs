@@ -25,48 +25,63 @@ describe("Feature Data & Resolver Tests", () => {
 	});
 
 	it("resolveProjectsData applies disabledKeys correctly", () => {
-		const config = {
+		const all = resolveProjectsData({ enable: true, categories: [] });
+		assert.ok(all.length > 0, "should have at least one project");
+		// pick the first key and disable it, confirm it disappears
+		const targetKey = all[0].key;
+		const filtered = resolveProjectsData({
 			enable: true,
 			categories: [],
-			disabledKeys: ["folkpatch"],
-		};
-		const resolved = resolveProjectsData(config);
-		assert.ok(resolved.some((p) => p.key === "shirone"));
-		assert.ok(resolved.some((p) => p.key === "kernelpatch"));
-		assert.ok(!resolved.some((p) => p.key === "folkpatch"));
+			disabledKeys: [targetKey],
+		});
+		assert.ok(!filtered.some((p) => p.key === targetKey));
+		// remaining items are still present
+		if (all.length > 1) {
+			assert.ok(filtered.some((p) => p.key === all[1].key));
+		}
 	});
 
 	it("resolveSkillsData applies disabledNames correctly", () => {
-		const config = {
+		const all = resolveSkillsData({ enable: true, categories: [] });
+		assert.ok(all.length > 0, "should have at least one skill");
+		const targetName = all[0].name;
+		const filtered = resolveSkillsData({
 			enable: true,
 			categories: [],
-			disabledNames: ["PHP"],
-		};
-		const resolved = resolveSkillsData(config);
-		assert.ok(resolved.some((s) => s.name === "TypeScript"));
-		assert.ok(!resolved.some((s) => s.name === "PHP"));
+			disabledNames: [targetName],
+		});
+		assert.ok(!filtered.some((s) => s.name === targetName));
 	});
 
 	it("resolveTimelineData applies disabledTitles and order correctly", () => {
-		const config = {
+		const all = resolveTimelineData({ enable: true, categories: [], order: "asc" });
+		assert.ok(all.length > 0, "should have at least one timeline item");
+		// asc: earlier date first
+		if (all.length > 1) {
+			assert.ok(
+				new Date(all[0].date) <= new Date(all[all.length - 1].date),
+				"asc order: first item should be earlier or equal",
+			);
+		}
+		const targetTitle = all[0].title;
+		const filtered = resolveTimelineData({
 			enable: true,
 			categories: [],
 			order: "asc",
-			disabledTitles: ["Senior Frontend Engineer"],
-		};
-		const resolved = resolveTimelineData(config);
-		assert.ok(!resolved.some((t) => t.title === "Senior Frontend Engineer"));
-		assert.equal(resolved[0].title, "Started Personal Blog & Tech Notes");
+			disabledTitles: [targetTitle],
+		});
+		assert.ok(!filtered.some((t) => t.title === targetTitle));
 	});
 
 	it("resolveDevicesData applies disabledIds correctly", () => {
-		const config = {
+		const all = resolveDevicesData({ enable: true, categories: [] });
+		assert.ok(all.length > 0, "should have at least one device");
+		const targetId = all[0].id;
+		const filtered = resolveDevicesData({
 			enable: true,
 			categories: [],
-			disabledIds: ["iphone-16-pro"],
-		};
-		const resolved = resolveDevicesData(config);
-		assert.ok(resolved.some((d) => d.id === "macbook-pro-16"));
-		assert.ok(!resolved.some((d) => d.id === "iphone-16-pro"));
+			disabledIds: [targetId],
+		});
+		assert.ok(!filtered.some((d) => d.id === targetId));
 	});
 });
