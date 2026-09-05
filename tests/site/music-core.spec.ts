@@ -633,4 +633,46 @@ test.describe("music runtime", () => {
 		expect(runtime.getSnapshot().currentTrack?.title).toBe("Cloud Solo Track");
 		expect(runtime.getSnapshot().error).toBeNull();
 	});
+
+	test("preserves duration when repeating track in repeat-one mode without track metadata duration", async () => {
+		const audio = new MockAudio();
+		const testOptions: ResolvedMusicOptions = {
+			provider: "local",
+			playlist: [
+				{
+					id: "no-meta-track",
+					title: "No Meta Track",
+					source: "/music/no-meta.mp3",
+					// duration is undefined
+				},
+			],
+			defaultVolume: 0.7,
+			defaultMode: "repeat-one",
+		};
+
+		const runtime = createMusicRuntime(testOptions, {
+			createAudio: () => audio as unknown as HTMLAudioElement,
+		});
+
+		expect(runtime.getSnapshot().duration).toBe(0);
+
+		const playPromise = runtime.play();
+		audio.duration = 215;
+		audio.dispatchEvent(new Event("loadedmetadata"));
+		await playPromise;
+
+		expect(runtime.getSnapshot().status).toBe("playing");
+		expect(runtime.getSnapshot().duration).toBe(215);
+
+		audio.currentTime = 215;
+		audio.dispatchEvent(new Event("timeupdate"));
+		expect(runtime.getSnapshot().currentTime).toBe(215);
+
+		audio.dispatchEvent(new Event("ended"));
+		await expect.poll(() => audio.playCalls).toBe(2);
+
+		expect(runtime.getSnapshot().duration).toBe(215);
+		expect(runtime.getSnapshot().currentTime).toBe(0);
+		expect(runtime.getSnapshot().currentIndex).toBe(0);
+	});
 });

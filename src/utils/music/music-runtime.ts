@@ -91,6 +91,7 @@ export function createMusicRuntime(
 	let playbackRequested = false;
 	let loadedIndex = -1;
 	const failedTrackIds = new Set<string>();
+	const knownDurations = new Map<string, number>();
 
 	function snapshot(): MusicSnapshot {
 		return Object.freeze({
@@ -152,15 +153,31 @@ export function createMusicRuntime(
 		mediaListeners = {
 			loadedmetadata: () => {
 				if (!isCurrent() || !audio) return;
+				const duration = finiteMediaValue(audio.duration);
+				const track = currentPlaylist[state.currentIndex];
+				if (track && duration > 0) knownDurations.set(track.id, duration);
 				patch({
 					status: audio.paused ? "ready" : "playing",
-					duration: finiteMediaValue(audio.duration),
+					duration:
+						duration ||
+						track?.duration ||
+						knownDurations.get(track?.id ?? "") ||
+						0,
 					error: null,
 				});
 			},
 			durationchange: () => {
 				if (!isCurrent() || !audio) return;
-				patch({ duration: finiteMediaValue(audio.duration) });
+				const duration = finiteMediaValue(audio.duration);
+				const track = currentPlaylist[state.currentIndex];
+				if (track && duration > 0) knownDurations.set(track.id, duration);
+				patch({
+					duration:
+						duration ||
+						track?.duration ||
+						knownDurations.get(track?.id ?? "") ||
+						0,
+				});
 			},
 			timeupdate: () => {
 				if (!isCurrent() || !audio) return;
@@ -313,13 +330,14 @@ export function createMusicRuntime(
 		audio.pause();
 		audio.removeAttribute("src");
 		loadedIndex = state.currentIndex;
-		audio.src = currentPlaylist[state.currentIndex].source;
+		const track = currentPlaylist[state.currentIndex];
+		audio.src = track.source;
 		bindMediaListeners(generation);
 		audio.load();
 		patch({
 			status: "loading",
 			currentTime: 0,
-			duration: currentPlaylist[state.currentIndex].duration ?? 0,
+			duration: track.duration ?? knownDurations.get(track.id) ?? 0,
 			error: null,
 		});
 		return generation;
@@ -376,17 +394,25 @@ export function createMusicRuntime(
 			patch({ status: "error", error: "invalid-track" });
 			return;
 		}
+		const track = currentPlaylist[index];
+		const isSameLoadedSource =
+			loadedIndex === index && Boolean(audio?.getAttribute("src"));
 		if (audio) audio.pause();
-		if (loadedIndex === index && audio?.getAttribute("src")) {
+		if (isSameLoadedSource && audio) {
 			audio.currentTime = 0;
 		} else {
 			loadedIndex = -1;
 		}
+		const fallbackDuration =
+			(track ? knownDurations.get(track.id) : undefined) ??
+			(isSameLoadedSource
+				? (audio ? finiteMediaValue(audio.duration) : 0) || state.duration
+				: 0);
 		patch({
 			currentIndex: index,
 			status: "idle",
 			currentTime: 0,
-			duration: currentPlaylist[index].duration ?? 0,
+			duration: track?.duration ?? fallbackDuration,
 			error: null,
 		});
 		if (autoplay) await playLoadedSource(false);
@@ -531,6 +557,7 @@ export function createMusicRuntime(
 			initializePromise = null;
 			loadedIndex = -1;
 			failedTrackIds.clear();
+			knownDurations.clear();
 			currentPlaylist = Object.freeze(
 				options.playlist.map((track) => Object.freeze({ ...track })),
 			);
@@ -548,9 +575,7 @@ export function createMusicRuntime(
 				muted: false,
 				mode: options.defaultMode,
 				error:
-					hasDestroyInitialTracks || hasDestroyMeting
-						? null
-						: "empty-playlist",
+					hasDestroyInitialTracks || hasDestroyMeting ? null : "empty-playlist",
 			};
 			emit();
 		},
