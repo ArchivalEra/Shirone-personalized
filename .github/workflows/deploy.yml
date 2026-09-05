@@ -121,10 +121,14 @@ jobs:
       - name: Materialize content and config
         run: pnpm content:sync
 
+      - name: Sync anime data
+        run: pnpm anime:sync --provider bilibili
+        env:
+          BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
+
       - name: Build site
         run: pnpm build
         env:
-          # 按需补齐可选功能的凭据。
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
 
       # ───────────────────────────────────────────────────────────────────────
