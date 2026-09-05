@@ -49,7 +49,7 @@ const optimizeBannerImage = async (
 	}
 
 	const requestedWidths =
-		viewport === "desktop" ? [1280, 1600, 1920] : [640, 828, 1080];
+		viewport === "desktop" ? [1280, 1600, 1920, 2560, 3200] : [640, 828, 1080, 1440];
 	const widths = [
 		...new Set([
 			...requestedWidths.filter((width) => width <= resolved.width),
@@ -64,8 +64,8 @@ const optimizeBannerImage = async (
 			})),
 		);
 	const [avif, webp] = await Promise.all([
-		createCandidates("avif", 55),
-		createCandidates("webp", 68),
+		createCandidates("avif", 85),
+		createCandidates("webp", 92),
 	]);
 	const fallback = webp.at(-1)?.image.src ?? resolved.src;
 	return {
