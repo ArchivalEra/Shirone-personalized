@@ -135,6 +135,11 @@ const profile: DeepPartial<ProfileConfig> = {
 			url: "https://github.com/ArchivalEra",
 		},
 		{
+			name: "Bilibili",
+			icon: "fa6-brands:bilibili",
+			url: "https://space.bilibili.com/248600523",
+		},
+		{
 			name: "Email",
 			icon: "material-symbols:mail-outline-rounded",
 			url: "mailto:i@isui.ren",
@@ -655,6 +660,9 @@ const navBar: NavBarConfigOverride = {
 			name: "更多",
 			icon: "material-symbols:apps-rounded",
 			children: [
+				{
+					preset: "Anime",
+				},
 				{
 					preset: "Timeline",
 				},
