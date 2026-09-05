@@ -26,7 +26,7 @@ import {
 	SchemeVibrant,
 } from "@material/material-color-utilities";
 
-export {
+import {
 	isMcSpec,
 	isMcStyle,
 	MC_SPECS,
@@ -35,6 +35,16 @@ export {
 	type McStyle,
 	normalizeMcStyle,
 } from "../constants/mc-styles.ts";
+
+export {
+	isMcSpec,
+	isMcStyle,
+	MC_SPECS,
+	MC_STYLES,
+	type McSpec,
+	type McStyle,
+	normalizeMcStyle,
+};
 
 /** Hue used by the dynamic engine's seed (mid-tone, medium chroma). */
 const SEED_CHROMA = 60;
