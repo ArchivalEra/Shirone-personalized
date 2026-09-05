@@ -26,7 +26,7 @@ export const projectsData: ProjectItem[] = [
 	{
 		key: "shirone",
 		title: "Shirone",
-		summary: "基于 Material 3 Expressive 设计规范、Astro 7 与 Svelte 5 构建的现代化二次元博客主题，Co-author 共同维护。",
+		summary: "基于 Material 3 Expressive 设计规范、Astro 7 与 Svelte 5 构建的现代化二次元博客主题，深度定制与协同维护。",
 		category: "theme",
 		phase: "building",
 		technologies: ["Astro", "Svelte", "TypeScript", "Tailwind CSS"],

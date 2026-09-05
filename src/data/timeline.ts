@@ -26,10 +26,10 @@ export interface TimelineItem {
 
 export const timelineData: TimelineItem[] = [
 	{
-		title: "成为 Shirone 主题 Co-author",
+		title: "深度参与 Shirone 主题开发",
 		date: "2026.09",
 		category: "milestone",
-		subtitle: "深度参与主题开发与维护",
+		subtitle: "现代化二次元博客主题定制与协同",
 		description: "深度参与基于 Material 3 Expressive、Astro 7 与 Svelte 5 的现代化二次元博客主题开发，推进内容与主题解耦分离架构落地与全站个性化演进。",
 		highlights: [
 			"负责 isui.ren 定制化版本与内容分离双仓架构落地",
