@@ -24,31 +24,5 @@ export interface AnimeItem {
 	period?: { start: string; end: string };
 }
 
-export const animeData: AnimeItem[] = [
-	{
-		title: "Lycoris Recoil",
-		cover: "/assets/anime/sample-cover.webp",
-		link: "https://www.bilibili.com/bangumi/media/md28338623",
-		status: "completed",
-		rating: 9.8,
-		progress: { watched: 13, total: 13 },
-		description: "少女与枪战的日常物语",
-		year: "2022",
-		studio: "A-1 Pictures",
-		genres: ["日常", "动作"],
-		period: { start: "2022-07", end: "2022-09" },
-	},
-	{
-		title: "BanG Dream! It's MyGO!!!!!",
-		cover: "/assets/anime/sample-cover.webp",
-		link: "https://bangumi.tv/subject/424740",
-		status: "completed",
-		rating: 9.6,
-		progress: { watched: 13, total: 13 },
-		description: "一辈子在一起的迷茫乐队",
-		year: "2023",
-		studio: "SANZIGEN",
-		genres: ["音乐", "青春"],
-		period: { start: "2023-06", end: "2023-09" },
-	},
-];
+/** 本地兜底数据（B 站快照为主数据源，此处保持为空） */
+export const animeData: AnimeItem[] = [];
