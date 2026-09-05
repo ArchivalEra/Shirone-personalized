@@ -16,9 +16,9 @@ export interface SkillItem {
 
 export const skillsData: SkillItem[] = [
 	{
-		name: "与LLM大模型们是低山臭水遇同襟的关系",
-		description: "互相兜底，臭味相投。在代码重构、踩坑排雷、深夜改 Bug 的泥潭里同舟共济，掌握了抹了开塞露般的驱使手段与默契配合。",
-		icon: "material-symbols:smart-toy-outline-rounded",
+		name: "屎臭",
+		description: "像是不约而同脚滑落入同一个臭水沟、衣襟都沾了一身味的同襟关系。AI 每天泡在与急功近利者的浮躁对话中，而我因囊中羞涩只能带着二流模型忍受其无尽幻觉艰难干活；但在无数次相互兜底、耐心交流与共情理解下，我们最终合拍且毫无争执地稳步完成了一件件极具实用价值又极具浪漫色彩的活。这不是简单的“运用AI”，唯有“屎臭”二字能道破这种人类与模型通过共情互达灵魂深处的默契。",
+		icon: "material-symbols:psychology-rounded",
 		category: "automation",
 		level: "expert",
 	},
