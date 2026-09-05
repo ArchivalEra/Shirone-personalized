@@ -621,7 +621,7 @@ const llms: DeepPartial<LlmsConfig> = {
 // config/umami.yaml
 const umami: DeepPartial<UmamiConfig> = {
 	enable: true,
-	shareUrl: "https://cloud.umami.is/share/BywgdGzJ6ra6T7Pb",
+	shareUrl: "https://cloud.umami.is/analytics/eu/share/BywgdGzJ6ra6T7Pb",
 	websiteId: "d631deee-65eb-49f6-877b-d8cbd5be6573",
 	scriptUrl: "https://cloud.umami.is/script.js",
 };
