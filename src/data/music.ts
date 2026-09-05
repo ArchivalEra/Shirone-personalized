@@ -12,21 +12,5 @@ export interface TrackDescriptor {
 	duration?: number;
 }
 
-export const musicTracks: readonly TrackDescriptor[] = [
-	{
-		id: "sample-track-1",
-		title: "口笛で愛は歌えない",
-		artist: "Dazbee",
-		cover: "assets/images/music/dazbee.webp",
-		source: "/assets/music/url/dazbee.mp3",
-		duration: 241,
-	},
-	{
-		id: "sample-track-2",
-		title: "ひとり上手",
-		artist: "Kaya",
-		cover: "assets/images/music/hitori.webp",
-		source: "/assets/music/url/hitori.mp3",
-		duration: 253,
-	},
-];
+export const musicTracks: readonly TrackDescriptor[] = [];
+
