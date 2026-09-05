@@ -493,7 +493,9 @@ const music: DeepPartial<MusicConfig> = {
 const anime: DeepPartial<AnimeConfig> = {
 	enable: true,
 	source: {
-		kind: "local",
+		kind: "snapshot",
+		provider: "bilibili",
+		file: "bilibili.json",
 		fetchOnDev: true,
 	},
 	fallback: {
@@ -510,12 +512,11 @@ const anime: DeepPartial<AnimeConfig> = {
 			},
 		},
 		bilibili: {
-			enable: false,
-			vmid: "",
+			enable: true,
+			vmid: "248600523",
 			sessdataEnv: "BILI_SESSDATA",
 			cover: {
 				mode: "local",
-				mirror: "",
 				useWebp: true,
 			},
 			request: {
