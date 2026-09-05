@@ -16,6 +16,13 @@ export interface SkillItem {
 
 export const skillsData: SkillItem[] = [
 	{
+		name: "与LLM大模型们是低山臭水遇同襟的关系",
+		description: "互相兜底，臭味相投。在代码重构、踩坑排雷、深夜改 Bug 的泥潭里同舟共济，掌握了抹了开塞露般的驱使手段与默契配合。",
+		icon: "material-symbols:smart-toy-outline-rounded",
+		category: "automation",
+		level: "expert",
+	},
+	{
 		name: "Rust",
 		description: "初初能写。主要在 isui.ren-heart 与 Policy-Gateway 中使用，在借用检查器与编译器的无情鞭策下写出能稳定跑起来的异步网络服务与网关。",
 		icon: "simple-icons:rust",
@@ -55,6 +62,6 @@ export const skillsData: SkillItem[] = [
 		description: "2026/5 之前的核心科技树（全心全意为看黄片服务）：利用 GitHub Actions 编排全自动流水线，将 OneDrive 1000G 资源全自动搬迁至 Google Drive，并融合避开各类 TOS 审查与封控的小巧思。",
 		icon: "simple-icons:githubactions",
 		category: "automation",
-		level: "advanced",
+		level: "expert",
 	},
 ];

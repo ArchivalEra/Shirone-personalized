@@ -304,14 +304,12 @@ const showImage = $derived(Boolean(device.image) && !coverFailed);
 			color: var(--primary)
 
 	&__description
-		display: -webkit-box
 		margin: 0
-		overflow: hidden
-		-webkit-line-clamp: 3
-		-webkit-box-orient: vertical
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
 		line-height: 1.5
+		overflow-wrap: anywhere
+		word-break: break-word
 
 	&__footer
 		display: flex
