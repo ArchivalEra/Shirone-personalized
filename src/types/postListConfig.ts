@@ -20,5 +20,7 @@ export interface PostListLayoutConfig {
 export interface PostListConfig {
 	/** 首页每页文章数 */
 	pageSize: number;
+	/** 是否在首页混排展示文章与动态 */
+	mixedFeed?: boolean;
 	layout: PostListLayoutConfig;
 }

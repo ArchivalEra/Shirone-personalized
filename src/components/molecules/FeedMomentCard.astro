@@ -1,0 +1,358 @@
+---
+import Avatar from "@components/atoms/display/Avatar.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { MomentItem } from "@utils/content-utils";
+import { formatDateToYYYYMMDDHHmm } from "@utils/date-utils";
+import type { MomentAuthor } from "@/types/feed";
+
+interface Props {
+	moment: MomentItem;
+	author: MomentAuthor;
+	class?: string;
+	style?: string;
+}
+
+const { moment, author, class: className, style } = Astro.props;
+
+const publishedAt = new Date(moment.published);
+const timeText = formatDateToYYYYMMDDHHmm(publishedAt);
+
+const MAX_TILES = 6;
+const images = moment.images ?? [];
+const visibleImages =
+	images.length > MAX_TILES ? images.slice(0, MAX_TILES) : images;
+const hiddenImages = images.length > MAX_TILES ? images.slice(MAX_TILES) : [];
+const remainder = images.length > MAX_TILES ? images.length - MAX_TILES : 0;
+
+const gridVariant = (() => {
+	if (images.length === 1) return "single";
+	if (images.length === 3) return "mosaic";
+	if (images.length <= 4) return "pair";
+	return "trio";
+})();
+
+function getTileSizes(variant: string, i: number) {
+	if (variant === "single")
+		return "(max-width: 639px) calc(100vw - 6.25rem), 480px";
+	if (variant === "pair")
+		return "(max-width: 639px) calc((100vw - 6.75rem) / 2), 240px";
+	if (variant === "mosaic" && i === 0)
+		return "(max-width: 639px) calc((100vw - 6.75rem) * 0.66), 320px";
+	if (variant === "mosaic")
+		return "(max-width: 639px) calc((100vw - 6.75rem) * 0.33), 160px";
+	return "(max-width: 639px) calc((100vw - 7.25rem) / 3), 200px";
+}
+---
+
+<article
+	class:list={["m3-feed-moment-card", className]}
+	style={style}
+	id={`moment-${moment.id}`}
+>
+	<header class="m3-feed-moment-card__header">
+		<a class="m3-feed-moment-card__author" href={author.url}>
+			<Avatar
+				src={author.avatar}
+				srcset={author.avatarSrcset}
+				sizes="40px"
+				width={author.avatarWidth}
+				height={author.avatarHeight}
+				alt=""
+				size={40}
+				shape="circle"
+			/>
+			<div class="m3-feed-moment-card__author-info">
+				<span class="m3-feed-moment-card__name">{author.name}</span>
+				<span class="m3-feed-moment-card__badge-moment">
+					<Icon icon="material-symbols:auto-awesome-outline-rounded" />
+					<span>{i18n(I18nKey.moments)}</span>
+				</span>
+			</div>
+		</a>
+
+		<div class="m3-feed-moment-card__badges">
+			{moment.mood && (
+				<span class="m3-feed-moment-card__badge" aria-hidden="true" title={moment.mood}>
+					<Icon icon={moment.mood} />
+				</span>
+			)}
+			{moment.pinned && (
+				<span class="m3-feed-moment-card__badge m3-feed-moment-card__badge--pinned">
+					<Icon icon="material-symbols:keep-rounded" />
+					<span>{i18n(I18nKey.pinned)}</span>
+				</span>
+			)}
+			<a class="m3-feed-moment-card__time" href={`/moments/#moment-${moment.id}`} title={timeText}>
+				<time datetime={moment.published}>{timeText}</time>
+			</a>
+		</div>
+	</header>
+
+	{moment.html.trim() && (
+		<div class="m3-feed-moment-card__content custom-md" set:html={moment.html} />
+	)}
+
+	{images.length > 0 && (
+		<div class:list={["m3-feed-moment-card__gallery", `m3-feed-moment-card__gallery--${gridVariant}`]}>
+			{visibleImages.map((image, i) => (
+				<a
+					href={image.src}
+					data-fancybox={`feed-moment-${moment.id}`}
+					data-caption={image.alt || undefined}
+					class:list={[
+						"m3-feed-moment-card__tile",
+						{
+							"m3-feed-moment-card__tile--single": gridVariant === "single",
+							"m3-feed-moment-card__tile--hero": gridVariant === "mosaic" && i === 0,
+						},
+					]}
+					aria-label={image.alt || `${i18n(I18nKey.openImage)} ${i + 1}`}
+				>
+					<img
+						src={image.thumbnailSrc ?? image.src}
+						srcset={image.thumbnailSrcset}
+						sizes={getTileSizes(gridVariant, i)}
+						alt={image.alt}
+						loading="lazy"
+						decoding="async"
+					/>
+					{remainder > 0 && i === MAX_TILES - 1 && (
+						<span class="m3-feed-moment-card__more">+{remainder}</span>
+					)}
+				</a>
+			))}
+			{hiddenImages.map((image) => (
+				<a
+					href={image.src}
+					data-fancybox={`feed-moment-${moment.id}`}
+					data-caption={image.alt || undefined}
+					class="hidden"
+					tabindex="-1"
+					aria-hidden="true"
+				/>
+			))}
+		</div>
+	)}
+
+	{(moment.location || moment.tags.length > 0) && (
+		<footer class="m3-feed-moment-card__footer">
+			{moment.location && (
+				<span class="m3-feed-moment-card__location">
+					<Icon icon="material-symbols:location-on-outline-rounded" />
+					<span>{moment.location}</span>
+				</span>
+			)}
+			{moment.tags.length > 0 && (
+				<div class="m3-feed-moment-card__tags">
+					{moment.tags.map((tag) => (
+						<a href={`/moments/?tag=${encodeURIComponent(tag)}`} class="m3-feed-moment-card__tag">
+							#{tag}
+						</a>
+					))}
+				</div>
+			)}
+		</footer>
+	)}
+</article>
+
+<style lang="stylus">
+@import "../../styles/breakpoints.styl"
+
+.m3-feed-moment-card
+	position: relative
+	display: flex
+	flex-direction: column
+	box-sizing: border-box
+	width: 100%
+	padding: 1.25rem 1.5rem
+	overflow: hidden
+	border-radius: var(--shape-corner-l)
+	background: var(--card-bg)
+	border: 1px solid var(--outline-variant)
+	color: var(--on-surface)
+	transition:
+		box-shadow var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
+		background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+	&:hover
+		box-shadow: var(--m3e-elevation-2)
+		background: unquote("color-mix(in oklab, var(--on-surface) 3%, var(--card-bg))")
+
+	&__header
+		display: flex
+		align-items: center
+		gap: 0.75rem
+
+	&__author
+		display: inline-flex
+		align-items: center
+		gap: 0.625rem
+		min-width: 0
+		text-decoration: none
+		border-radius: var(--shape-corner-full)
+		&:focus-visible
+			outline: 2px solid var(--primary)
+			outline-offset: 2px
+
+	&__author-info
+		display: flex
+		flex-direction: column
+		gap: 0.125rem
+		min-width: 0
+
+	&__name
+		overflow: hidden
+		text-overflow: ellipsis
+		white-space: nowrap
+		color: var(--on-surface)
+		font: var(--m3e-type-title-small)
+		font-weight: 600
+
+	&__badge-moment
+		display: inline-flex
+		align-items: center
+		gap: 0.25rem
+		color: var(--primary)
+		font: var(--m3e-type-label-small)
+		font-weight: 500
+		> :global(svg)
+			width: 0.875rem
+			height: 0.875rem
+
+	&__badges
+		display: inline-flex
+		align-items: center
+		gap: 0.5rem
+		margin-left: auto
+		flex-shrink: 0
+
+	&__badge
+		display: inline-flex
+		align-items: center
+		gap: 0.25rem
+		padding: 0.1875rem 0.5rem
+		border-radius: var(--shape-corner-full)
+		background: var(--surface-container-high)
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+		> :global(svg)
+			width: 1rem
+			height: 1rem
+
+		&--pinned
+			background: var(--primary-container)
+			color: var(--on-primary-container)
+
+	&__time
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-small)
+		text-decoration: none
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+		&:hover
+			color: var(--primary)
+
+	&__content
+		margin-top: 0.75rem
+		color: var(--on-surface)
+		font: var(--m3e-type-body-medium)
+		line-height: 1.75
+		overflow-wrap: break-word
+		:global(p:first-child)
+			margin-top: 0
+		:global(p:last-child)
+			margin-bottom: 0
+
+	&__gallery
+		display: grid
+		gap: 0.5rem
+		margin-top: 0.875rem
+
+		&--pair
+			grid-template-columns: repeat(2, 1fr)
+			max-width: 30rem
+		&--mosaic
+			grid-template-columns: 2fr 1fr
+			grid-template-rows: 1fr 1fr
+			max-width: 30rem
+		&--trio
+			grid-template-columns: repeat(3, 1fr)
+			max-width: 38rem
+
+	&__tile
+		position: relative
+		display: flex
+		padding: 0
+		border: none
+		overflow: hidden
+		border-radius: var(--shape-corner-m)
+		aspect-ratio: 1
+		background: var(--surface-container-high)
+		cursor: zoom-in
+		&:focus-visible
+			outline: 2px solid var(--primary)
+			outline-offset: 2px
+		> img
+			display: block
+			width: 100%
+			height: 100%
+			object-fit: cover
+
+		&--single
+			aspect-ratio: 4 / 3
+			width: 100%
+			max-width: 30rem
+			border-radius: var(--shape-corner-l)
+			> img
+				height: 100%
+				object-fit: cover
+
+		&--hero
+			grid-row: span 2
+			aspect-ratio: auto
+
+	&__more
+		position: absolute
+		inset: 0
+		display: flex
+		align-items: center
+		justify-content: center
+		background: rgb(0 0 0 / 60%)
+		color: rgb(255 255 255)
+		font: var(--m3e-type-title-large)
+
+	&__footer
+		display: flex
+		align-items: center
+		justify-content: space-between
+		gap: 0.75rem
+		flex-wrap: wrap
+		margin-top: 0.875rem
+
+	&__location
+		display: inline-flex
+		align-items: center
+		gap: 0.25rem
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+		> :global(svg)
+			width: 1rem
+			height: 1rem
+
+	&__tags
+		display: flex
+		flex-wrap: wrap
+		gap: 0.375rem
+
+	&__tag
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+		text-decoration: none
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+		&:hover
+			color: var(--primary)
+
+	@media (max-width: bp-sm - 1px)
+		padding: 1rem 0.875rem
+</style>

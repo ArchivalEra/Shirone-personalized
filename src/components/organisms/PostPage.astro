@@ -1,7 +1,10 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import FeedMomentCard from "@components/molecules/FeedMomentCard.astro";
+import { getMomentAuthor, type MomentItem } from "@utils/content-utils";
 import { getPostUrl } from "@utils/url-utils";
 import { POST_CARD_MIN_WIDTH, postListConfig } from "@/config/postListConfig";
+import type { FeedItem } from "@/types/feed";
 import PostCard from "./PostCard.astro";
 
 const { page } = Astro.props;
@@ -10,6 +13,48 @@ let delay = 0;
 const interval = 50;
 
 const { mode, cover, cardWidth } = postListConfig.layout;
+
+const author = await getMomentAuthor();
+
+type FeedCardItem =
+	| {
+			kind: "moment";
+			id: string;
+			moment: MomentItem;
+			animStyle: string;
+	  }
+	| {
+			kind: "post";
+			id: string;
+			entry: CollectionEntry<"posts">;
+			url: string;
+			animStyle: string;
+	  };
+
+const cardItems: FeedCardItem[] = page.data.map(
+	(item: CollectionEntry<"posts"> | FeedItem) => {
+		const animStyle = `animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`;
+		if ("type" in item && item.type === "moment") {
+			return {
+				kind: "moment",
+				id: item.id,
+				moment: item.data,
+				animStyle,
+			};
+		}
+		const entry =
+			"type" in item && item.type === "post"
+				? item.data
+				: (item as CollectionEntry<"posts">);
+		return {
+			kind: "post",
+			id: entry.id,
+			entry,
+			url: getPostUrl(entry),
+			animStyle,
+		};
+	},
+);
 ---
 
 <!-- 卡片间留白分隔（gap = --m3e-space-4，无容器底色 / 无虚线）。
@@ -26,23 +71,32 @@ const { mode, cover, cardWidth } = postListConfig.layout;
         data-layout-mode={mode}
         style={`--post-card-min: ${POST_CARD_MIN_WIDTH[cardWidth]};`}
     >
-        {page.data.map((entry: CollectionEntry<"posts">) => (
-            <PostCard
-                entry={entry}
-                title={entry.data.title}
-                tags={entry.data.tags}
-                category={entry.data.category}
-                published={entry.data.published}
-                updated={entry.data.updated}
-                pinned={entry.data.pinned}
-                url={getPostUrl(entry)}
-                image={entry.data.image}
-                description={entry.data.description}
-                draft={entry.data.draft}
-                class:list="onload-animation"
-                style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}
-            ></PostCard>
-        ))}
+        {cardItems.map((card) =>
+            card.kind === "moment" ? (
+                <FeedMomentCard
+                    moment={card.moment}
+                    author={author}
+                    class="onload-animation"
+                    style={card.animStyle}
+                />
+            ) : (
+                <PostCard
+                    entry={card.entry}
+                    title={card.entry.data.title}
+                    tags={card.entry.data.tags}
+                    category={card.entry.data.category}
+                    published={card.entry.data.published}
+                    updated={card.entry.data.updated}
+                    pinned={card.entry.data.pinned}
+                    url={card.url}
+                    image={card.entry.data.image}
+                    description={card.entry.data.description}
+                    draft={card.entry.data.draft}
+                    class:list="onload-animation"
+                    style={card.animStyle}
+                />
+            )
+        )}
     </div>
 </div>
 

@@ -1,14 +1,17 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import Pagination from "@components/molecules/Pagination.astro";
 import PostPage from "@components/organisms/PostPage.astro";
 import type { GetStaticPaths } from "astro";
 import { postListConfig } from "@/config/postListConfig";
+import type { FeedItem } from "@/types/feed";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
-import { getSortedPosts } from "../utils/content-utils";
+import { getMixedFeed, getSortedPosts } from "../utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const allBlogPosts = await getSortedPosts();
-	return paginate(allBlogPosts, { pageSize: postListConfig.pageSize });
+	const allItems: (CollectionEntry<"posts"> | FeedItem)[] =
+		postListConfig.mixedFeed ? await getMixedFeed() : await getSortedPosts();
+	return paginate(allItems, { pageSize: postListConfig.pageSize });
 }) satisfies GetStaticPaths;
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 

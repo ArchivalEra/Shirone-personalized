@@ -20,6 +20,7 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  */
 export const postListConfig: PostListConfig = withUserConfig("postList", {
 	pageSize: 8,
+	mixedFeed: false,
 	layout: {
 		mode: "list",
 		cover: "right",

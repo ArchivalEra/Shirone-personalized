@@ -182,6 +182,7 @@ const announcement: DeepPartial<AnnouncementConfig> = {
 // config/post-list.yaml
 const postList: DeepPartial<PostListConfig> = {
 	pageSize: 8,
+	mixedFeed: true,
 	layout: {
 		mode: "list",
 		cover: "right",

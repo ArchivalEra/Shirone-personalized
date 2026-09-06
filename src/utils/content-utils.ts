@@ -1,13 +1,18 @@
-﻿import { type CollectionEntry, getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { resolveImageAsset } from "@utils/asset-utils";
 import {
 	comparePublicationEntries,
+	getPublishedInstant,
 	validatePublicationMetadata,
 } from "@utils/content-date";
 import { siteMarkdownProcessor } from "@utils/markdown-processor";
 import { initPostIdMap } from "@utils/permalink-utils";
 import { getCategoryUrl, getPostUrl } from "@utils/url-utils";
+import { profileConfig } from "@/config";
+import type { FeedItem, MomentAuthor } from "@/types/feed";
 
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
@@ -198,4 +203,83 @@ export async function getSortedMoments(): Promise<MomentItem[]> {
 			} satisfies MomentItem;
 		}),
 	);
+}
+
+let cachedAuthorPromise: Promise<MomentAuthor> | null = null;
+
+export async function getMomentAuthor(): Promise<MomentAuthor> {
+	if (cachedAuthorPromise) return cachedAuthorPromise;
+
+	cachedAuthorPromise = (async () => {
+		const avatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
+		let avatar =
+			typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
+		let avatarSrcset: string | undefined;
+		let avatarWidth: number | undefined;
+		let avatarHeight: number | undefined;
+		if (typeof avatarAsset !== "string") {
+			const candidates = await Promise.all(
+				[64, 96].map(async (width) => ({
+					width,
+					image: await getImage({
+						src: avatarAsset,
+						width,
+						format: "webp",
+						quality: 72,
+					}),
+				})),
+			);
+			avatar = candidates[0].image.src;
+			avatarSrcset = candidates
+				.map(({ image, width }) => `${image.src} ${width}w`)
+				.join(", ");
+			avatarWidth = avatarAsset.width;
+			avatarHeight = avatarAsset.height;
+		}
+
+		return {
+			name: profileConfig.name,
+			avatar,
+			avatarSrcset,
+			avatarWidth,
+			avatarHeight,
+			url: "/about/",
+		};
+	})();
+
+	return cachedAuthorPromise;
+}
+
+export async function getMixedFeed(): Promise<FeedItem[]> {
+	const [posts, moments] = await Promise.all([
+		getSortedPosts(),
+		getSortedMoments(),
+	]);
+
+	const postItems: FeedItem[] = posts.map((post) => ({
+		type: "post",
+		id: post.id,
+		pinned: !!post.data.pinned,
+		published: getPublishedInstant(post.data),
+		data: post,
+	}));
+
+	const momentItems: FeedItem[] = moments.map((moment) => ({
+		type: "moment",
+		id: moment.id,
+		pinned: !!moment.pinned,
+		published: new Date(moment.published),
+		data: moment,
+	}));
+
+	const feed: FeedItem[] = [...postItems, ...momentItems];
+
+	feed.sort((a, b) => {
+		if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+		const timeDiff = b.published.getTime() - a.published.getTime();
+		if (timeDiff !== 0) return timeDiff;
+		return a.id.localeCompare(b.id);
+	});
+
+	return feed;
 }
