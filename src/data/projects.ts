@@ -26,7 +26,8 @@ export const projectsData: ProjectItem[] = [
 	{
 		key: "shirone",
 		title: "Shirone",
-		summary: "基于 Material 3 Expressive 设计规范、Astro 7 与 Svelte 5 构建的现代化二次元博客主题，深度定制与协同维护。",
+		summary:
+			"基于 Material 3 Expressive 设计规范、Astro 7 与 Svelte 5 构建的现代化二次元博客主题，深度定制与协同维护。",
 		category: "theme",
 		phase: "building",
 		technologies: ["Astro", "Svelte", "TypeScript", "Tailwind CSS"],
@@ -88,7 +89,8 @@ export const projectsData: ProjectItem[] = [
 	{
 		key: "nearlink-e573h",
 		title: "nearlink-E573H-USBDC",
-		summary: "华为星闪（NearLink）E573H 模组底层驱动与 USB-DC 数据通信接口实现。",
+		summary:
+			"华为星闪（NearLink）E573H 模组底层驱动与 USB-DC 数据通信接口实现。",
 		category: "tool",
 		phase: "exploring",
 		technologies: ["C", "NearLink", "Embedded", "USB Protocol"],
@@ -100,7 +102,8 @@ export const projectsData: ProjectItem[] = [
 	{
 		key: "hi3798mv300-debian",
 		title: "Hi3798MV300 Debian Sid",
-		summary: "海思 Hi3798M V300 电视盒子主控芯片移植 Debian Sid 滚动系统固件包。“我牛逼”。",
+		summary:
+			"海思 Hi3798M V300 电视盒子主控芯片移植 Debian Sid 滚动系统固件包。“我牛逼”。",
 		category: "tool",
 		phase: "shipped",
 		technologies: ["Shell", "Debian Linux", "U-Boot", "Armbian"],

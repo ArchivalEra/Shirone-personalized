@@ -80,7 +80,9 @@ export function getStyle(): McStyle {
 		return normalizeMcStyle(getDefaultStyle());
 	}
 	const stored = localStorage.getItem(STYLE_KEY);
-	return stored && isMcStyle(stored) ? normalizeMcStyle(stored) : (getDefaultStyle() as McStyle);
+	return stored && isMcStyle(stored)
+		? normalizeMcStyle(stored)
+		: (getDefaultStyle() as McStyle);
 }
 
 export function getSpec(): McSpec {
@@ -116,7 +118,9 @@ export function generateSchemeCss(
 
 	const toRules = (scheme: McScheme) =>
 		Object.entries(ROLE_TO_CSS)
-			.map(([role, cssVar]) => (scheme[role] ? `${cssVar}:${scheme[role]};` : ""))
+			.map(([role, cssVar]) =>
+				scheme[role] ? `${cssVar}:${scheme[role]};` : "",
+			)
 			.filter(Boolean)
 			.join("");
 

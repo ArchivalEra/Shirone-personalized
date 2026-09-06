@@ -12,7 +12,7 @@ interface Props {
 
 const { context, config, lazy = false } = Astro.props;
 const resolvedLang =
-	config.lang === "auto" ? context.language : config.lang ?? "zh-CN";
+	config.lang === "auto" ? context.language : (config.lang ?? "zh-CN");
 ---
 
 <div

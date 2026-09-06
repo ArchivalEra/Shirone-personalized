@@ -7,6 +7,8 @@ import {
 } from "../../src/plugins/rehype-markdown-images.mjs";
 import { siteMarkdownProcessor } from "../../src/utils/markdown-processor.mjs";
 
+import { existsSync, readdirSync } from "node:fs";
+
 // unified() 返回配置型处理器，需经 createRenderer 取得真正的渲染器（与 Astro 构建期同一条插件链）
 const renderer = await siteMarkdownProcessor.createRenderer({});
 
@@ -21,7 +23,20 @@ async function render(markdown) {
 	return code;
 }
 
-const IMAGE = "/images/albums/AcgExample/01.webp";
+const resolveTestImage = () => {
+	if (existsSync("public/images/albums/AcgExample/01.webp")) {
+		return "/images/albums/AcgExample/01.webp";
+	}
+	try {
+		for (const album of readdirSync("public/images/albums")) {
+			const candidate = `public/images/albums/${album}/01.webp`;
+			if (existsSync(candidate)) return `/images/albums/${album}/01.webp`;
+		}
+	} catch {}
+	return "/images/albums/AcgExample/01.webp";
+};
+
+const IMAGE = resolveTestImage();
 
 test("parses the w-N% width token out of alt text", () => {
 	assert.deepEqual(parseMarkdownImageAlt("A demo image w-50%"), {

@@ -1,4 +1,8 @@
-import type { CommentConfig, GiscusConfig, TwikooConfig } from "@/types/commentConfig";
+import type {
+	CommentConfig,
+	GiscusConfig,
+	TwikooConfig,
+} from "@/types/commentConfig";
 import { withUserConfig } from "../utils/config-overlay.ts";
 
 /**
@@ -83,7 +87,12 @@ export function resolveCommentOptions(
 	}
 	if (config.provider === "giscus") {
 		const giscus = config.giscus;
-		if (!giscus?.repo || !giscus?.repoId || !giscus?.category || !giscus?.categoryId) {
+		if (
+			!giscus?.repo ||
+			!giscus?.repoId ||
+			!giscus?.category ||
+			!giscus?.categoryId
+		) {
 			return null;
 		}
 		return {
