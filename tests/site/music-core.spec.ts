@@ -173,9 +173,9 @@ test.describe("music configuration and playlist helpers", () => {
 			defaultVolume: 0.7,
 			defaultMode: "sequence",
 		});
-		if (resolved !== null) {
-			expect(resolved.playlist.length).toBeGreaterThan(0);
-		}
+		expect(resolved).not.toBeNull();
+		expect(resolved?.playlist.length).toBeGreaterThan(0);
+		expect(resolved?.playlist[0].id).toBe("dazbee");
 	});
 
 	test("resolves custom and meting provider configurations", () => {
@@ -656,10 +656,9 @@ test.describe("music runtime", () => {
 
 		expect(runtime.getSnapshot().duration).toBe(0);
 
-		const playPromise = runtime.play();
+		await runtime.play();
 		audio.duration = 215;
 		audio.dispatchEvent(new Event("loadedmetadata"));
-		await playPromise;
 
 		expect(runtime.getSnapshot().status).toBe("playing");
 		expect(runtime.getSnapshot().duration).toBe(215);
@@ -674,5 +673,42 @@ test.describe("music runtime", () => {
 		expect(runtime.getSnapshot().duration).toBe(215);
 		expect(runtime.getSnapshot().currentTime).toBe(0);
 		expect(runtime.getSnapshot().currentIndex).toBe(0);
+	});
+
+	test("falls back to detected duration when metadata duration is explicitly zero", async () => {
+		const audio = new MockAudio();
+		const testOptions: ResolvedMusicOptions = {
+			provider: "local",
+			playlist: [
+				{
+					id: "zero-meta-track",
+					title: "Zero Meta Track",
+					source: "/music/zero-meta.mp3",
+					duration: 0,
+				},
+			],
+			defaultVolume: 0.7,
+			defaultMode: "repeat-one",
+		};
+
+		const runtime = createMusicRuntime(testOptions, {
+			createAudio: () => audio as unknown as HTMLAudioElement,
+		});
+
+		expect(runtime.getSnapshot().duration).toBe(0);
+
+		await runtime.play();
+		audio.duration = 180;
+		audio.dispatchEvent(new Event("loadedmetadata"));
+
+		expect(runtime.getSnapshot().status).toBe("playing");
+		expect(runtime.getSnapshot().duration).toBe(180);
+
+		audio.currentTime = 180;
+		audio.dispatchEvent(new Event("ended"));
+		await expect.poll(() => audio.playCalls).toBe(2);
+
+		expect(runtime.getSnapshot().duration).toBe(180);
+		expect(runtime.getSnapshot().currentTime).toBe(0);
 	});
 });

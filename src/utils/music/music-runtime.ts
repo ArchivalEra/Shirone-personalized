@@ -251,10 +251,6 @@ export function createMusicRuntime(
 							}
 							currentPlaylist = Object.freeze(merged);
 							if (!hadTracks) {
-								state.currentIndex = 0;
-								state.duration = currentPlaylist[0]?.duration ?? 0;
-								state.status = "idle";
-								state.error = null;
 								patch({
 									currentIndex: 0,
 									duration: currentPlaylist[0]?.duration ?? 0,
@@ -337,7 +333,10 @@ export function createMusicRuntime(
 		patch({
 			status: "loading",
 			currentTime: 0,
-			duration: track.duration ?? knownDurations.get(track.id) ?? 0,
+			duration:
+				(track.duration && track.duration > 0
+					? track.duration
+					: knownDurations.get(track.id)) ?? 0,
 			error: null,
 		});
 		return generation;
@@ -412,7 +411,10 @@ export function createMusicRuntime(
 			currentIndex: index,
 			status: "idle",
 			currentTime: 0,
-			duration: track?.duration ?? fallbackDuration,
+			duration:
+				track?.duration && track.duration > 0
+					? track.duration
+					: fallbackDuration,
 			error: null,
 		});
 		if (autoplay) await playLoadedSource(false);

@@ -124,9 +124,6 @@ onMount(() => {
 		unsubscribe = runtime.subscribe((next) => {
 			snapshot = next;
 		});
-		if (hasMeting) {
-			void runtime.initialize();
-		}
 	});
 	return () => {
 		active = false;
@@ -298,7 +295,7 @@ function setVolume(event: Event): void {
 					size="medium"
 					toggle
 					checked={playing}
-					disabled={!hasTracks && options.provider !== "meting"}
+					disabled={!hasTracks && !hasMeting}
 					onclick={() => void runtime?.toggle()}
 				/>
 			</Tooltip>
@@ -319,7 +316,7 @@ function setVolume(event: Event): void {
 					class="music-player__playlist-toggle"
 					ariaExpanded={playlistOpen}
 					ariaControls={playlistId}
-					disabled={!hasTracks && options.provider !== "meting"}
+					disabled={!hasTracks && !hasMeting}
 					onclick={togglePlaylist}
 				/>
 			</Tooltip>
