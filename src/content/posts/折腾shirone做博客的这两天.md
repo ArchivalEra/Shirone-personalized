@@ -2,7 +2,8 @@
 title: "折腾 Shirone 做博客的这两天"
 published: 2026-09-06
 description: "记录下这两天把 Shirone 接入 isui.ren 的过程：双仓架构、踩坑给上游提 PR、接入 B 站追番，以及把天天挂的 GitHub Actions 彻底修顺。"
-tags: ["博客", "Shirone", "Astro", "折腾"]
+category: "建站"
+tags: ["博客", "Shirone", "Astro", "折腾", "建站"]
 lang: zh_CN
 ---
 

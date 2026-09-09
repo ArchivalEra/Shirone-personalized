@@ -67,7 +67,7 @@ function getTileSizes(variant: string, i: number) {
 				<span class="m3-feed-moment-card__name">{author.name}</span>
 				<span class="m3-feed-moment-card__badge-moment">
 					<Icon icon="material-symbols:auto-awesome-outline-rounded" />
-					<span>{i18n(I18nKey.moments)}</span>
+					<span>{moment.category ? `${i18n(I18nKey.moments)} · ${moment.category}` : i18n(I18nKey.moments)}</span>
 				</span>
 			</div>
 		</a>

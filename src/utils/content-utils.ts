@@ -146,6 +146,7 @@ export type MomentItem = {
 	html: string;
 	pinned: boolean;
 	location: string;
+	category?: string;
 	/** 心情 Iconify 图标名 */
 	mood: string;
 	tags: string[];
@@ -197,6 +198,7 @@ export async function getSortedMoments(): Promise<MomentItem[]> {
 				html: code,
 				pinned: entry.data.pinned,
 				location: entry.data.location,
+				category: entry.data.category || "",
 				mood: entry.data.mood,
 				tags: entry.data.tags,
 				images: entry.data.images.map(withMomentThumbnails),

@@ -3,9 +3,11 @@ published: 2026-09-04
 pinned: true
 mood: "material-symbols:local-fire-department-outline-rounded"
 location: "Mango Mesa"
+category: "建站"
 tags:
+  - "建站"
   - "日常"
-  - "建站碎碎念"
+  - "碎碎念"
 images: []
 draft: false
 ---

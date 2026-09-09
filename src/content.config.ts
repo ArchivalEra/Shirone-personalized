@@ -53,6 +53,7 @@ const momentsCollection = defineCollection({
 		published: z.date(),
 		pinned: z.boolean().optional().default(false),
 		location: z.string().optional().default(""),
+		category: z.string().optional().default(""),
 		/** 心情（Iconify 图标名，如 material-symbols:sentiment-excited-outline-rounded） */
 		mood: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),

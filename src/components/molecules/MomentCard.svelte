@@ -58,6 +58,11 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 		</a>
 
 		<div class="moment-card__badges">
+			{#if moment.category}
+				<span class="moment-card__badge">
+					{moment.category}
+				</span>
+			{/if}
 			{#if moment.mood}
 				<span class="moment-card__badge" aria-hidden="true">
 					<Icon icon={moment.mood} />
