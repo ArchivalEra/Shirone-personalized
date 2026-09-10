@@ -18,12 +18,20 @@ export function resolveNavBarLinks(links: NavBarLink[]): ResolvedNavBarLink[] {
  */
 export function resolvePageKey(
 	url: Pick<URL, "pathname" | "searchParams">,
+	baseUrlOverride?: string,
 ): string {
-	const baseUrl = (import.meta.env?.BASE_URL ?? "/").replace(/\/+$/, "");
+	const rawBase = baseUrlOverride ?? import.meta.env?.BASE_URL ?? "/";
+	const normalizedBase = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
 	let pathname = url.pathname.replace(/\/+$/, "") || "/";
-	if (baseUrl && (pathname === baseUrl || pathname.startsWith(`${baseUrl}/`))) {
-		pathname = pathname.slice(baseUrl.length).replace(/\/+$/, "") || "/";
+
+	if (
+		normalizedBase !== "/" &&
+		pathname.startsWith(rawBase.replace(/\/+$/, ""))
+	) {
+		pathname = pathname.slice(rawBase.replace(/\/+$/, "").length);
+		pathname = pathname.replace(/\/+$/, "") || "/";
 	}
+
 	if (pathname === "/") return "home";
 	if (url.searchParams.has("category")) return "categories";
 	if (url.searchParams.has("tag")) return "tags";

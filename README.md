@@ -107,8 +107,9 @@ pnpm dev
 `init` creates `astro.config.mjs`, the typed configuration under `shirones/`,
 example content and static assets; `src/components/` and `src/layouts/` still
 work for overriding theme components. Re-run `npx shirones init` anytime to
-check for drift (it never overwrites your files), or pass `--force` to restore
-template files. See [npm package mode](./docs/npm-package-mode.md) and the
+check for drift — it reports without changing anything. Run `npx shirones
+init --update` to restore missing files, or `--force` to re-scaffold from the
+template. See [npm package mode](./docs/npm-package-mode.md) and the
 [shirones repository](https://github.com/yCENzh/shirones) for details.
 
 ### Customize your site
@@ -140,7 +141,7 @@ Shirone keeps theme source, personal site content, and npm publishing responsibi
 | `src/config/sidebarConfig.ts` | Sidebar layout, widgets, and page filters |
 | `src/config/postListConfig.ts` | Pagination and list/grid presentation |
 | `src/config/articleConfig.ts` | Update notice, related posts, and article sharing |
-| `src/config/commentConfig.ts` | Optional comment provider |
+| `src/config/commentConfig.ts` | Optional comments via Twikoo or Giscus |
 | `src/config/musicConfig.ts` | Optional local, custom, Meting, or mixed music source |
 | `src/config/animeConfig.ts` | Anime page and local/Bangumi/Bilibili snapshot source |
 

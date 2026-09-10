@@ -228,10 +228,11 @@ const comment: DeepPartial<CommentConfig> = {
 		reactionsEnabled: true,
 		emitMetadata: false,
 		inputPosition: "top",
-		theme: "light",
-		darkTheme: "transparent_dark",
+		theme: {
+			light: "light",
+			dark: "transparent_dark",
+		},
 		lang: "zh-CN",
-		loading: "eager",
 	},
 };
 

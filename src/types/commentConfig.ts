@@ -11,37 +11,6 @@ export interface TwikooConfig {
 	placeholder?: string;
 }
 
-export interface GiscusConfig {
-	/** 格式为 owner/repo 的 GitHub 仓库名 */
-	repo: `${string}/${string}` | string;
-	/** 仓库 GraphQL ID (例如 R_kgDOUOGRWw) */
-	repoId: string;
-	/** 目标 Discussion 分类名称 (例如 Announcements) */
-	category: string;
-	/** 目标 Discussion 分类 ID (例如 DIC_kwDOUOGRW84DE22u) */
-	categoryId: string;
-	/** 讨论映射模式，默认为 pathname */
-	mapping?: "pathname" | "url" | "title" | "og:title" | "specific" | "number";
-	/** 当 mapping 为 specific 时用于匹配讨论的搜索词 */
-	term?: string;
-	/** 是否严格匹配讨论，默认 false */
-	strict?: boolean | "0" | "1";
-	/** 是否启用表情反应，默认 true */
-	reactionsEnabled?: boolean | "0" | "1";
-	/** 是否向父级页面派发讨论元数据，默认 false */
-	emitMetadata?: boolean | "0" | "1";
-	/** 评论输入框位置，默认 top */
-	inputPosition?: "top" | "bottom";
-	/** 浅色模式主题，默认 light */
-	theme?: string;
-	/** 深色模式主题，默认 transparent_dark */
-	darkTheme?: string;
-	/** 语言代码，默认 zh-CN 或 auto 跟随站点 */
-	lang?: "auto" | string;
-	/** 加载方式，默认 eager */
-	loading?: "lazy" | "eager";
-}
-
 export interface CommentConfig {
 	/** 是否全局启用评论功能 */
 	enable: boolean;
@@ -52,7 +21,34 @@ export interface CommentConfig {
 	/** Twikoo 专属配置 */
 	twikoo: TwikooConfig;
 	/** Giscus 专属配置 */
-	giscus?: GiscusConfig;
+	giscus: GiscusConfig;
+}
+
+export interface GiscusConfig {
+	/** 公开 GitHub 仓库，格式 "owner/repo"（必填，giscus 会在该仓库的 Discussions 中存储评论） */
+	repo: string;
+	/** 仓库 ID，从 giscus.app 配置生成器获取（必填） */
+	repoId: string;
+	/** Discussion 分类名，如 "Announcements"（推荐使用 Announcements 类，仅维护者可开新讨论）；留空表示不限制分类 */
+	category: string;
+	/** Discussion 分类 ID，从 giscus.app 配置生成器获取（必填） */
+	categoryId: string;
+	/** 页面 ↔ Discussion 映射方式，默认 "pathname" */
+	mapping: "pathname" | "url" | "title" | "og:title" | "specific" | "number";
+	/** 是否开启严格标题匹配（SHA-1 哈希校验，避免模糊搜索误配），默认 false */
+	strict: boolean;
+	/** 是否显示主贴表情反应，默认 true */
+	reactionsEnabled: boolean;
+	/** 是否向父页面周期性发送 Discussion 元数据，默认 false */
+	emitMetadata: boolean;
+	/** 评论输入框位置，默认 "bottom" */
+	inputPosition: "top" | "bottom";
+	/** 明暗两套 giscus 主题（giscus 主题键如 "light"/"dark"，或自定义主题 CSS 的 URL） */
+	theme: { light: string; dark: string };
+	/** 评论语言："auto"（跟随站点语言）或 giscus 语言码（如 "zh-CN"、"en"），默认 "auto" */
+	lang: "auto" | string;
+	/** giscus client.js 地址；使用自托管 giscus 时替换为自有地址 */
+	scriptUrl: string;
 }
 
 /** 传递给具体 Provider 组件的归一化上下文 */
