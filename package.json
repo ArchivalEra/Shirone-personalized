@@ -134,6 +134,8 @@
     "@types/mdast": "^4.0.4",
     "@types/qrcode": "^1.5.6",
     "@types/sanitize-html": "^2.16.1",
+    "@shirone-plugins/strip-first-h1": "link:../My-Shirone-Plugins/plugins/strip-first-h1",
+    "@shirone-plugins/what-im-doing": "link:../My-Shirone-Plugins/plugins/what-im-doing",
     "esbuild": "^0.28.2",
     "vite": "^8.2.1"
   },

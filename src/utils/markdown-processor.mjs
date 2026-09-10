@@ -56,6 +56,7 @@ import { remarkExcerpt } from "../plugins/remark-excerpt.js";
 import { remarkFeatureProbes } from "../plugins/remark-feature-probes.mjs";
 import { remarkMermaid } from "../plugins/remark-mermaid.mjs";
 import { remarkReadingTime } from "../plugins/remark-reading-time.mjs";
+import { remarkStripFirstH1 } from "@shirone-plugins/strip-first-h1";
 
 // This processor is executed directly by Node tests, so avoid runtime imports
 // of TypeScript enums (unsupported by Node's strip-only TypeScript loader).
@@ -70,6 +71,7 @@ const fieldI18nKeys = {
  */
 export const siteRemarkPlugins = [
 	remarkEscapeNumericColons,
+	remarkStripFirstH1,
 	remarkIncludes,
 	remarkContentAnnotations,
 	remarkAbbreviations,

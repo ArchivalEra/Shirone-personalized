@@ -21,6 +21,7 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { getLocalFontVariants } from "./src/utils/font-options.ts";
 import { siteMarkdownProcessor } from "./src/utils/markdown-processor.mjs";
+import whatImDoing from "@shirone-plugins/what-im-doing";
 
 const musicWidgetEnabled =
 	sidebarConfig.enable &&
@@ -156,6 +157,11 @@ export default defineConfig({
 	trailingSlash: "always",
 	fonts: configuredFonts,
 	integrations: [
+			whatImDoing({
+				endpoint: process.env.ACTIVITY_ENDPOINT || "http://127.0.0.1:8080/api/activity",
+				routeFilter: ["/MangoMesa"],
+				refreshInterval: 15000,
+			}),
 			...(umamiIntegration ? [umamiIntegration] : []),
 			swup({
 			theme: false,

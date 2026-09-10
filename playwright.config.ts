@@ -1,4 +1,10 @@
 import { defineConfig } from "@playwright/test";
+import { siteConfig } from "./src/config/siteConfig.ts";
+
+const rawBase = siteConfig.base ?? "/";
+const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+const serverUrl = `http://localhost:4321${base}`;
+const baseURL = `http://localhost:4321${base === "/" ? "" : base.replace(/\/$/, "")}`;
 
 /**
  * 组件质量专项 — Playwright 配置
@@ -17,7 +23,7 @@ export default defineConfig({
 	retries: 0,
 	reporter: [["list"]],
 	use: {
-		baseURL: "http://localhost:4321",
+		baseURL,
 		channel: "chrome",
 		viewport: { width: 1280, height: 900 },
 		trace: "retain-on-failure",
@@ -27,7 +33,7 @@ export default defineConfig({
 			process.platform === "win32"
 				? "pnpm.cmd astro dev --port 4321 --host"
 				: "pnpm astro dev --port 4321 --host",
-		url: "http://localhost:4321",
+		url: serverUrl,
 		reuseExistingServer: true,
 		timeout: 120_000,
 		env: {
