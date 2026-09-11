@@ -158,7 +158,9 @@ export default defineConfig({
 	fonts: configuredFonts,
 	integrations: [
 			whatImDoing({
-				endpoint: process.env.ACTIVITY_ENDPOINT || "http://127.0.0.1:8080/api/activity",
+				endpoint:
+					process.env.ACTIVITY_ENDPOINT ||
+					"https://api.mango-mesa.ccwu.cc/api/activity",
 				routeFilter: ["/MangoMesa"],
 				refreshInterval: 15000,
 			}),

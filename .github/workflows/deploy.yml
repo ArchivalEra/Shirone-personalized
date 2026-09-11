@@ -42,6 +42,7 @@ permissions:
 env:
   CONTENT_REPOSITORY: ArchivalEra/isui.ren-Blog
   CONTENT_WORKING_COPY: .content-src
+  PLUGINS_REPOSITORY: ArchivalEra/My-Shirone-Plugins
 
 jobs:
   deploy:
@@ -80,6 +81,17 @@ jobs:
           # 内容仓私有，需要 token。
           token: ${{ secrets.CONTENT_ACCESS_TOKEN }}
           persist-credentials: false
+
+      - name: Checkout plugins
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.PLUGINS_REPOSITORY }}
+          path: .plugins-src
+
+      - name: Link plugins
+        run: |
+          mkdir -p "$RUNNER_WORKSPACE/My-Shirone-Plugins"
+          cp -a .plugins-src/. "$RUNNER_WORKSPACE/My-Shirone-Plugins/"
 
       - name: Record content commit
         id: content

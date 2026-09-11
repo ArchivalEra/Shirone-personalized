@@ -65,6 +65,12 @@ jobs:
           token: ${{ secrets.theme_token || github.token }}
           persist-credentials: false
 
+      - name: Checkout plugins
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ArchivalEra/My-Shirone-Plugins
+          path: My-Shirone-Plugins
+
       - name: Set up pnpm
         uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
         with:
