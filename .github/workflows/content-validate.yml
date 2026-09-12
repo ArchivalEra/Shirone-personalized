@@ -103,6 +103,7 @@ jobs:
           CONTENT_DIR: ${{ github.workspace }}/content
         run: |
           set -euo pipefail
+          node scripts/plugins/build.mjs
           pnpm content:sync
           node scripts/icons/generate-local-icons.mjs
           pnpm exec astro sync
