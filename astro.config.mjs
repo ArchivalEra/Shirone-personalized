@@ -162,7 +162,6 @@ export default defineConfig({
 					process.env.ACTIVITY_ENDPOINT ||
 					"https://api.mango-mesa.ccwu.cc/api/activity",
 				routeFilter: ["/MangoMesa"],
-				refreshInterval: 15000,
 			}),
 			...(umamiIntegration ? [umamiIntegration] : []),
 			swup({
