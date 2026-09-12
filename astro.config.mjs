@@ -319,9 +319,6 @@ export default defineConfig({
 				output: {
 					manualChunks(id) {
 						if (id.includes("node_modules")) {
-							if (id.includes("svelte")) {
-								return "vendor-svelte";
-							}
 							if (
 								id.includes("@fancyapps") ||
 								id.includes("@panzoom") ||
