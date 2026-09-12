@@ -6,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
+import whatImDoing from "@shirone-plugins/what-im-doing";
 import swup from "@swup/astro";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
@@ -21,7 +22,6 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { getLocalFontVariants } from "./src/utils/font-options.ts";
 import { siteMarkdownProcessor } from "./src/utils/markdown-processor.mjs";
-import whatImDoing from "@shirone-plugins/what-im-doing";
 
 const musicWidgetEnabled =
 	sidebarConfig.enable &&
@@ -34,10 +34,10 @@ const musicFeatureEnabled =
 const resolvedUmamiOptions = resolveUmamiOptions(umamiConfig);
 const umamiIntegration = resolvedUmamiOptions
 	? (await import("oddmisc/astro")).oddmisc({
-				umami: {
-					shareUrl: resolvedUmamiOptions.shareUrl,
-				},
-			})
+			umami: {
+				shareUrl: resolvedUmamiOptions.shareUrl,
+			},
+		})
 	: null;
 const musicSidebarModuleId = "virtual:shirone-music-sidebar";
 const resolvedMusicSidebarModuleId = `\0${musicSidebarModuleId}`;
@@ -74,10 +74,16 @@ const optionalMusicSidebarPlugin = {
 const isBuildCommand = process.argv.includes("build");
 const isDevCommand = process.argv.includes("dev");
 const iconifyOfflineIconPath = fileURLToPath(
-	new URL("./node_modules/@iconify/svelte/dist/OfflineIcon.svelte", import.meta.url),
+	new URL(
+		"./node_modules/@iconify/svelte/dist/OfflineIcon.svelte",
+		import.meta.url,
+	),
 );
 const iconifyOfflineFunctionsPath = fileURLToPath(
-	new URL("./node_modules/@iconify/svelte/dist/offline-functions.js", import.meta.url),
+	new URL(
+		"./node_modules/@iconify/svelte/dist/offline-functions.js",
+		import.meta.url,
+	),
 );
 
 function resolveVariantSrc(file) {
@@ -157,14 +163,14 @@ export default defineConfig({
 	trailingSlash: "always",
 	fonts: configuredFonts,
 	integrations: [
-			whatImDoing({
-				endpoint:
-					process.env.ACTIVITY_ENDPOINT ||
-					"https://api.mango-mesa.ccwu.cc/api/activity",
-				routeFilter: ["/MangoMesa"],
-			}),
-			...(umamiIntegration ? [umamiIntegration] : []),
-			swup({
+		whatImDoing({
+			endpoint:
+				process.env.ACTIVITY_ENDPOINT ||
+				"https://api.mango-mesa.ccwu.cc/api/activity",
+			routeFilter: ["/MangoMesa"],
+		}),
+		...(umamiIntegration ? [umamiIntegration] : []),
+		swup({
 			theme: false,
 			ignore: 'a[href="#"]',
 			animationClass: "transition-swup-",
@@ -309,6 +315,22 @@ export default defineConfig({
 						return;
 					}
 					warn(warning);
+				},
+				output: {
+					manualChunks(id) {
+						if (id.includes("node_modules")) {
+							if (id.includes("svelte")) {
+								return "vendor-svelte";
+							}
+							if (
+								id.includes("@fancyapps") ||
+								id.includes("@panzoom") ||
+								id.includes("overlayscrollbars")
+							) {
+								return "vendor-ui";
+							}
+						}
+					},
 				},
 			},
 		},

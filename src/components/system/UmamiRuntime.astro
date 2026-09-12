@@ -119,10 +119,10 @@
 				scheduled = false;
 				void loadStats();
 			};
-			if (typeof window.requestAnimationFrame === "function") {
-				window.requestAnimationFrame(run);
+			if (typeof window.requestIdleCallback === "function") {
+				window.requestIdleCallback(run, { timeout: 3000 });
 			} else {
-				window.setTimeout(run, 0);
+				window.setTimeout(run, 2000);
 			}
 		}
 
