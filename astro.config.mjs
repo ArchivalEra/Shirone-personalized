@@ -166,7 +166,7 @@ export default defineConfig({
 		whatImDoing({
 			endpoint:
 				process.env.ACTIVITY_ENDPOINT ||
-				"https://api.mango-mesa.ccwu.cc/api/activity",
+				"/api/activity, https://api.mango-mesa.ccwu.cc/api/activity",
 			routeFilter: ["/MangoMesa"],
 		}),
 		...(umamiIntegration ? [umamiIntegration] : []),
