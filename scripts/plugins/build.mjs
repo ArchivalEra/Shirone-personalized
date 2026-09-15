@@ -37,3 +37,10 @@ if (existsSync(widTs)) {
 	copyFileSync(svelteSrc, resolve(svelteDistDir, "WhatImDoingCapsule.svelte"));
 	console.log("[plugins:build] ✓ @shirone-plugins/what-im-doing built");
 }
+
+// 3. Build dynamic-svg
+const dynamicSvgTs = resolve(pluginsDir, "dynamic-svg/tsconfig.json");
+if (existsSync(dynamicSvgTs)) {
+	execFileSync(tscBin, ["-p", dynamicSvgTs, ...tscArgs], { stdio: "inherit" });
+	console.log("[plugins:build] ✓ @shirone-plugins/dynamic-svg built");
+}

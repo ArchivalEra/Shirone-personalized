@@ -1,4 +1,5 @@
 import { unified } from "@astrojs/markdown-remark";
+import { rehypeDynamicSvg } from "@shirone-plugins/dynamic-svg";
 import { remarkStripFirstH1 } from "@shirone-plugins/strip-first-h1";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
@@ -164,6 +165,14 @@ export const siteRehypePlugins = [
 						value: "#",
 					},
 				],
+			},
+		},
+	],
+	[
+		rehypeDynamicSvg,
+		{
+			pretext: {
+				enabled: true,
 			},
 		},
 	],

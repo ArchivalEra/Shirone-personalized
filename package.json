@@ -137,6 +137,7 @@
     "@types/sanitize-html": "^2.16.1",
     "@shirone-plugins/strip-first-h1": "link:../My-Shirone-Plugins/plugins/strip-first-h1",
     "@shirone-plugins/what-im-doing": "link:../My-Shirone-Plugins/plugins/what-im-doing",
+    "@shirone-plugins/dynamic-svg": "link:../My-Shirone-Plugins/plugins/dynamic-svg",
     "esbuild": "^0.28.2",
     "vite": "^8.2.1"
   },
