@@ -3,12 +3,10 @@ import { basename, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolvedFontOptions } from "../../src/config/fontConfig.ts";
 import { siteConfig } from "../../src/config/siteConfig.ts";
+import { resolveFontAssetPath } from "./asset-path.mjs";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const dist = join(projectRoot, "dist");
-// base 路径前缀（如 "/Blog/"），用于剥掉引用 URL 里的 base 前缀，
-// 使 check-fonts 在嵌套 base 下能正确解析到 dist/ 下的实际文件。
-const siteBase = (siteConfig.base ?? "/").replace(/\/$/, "");
 const maxTotalBytes = Number(
 	process.env.FONT_MAX_TOTAL_BYTES ?? resolvedFontOptions.budget.maxTotalBytes,
 );
@@ -32,13 +30,7 @@ async function walk(directory) {
 }
 
 function resolveAssetPath(reference) {
-	const clean = reference.split(/[?#]/, 1)[0].replace(/^["']|["']$/g, "");
-	// 剥掉 base 前缀（如 "/Blog/_astro/x.woff2" → "_astro/x.woff2"），
-	// 使嵌套 base 下能正确解析到 dist/ 下的实际文件。
-	const withoutBase = siteBase && clean.startsWith(siteBase + "/")
-		? clean.slice(siteBase.length + 1)
-		: clean;
-	const relative = withoutBase.replace(/^\.?\/?_astro\//, "_astro/");
+	const relative = resolveFontAssetPath(reference, siteConfig.base ?? "/");
 	return join(dist, ...relative.split("/"));
 }
 

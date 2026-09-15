@@ -73,6 +73,26 @@ describe("Feature Data & Resolver Tests", () => {
 		assert.ok(!filtered.some((t) => t.title === targetTitle));
 	});
 
+	it("resolveTimelineData sorts correctly by date in desc and asc order", () => {
+		const customItems = [
+			{ title: "Old", date: "2021.05" },
+			{ title: "Recent", date: "2024.10" },
+			{ title: "Present", date: "2025.01 - Present" },
+			{ title: "Middle", date: "2023.01" },
+		];
+		const descRes = resolveTimelineData({ order: "desc" }, customItems);
+		assert.deepEqual(
+			descRes.map((i) => i.title),
+			["Present", "Recent", "Middle", "Old"],
+		);
+
+		const ascRes = resolveTimelineData({ order: "asc" }, customItems);
+		assert.deepEqual(
+			ascRes.map((i) => i.title),
+			["Old", "Middle", "Recent", "Present"],
+		);
+	});
+
 	it("resolveDevicesData applies disabledIds correctly", () => {
 		const all = resolveDevicesData({ enable: true, categories: [] });
 		assert.ok(all.length > 0, "should have at least one device");
