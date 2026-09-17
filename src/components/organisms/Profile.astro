@@ -88,6 +88,24 @@ if (typeof avatarAsset !== "string") {
         )}
         <div class="m3-profile__accent"></div>
         <div class="m3-profile__bio bio-rainbow">{config.bio}</div>
+        <div class="flex justify-center my-2">
+            <a
+                href="https://isui.ren/Bahnhof/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="m3-profile__shuttle-capsule group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200"
+                title="前往 isui.ren 中央列车时刻与调度中枢"
+            >
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <Icon name="material-symbols:train-outline-rounded" class="text-[1rem] text-[var(--primary)] group-hover:scale-110 transition-transform" />
+                <span>Bahnhof 站台</span>
+                <span class="m3-profile__shuttle-badge text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none">Hbf</span>
+                <Icon name="material-symbols:arrow-outward-rounded" class="text-[0.7rem] opacity-60" />
+            </a>
+        </div>
         <div class="m3-profile__links flex flex-wrap gap-2 justify-center mb-1">
             {config.links.length > 1 && config.links.map(item =>
                 <Tooltip label={item.name} placement="top" client:load>
@@ -172,9 +190,31 @@ if (typeof avatarAsset !== "string") {
 		font: var(--m3e-type-body-medium)
 		color: var(--on-surface-variant)
 		text-align: center
-		margin: 0 0 var(--m3e-space-3)
+		margin: 0 0 var(--m3e-space-2)
 		line-height: 1.5
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__shuttle-capsule
+		background: unquote("color-mix(in oklab, var(--primary) 10%, var(--surface-container-high, transparent))")
+		color: var(--on-surface)
+		border: 1px solid unquote("color-mix(in oklab, var(--primary) 24%, transparent)")
+		box-shadow: var(--m3e-elevation-1)
+		text-decoration: none
+		&:hover
+			background: unquote("color-mix(in oklab, var(--primary) 20%, var(--surface-container-highest, transparent))")
+			border-color: var(--primary)
+			color: var(--primary)
+			transform: translateY(-1px)
+			box-shadow: var(--m3e-elevation-2)
+
+	&__shuttle-badge
+		background: var(--primary-container)
+		color: var(--on-primary-container)
+		transition: background-color var(--m3e-duration-short), color var(--m3e-duration-short)
+
+	&__shuttle-capsule:hover &__shuttle-badge
+		background: var(--primary)
+		color: var(--on-primary)
 
 .bio-rainbow
 	background: linear-gradient(90deg, #ff0080, #ff8c00, #ffd700, #00ff7f, #00bfff, #8a2be2, #ff0080)

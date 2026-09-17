@@ -134,10 +134,29 @@ let drawerEl: HTMLElement | undefined = $state();
 						{/if}
 					</div>
 				{:else if item.href}
-					<a href={item.href} class="site-drawer__item" class:site-drawer__item--active={activePrimary === item.value} aria-current={activePrimary === item.value ? "page" : undefined} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} onclick={handleNavClick}>
-						{#if item.icon}<span class="site-drawer__item-icon" aria-hidden="true"><Icon icon={item.icon} /></span>{/if}
-						<span class="site-drawer__item-label">{item.label}</span>
-					</a>
+					{#if item.value === "bahnhof"}
+						<a
+							href={item.href}
+							class="site-drawer__item site-drawer__capsule"
+							class:site-drawer__item--active={activePrimary === item.value}
+							aria-current={activePrimary === item.value ? "page" : undefined}
+							target={item.external ? "_blank" : undefined}
+							rel={item.external ? "noopener noreferrer" : undefined}
+							onclick={handleNavClick}
+						>
+							{#if item.icon}<span class="site-drawer__item-icon" aria-hidden="true"><Icon icon={item.icon} /></span>{/if}
+							<span class="site-drawer__item-label font-bold">{item.label}</span>
+							<span class="site-drawer__capsule-badge">
+								<span class="site-drawer__capsule-dot"></span>
+								Hbf 调度站
+							</span>
+						</a>
+					{:else}
+						<a href={item.href} class="site-drawer__item" class:site-drawer__item--active={activePrimary === item.value} aria-current={activePrimary === item.value ? "page" : undefined} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} onclick={handleNavClick}>
+							{#if item.icon}<span class="site-drawer__item-icon" aria-hidden="true"><Icon icon={item.icon} /></span>{/if}
+							<span class="site-drawer__item-label">{item.label}</span>
+						</a>
+					{/if}
 				{/if}
 			{/each}
 
@@ -260,6 +279,29 @@ let drawerEl: HTMLElement | undefined = $state();
 
 	&__item--child &__item-label
 		font: var(--m3e-type-body-medium)
+
+	&__capsule
+		background: unquote("color-mix(in oklab, var(--primary) 10%, transparent)")
+		border: 1px solid unquote("color-mix(in oklab, var(--primary) 22%, transparent)")
+		margin-block: 4px
+
+	&__capsule-badge
+		display: inline-flex
+		align-items: center
+		gap: 6px
+		font-size: 0.6875rem
+		font-weight: 700
+		padding: 2px 8px
+		border-radius: var(--shape-corner-full)
+		background: var(--primary-container)
+		color: var(--on-primary-container)
+
+	&__capsule-dot
+		width: 6px
+		height: 6px
+		border-radius: 9999px
+		background: #10b981
+		box-shadow: 0 0 6px #10b981
 
 	/* 分组头部 */
 	&__group

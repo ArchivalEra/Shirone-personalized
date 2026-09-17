@@ -44,3 +44,26 @@ if (existsSync(dynamicSvgTs)) {
 	execFileSync(tscBin, ["-p", dynamicSvgTs, ...tscArgs], { stdio: "inherit" });
 	console.log("[plugins:build] ✓ @shirone-plugins/dynamic-svg built");
 }
+
+// 4. Build repo-pages
+const repoPagesTs = resolve(pluginsDir, "repo-pages/tsconfig.json");
+if (existsSync(repoPagesTs)) {
+	execFileSync(tscBin, ["-p", repoPagesTs, ...tscArgs], { stdio: "inherit" });
+	console.log("[plugins:build] ✓ @shirone-plugins/repo-pages built");
+}
+
+// 5. Build mangomesa-hub
+const mangomesaHubTs = resolve(pluginsDir, "mangomesa-hub/tsconfig.json");
+if (existsSync(mangomesaHubTs)) {
+	execFileSync(tscBin, ["-p", mangomesaHubTs, ...tscArgs], { stdio: "inherit" });
+	const svelteSrc = resolve(
+		pluginsDir,
+		"mangomesa-hub/src/components/BahnhofShuttlePill.svelte",
+	);
+	const svelteDistDir = resolve(pluginsDir, "mangomesa-hub/dist/components");
+	if (existsSync(svelteSrc)) {
+		mkdirSync(svelteDistDir, { recursive: true });
+		copyFileSync(svelteSrc, resolve(svelteDistDir, "BahnhofShuttlePill.svelte"));
+	}
+	console.log("[plugins:build] ✓ @shirone-plugins/mangomesa-hub built");
+}

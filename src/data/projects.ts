@@ -63,6 +63,20 @@ export const projectsData: ProjectItem[] = [
 		year: "2026",
 	},
 	{
+		key: "my-shirone-plugins",
+		title: "My-Shirone-Plugins",
+		summary:
+			"Shirone 博客主题生态模块化插件与扩展组件库（含异构设备遥测、pretext瀑布流、动态SVG与仓库国内镜像）。",
+		category: "tool",
+		phase: "shipped",
+		technologies: ["TypeScript", "Astro", "Svelte 5", "EdgeOne"],
+		icon: "material-symbols:extension-outline-rounded",
+		featured: true,
+		repository: "https://github.com/ArchivalEra/My-Shirone-Plugins",
+		website: "https://isui.ren/repo/My-Shirone-Plugins/",
+		year: "2026",
+	},
+	{
 		key: "policy-gateway",
 		title: "Policy-Gateway",
 		summary: "基于 Rust 构建的高性能网络策略网关与流量控制组件。",

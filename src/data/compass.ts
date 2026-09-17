@@ -21,11 +21,43 @@ export interface CompassShelf {
 
 export const compassData: CompassShelf[] = [
 	{
+		key: "station-hub",
+		name: "站台与调度中枢",
+		icon: "material-symbols:alt-route-rounded",
+		blurb: "isui.ren 站点集群核心交互与站台调度",
+		entries: [
+			{
+				label: "Bahnhof 中央站台",
+				href: "/Bahnhof/",
+				note: "全站中央调度与翻牌车次时刻大屏",
+				icon: "material-symbols:train-outline-rounded",
+			},
+			{
+				label: "MangoMesa 项目展台",
+				href: "/MangoMesa/projects/",
+				note: "开源软件服务与国内镜像直达",
+				icon: "material-symbols:terminal-rounded",
+			},
+			{
+				label: "国内仓库镜像矩阵",
+				href: "/repo/My-Shirone-Plugins/",
+				note: "EdgeOne 国内毫秒级直连仓库镜像",
+				icon: "material-symbols:speed-rounded",
+			},
+		],
+	},
+	{
 		key: "my-repos",
 		name: "我的仓库",
 		icon: "fa6-brands:github",
 		blurb: "GitHub 上的开源项目",
 		entries: [
+			{
+				label: "My-Shirone-Plugins",
+				href: "/repo/My-Shirone-Plugins/",
+				note: "Shirone 插件生态（国内镜像直连）",
+				icon: "material-symbols:extension-outline-rounded",
+			},
 			{
 				label: "isui.ren-heart",
 				href: "https://github.com/ArchivalEra/isui.ren-heart",
@@ -40,7 +72,7 @@ export const compassData: CompassShelf[] = [
 			},
 			{
 				label: "isui.ren-Bahnhof",
-				href: "https://github.com/ArchivalEra/isui.ren-Bahnhof",
+				href: "/Bahnhof/",
 				note: "站点调度与导航短链中枢",
 				icon: "material-symbols:train-outline-rounded",
 			},

@@ -139,6 +139,8 @@
     "@shirone-plugins/strip-first-h1": "link:../My-Shirone-Plugins/plugins/strip-first-h1",
     "@shirone-plugins/what-im-doing": "link:../My-Shirone-Plugins/plugins/what-im-doing",
     "@shirone-plugins/dynamic-svg": "link:../My-Shirone-Plugins/plugins/dynamic-svg",
+    "@shirone-plugins/mangomesa-hub": "link:../My-Shirone-Plugins/plugins/mangomesa-hub",
+    "@shirone-plugins/repo-pages": "link:../My-Shirone-Plugins/plugins/repo-pages",
     "esbuild": "^0.28.2",
     "vite": "^8.2.2"
   },
