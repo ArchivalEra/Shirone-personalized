@@ -144,6 +144,7 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-09-18 | `feat` | `src/data/projects.ts`, `src/data/compass.ts` | **更新项目与罗盘导航**：在开源项目展台（/projects/）与站点罗盘（/compass/）中接入 S26-1 课程知识库，提供国内毫秒级直连仓库镜像与高精度公式阅读站入口 | ArchivalEra |
 | 2026-09-17 | `feat` | `TopAppBar.astro`, `SiteNavigationDrawer.svelte`, `Profile.astro` | **Bahnhof 站台全端胶囊化硬接入**：将 Bahnhof 从普通链接升级为 M3E 交互胶囊：桌面端顶栏独立呼吸指示灯药丸胶囊、移动端抽屉带实时 Hbf 状态徽章的胶囊行、作者卡片侧栏站台穿梭胶囊，全端毫秒直达中央调度大屏 | ArchivalEra |
 | 2026-09-16 | `docs` / `feat` | 全局 / `maintaince.md`, `.githooks/` | **初始化运维基线与预推送 Hook**：创建主题维护手册，确立双重形态契约、上游工作区隔离、原子清单对齐与 pre-flight 检查流程；配置 pre-push hook（支持 core.hooksPath、空推放行与标签旁路），确保每次 push 必记变更日志 | ArchivalEra |
 | 2026-09-16 | `feat` | `astro.config.mjs` | **实时遥测端点注入**：在 integration 配置中增加 `what-im-doing` 生产边缘 Worker 实时请求端点 (`api.mango-mesa.ccwu.cc`) | ArchivalEra |

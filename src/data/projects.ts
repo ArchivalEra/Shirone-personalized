@@ -63,6 +63,20 @@ export const projectsData: ProjectItem[] = [
 		year: "2026",
 	},
 	{
+		key: "s26-1-202609",
+		title: "S26-1 课程知识库",
+		summary:
+			"2026 春季学期理工科课程知识库与高精度公式渲染阅读站，内置 Material 3 Expressive 质感排版与动态色盘。",
+		category: "app",
+		phase: "shipped",
+		technologies: ["Node.js", "KaTeX", "Marked", "Material M3E"],
+		icon: "material-symbols:menu-book-outline-rounded",
+		featured: true,
+		repository: "https://github.com/ArchivalEra/S26-1_202609",
+		website: "https://isui.ren/repo/S26-1_202609/",
+		year: "2026",
+	},
+	{
 		key: "my-shirone-plugins",
 		title: "My-Shirone-Plugins",
 		summary:

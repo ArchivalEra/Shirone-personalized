@@ -44,6 +44,12 @@ export const compassData: CompassShelf[] = [
 				note: "EdgeOne 国内毫秒级直连仓库镜像",
 				icon: "material-symbols:speed-rounded",
 			},
+			{
+				label: "S26-1 课程知识库",
+				href: "/repo/S26-1_202609/",
+				note: "理工科课程知识库与高精度公式阅读站",
+				icon: "material-symbols:menu-book-outline-rounded",
+			},
 		],
 	},
 	{
@@ -52,6 +58,12 @@ export const compassData: CompassShelf[] = [
 		icon: "fa6-brands:github",
 		blurb: "GitHub 上的开源项目",
 		entries: [
+			{
+				label: "S26-1_202609",
+				href: "/repo/S26-1_202609/",
+				note: "学期课程知识库（国内镜像直连）",
+				icon: "material-symbols:menu-book-outline-rounded",
+			},
 			{
 				label: "My-Shirone-Plugins",
 				href: "/repo/My-Shirone-Plugins/",
