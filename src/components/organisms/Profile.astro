@@ -1,0 +1,237 @@
+---
+import { getImage } from "astro:assets";
+import Button from "@components/atoms/action/Button.svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
+import Avatar from "@components/atoms/display/Avatar.svelte";
+import Card from "@components/atoms/display/Card.svelte";
+import Tooltip from "@components/atoms/overlay/Tooltip.svelte";
+import UmamiStats from "@components/organisms/UmamiStats.astro";
+import { resolveImageAsset } from "@utils/asset-utils";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { profileConfig } from "@/config";
+import type { ProfileWidget } from "@/types/sidebarConfig";
+
+interface Props {
+	class?: string;
+	style?: string;
+	widget?: ProfileWidget;
+	priority?: boolean;
+}
+
+const className = Astro.props.class;
+const style = Astro.props.style;
+const priority = Astro.props.priority ?? false;
+
+const config = profileConfig;
+const avatarAsset = await resolveImageAsset(config.avatar ?? "");
+let avatarUrl = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
+let avatarSrcset: string | undefined;
+let avatarWidth: number | undefined;
+let avatarHeight: number | undefined;
+if (typeof avatarAsset !== "string") {
+	const widths = [128, 256, 384, 512].filter(
+		(width) => width <= avatarAsset.width,
+	);
+	const candidates = await Promise.all(
+		widths.map(async (width) => ({
+			width,
+			image: await getImage({
+				src: avatarAsset,
+				width,
+				format: "webp",
+				quality: 72,
+			}),
+		})),
+	);
+	avatarUrl =
+		candidates.find(({ width }) => width === 256)?.image.src ??
+		candidates.at(-1)?.image.src ??
+		avatarAsset.src;
+	avatarSrcset = candidates
+		.map(({ image, width }) => `${image.src} ${width}w`)
+		.join(", ");
+	avatarWidth = avatarAsset.width;
+	avatarHeight = avatarAsset.height;
+}
+---
+<div class={className} style={style}>
+	<Card color="var(--card-bg)" radius="l" class="m3-profile p-3">
+    <a aria-label="Go to About Page" href={url('/about/')}
+       class="m3-profile__avatar-link group">
+        <div class="m3-profile__avatar-overlay">
+            <Icon name="fa6-regular:address-card"
+                  class="m3-profile__avatar-icon" />
+        </div>
+        <Avatar
+            src={avatarUrl}
+			srcset={avatarSrcset}
+			sizes="(min-width: 1024px) 256px, 176px"
+			width={avatarWidth}
+			height={avatarHeight}
+			loading={priority ? "eager" : "lazy"}
+			fetchPriority={priority ? "high" : undefined}
+            alt="Profile Image of the Author"
+            size={176}
+            shape="rounded"
+            class="mx-auto lg:!w-full"
+        />
+    </a>
+    <div class="m3-profile__info px-2">
+        <div class="m3-profile__name">{config.name}</div>
+        {config.role && (
+            <div class="flex justify-center mb-1.5">
+                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[var(--primary-container)] text-[var(--on-primary-container)]">
+                    {config.role}
+                </span>
+            </div>
+        )}
+        <div class="m3-profile__accent"></div>
+        <div class="m3-profile__bio bio-rainbow">{config.bio}</div>
+        <div class="flex justify-center my-2">
+            <a
+                href="https://isui.ren/Bahnhof/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="m3-profile__shuttle-capsule group inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200"
+                title="前往 isui.ren 中央列车时刻与调度中枢"
+            >
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <Icon name="material-symbols:train-outline-rounded" class="text-[1rem] text-[var(--primary)] group-hover:scale-110 transition-transform" />
+                <span>Bahnhof 站台</span>
+                <span class="m3-profile__shuttle-badge text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none">Hbf</span>
+                <Icon name="material-symbols:arrow-outward-rounded" class="text-[0.7rem] opacity-60" />
+            </a>
+        </div>
+        <div class="m3-profile__links flex flex-wrap gap-2 justify-center mb-1">
+            {config.links.length > 1 && config.links.map(item =>
+                <Tooltip label={item.name} placement="top" client:load>
+                    <IconButton href={item.url} target={item.url.startsWith("mailto:") ? undefined : "_blank"} rel="me" label={item.name}>
+                        <Icon name={item.icon} class="text-[1.5rem]"></Icon>
+                    </IconButton>
+                </Tooltip>
+            )}
+            {config.links.length == 1 && <Button href={config.links[0].url} target={config.links[0].url.startsWith("mailto:") ? undefined : "_blank"} ariaLabel={config.links[0].name}
+                                                 variant="text" size="small" class="!px-3 !font-bold !text-[var(--on-surface)]">
+                <Icon name={config.links[0].icon} class="text-[1.5rem]"></Icon>
+                {config.links[0].name}
+            </Button>}
+        </div>
+        <UmamiStats variant="profile" />
+    </div>
+	</Card>
+</div>
+
+<style lang="stylus">
+.m3-profile
+	&__avatar-link
+		display: block
+		position: relative
+		margin: var(--m3e-space-1) auto var(--m3e-space-3)
+		max-width: 12rem
+		border-radius: var(--shape-corner-m)
+		overflow: hidden
+		transition:
+			transform var(--m3e-duration-short) var(--m3e-easing-standard),
+			box-shadow var(--m3e-duration-short) var(--m3e-easing-standard)
+		&:focus-visible
+			outline: 2px solid var(--primary)
+			outline-offset: 2px
+		@media (min-width: 1024px)
+			max-width: none
+			margin-top: 0
+
+	&__avatar-overlay
+		position: absolute
+		inset: 0
+		z-index: 10
+		display: flex
+		align-items: center
+		justify-content: center
+		pointer-events: none
+		transition: background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
+		.group:hover &
+			background-color: rgba(0, 0, 0, 0.3)
+		.group:active &
+			background-color: rgba(0, 0, 0, 0.5)
+
+	&__avatar-icon
+		color: #fff
+		font-size: 3rem
+		opacity: 0
+		transform: scale(0.9)
+		transition:
+			opacity var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
+			transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+		.group:hover &
+			opacity: 1
+			transform: scale(1)
+
+	&__name
+		font: var(--m3e-type-title-large)
+		font-weight: 700
+		text-align: center
+		margin: 0 0 var(--m3e-space-1)
+		color: var(--on-surface)
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__accent
+		width: 1.25rem
+		height: 0.25rem
+		background: var(--primary)
+		border-radius: var(--shape-corner-full)
+		margin: 0 auto var(--m3e-space-2)
+		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__bio
+		font: var(--m3e-type-body-medium)
+		color: var(--on-surface-variant)
+		text-align: center
+		margin: 0 0 var(--m3e-space-2)
+		line-height: 1.5
+		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	&__shuttle-capsule
+		background: unquote("color-mix(in oklab, var(--primary) 10%, var(--surface-container-high, transparent))")
+		color: var(--on-surface)
+		border: 1px solid unquote("color-mix(in oklab, var(--primary) 24%, transparent)")
+		box-shadow: var(--m3e-elevation-1)
+		text-decoration: none
+		&:hover
+			background: unquote("color-mix(in oklab, var(--primary) 20%, var(--surface-container-highest, transparent))")
+			border-color: var(--primary)
+			color: var(--primary)
+			transform: translateY(-1px)
+			box-shadow: var(--m3e-elevation-2)
+
+	&__shuttle-badge
+		background: var(--primary-container)
+		color: var(--on-primary-container)
+		transition: background-color var(--m3e-duration-short), color var(--m3e-duration-short)
+
+	&__shuttle-capsule:hover &__shuttle-badge
+		background: var(--primary)
+		color: var(--on-primary)
+
+.bio-rainbow
+	background: linear-gradient(90deg, #ff0080, #ff8c00, #ffd700, #00ff7f, #00bfff, #8a2be2, #ff0080)
+	background-size: 200% auto
+	-webkit-background-clip: text
+	background-clip: text
+	-webkit-text-fill-color: transparent
+	animation: bio-rainbow-shift 6s linear infinite
+	font-weight: 600
+
+@keyframes bio-rainbow-shift
+	0%
+		background-position: 0% center
+	100%
+		background-position: 200% center
+
+@media (prefers-reduced-motion: reduce)
+	.bio-rainbow
+		animation: none
+</style>
