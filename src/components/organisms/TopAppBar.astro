@@ -17,7 +17,15 @@ import Search from "./Search.svelte";
 
 const className = Astro.props.class;
 const links = resolveNavBarLinks(navBarConfig.links);
+const desktopLinks = links.filter((link) => !isBahnhofLink(link));
 const currentPageKey = resolvePageKey(Astro.url);
+
+function isBahnhofLink(link: (typeof links)[number]): boolean {
+	return (
+		link.name.toLowerCase() === "bahnhof" ||
+		Boolean(link.url?.includes("/Bahnhof"))
+	);
+}
 
 function hrefFor(path?: string) {
 	return path ? url(path) : undefined;
@@ -50,32 +58,12 @@ function isActive(link: (typeof links)[number]): boolean {
 			<span class="text-lg font-bold group-hover:text-[var(--primary)]">{siteConfig.title}</span>
 		</a>
 		<nav class:list={["top-app-bar__nav hidden h-full items-center gap-1 lg:flex", siteConfig.topAppBar.contentAlign === "center" ? "lg:absolute lg:left-1/2 lg:-translate-x-1/2" : "ml-4"]} aria-label="Main navigation">
-			{links.map((link) => {
+			{desktopLinks.map((link) => {
 				const href = link.external ? link.url : hrefFor(link.url);
 				const active = isActive(link);
-				const isBahnhof = link.name.toLowerCase() === "bahnhof" || Boolean(link.url?.includes("/Bahnhof"));
-				return (
-					<div class="top-app-bar__nav-group" data-nav-group>
-						{isBahnhof ? (
-							<a
-								href={href}
-								target={link.external ? "_blank" : undefined}
-								rel={link.external ? "noopener noreferrer" : undefined}
-								aria-current={active ? "page" : undefined}
-								data-nav-key={link.pageKey || undefined}
-								class="top-app-bar__capsule group relative flex h-8 items-center gap-1.5 px-3 rounded-full text-xs font-bold transition-all duration-200"
-								title="Bahnhof 实时车次调度大屏"
-							>
-								<span class="relative flex h-2 w-2">
-									<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-									<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-								</span>
-								<Icon name="material-symbols:train-outline-rounded" class="text-[1.05rem] text-[var(--primary)] group-hover:scale-110 transition-transform" />
-								<span class="tracking-tight">Bahnhof</span>
-								<span class="top-app-bar__capsule-badge text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none">Hbf</span>
-								<Icon name="material-symbols:arrow-outward-rounded" class="text-[0.75rem] opacity-60 group-hover:opacity-100 transition-opacity" />
-							</a>
-						) : link.children ? (
+			return (
+				<div class="top-app-bar__nav-group" data-nav-group>
+					{link.children ? (
 							<button class:list={[
 								"top-app-bar__nav-link m3-state-layer relative flex h-10 items-center gap-1 px-3 text-sm font-bold text-[var(--on-surface-variant)] transition-colors hover:text-[var(--on-surface)]",
 								active && "top-app-bar__nav-link--active",
@@ -319,50 +307,6 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		height: 3px;
 		border-radius: var(--shape-corner-full);
 		background: var(--primary);
-	}
-
-	.top-app-bar__capsule {
-		background: color-mix(in oklab, var(--primary) 12%, var(--surface-container-high, rgba(255, 255, 255, 0.08)));
-		color: var(--on-surface);
-		border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
-		box-shadow: var(--m3e-elevation-1);
-		margin-inline: 0.25rem;
-	}
-
-	.top-app-bar__capsule:hover {
-		background: color-mix(in oklab, var(--primary) 24%, var(--surface-container-highest, rgba(255, 255, 255, 0.16)));
-		border-color: var(--primary);
-		transform: translateY(-1px);
-		box-shadow: var(--m3e-elevation-2);
-		color: var(--primary);
-	}
-
-	.top-app-bar__capsule-badge {
-		background: var(--primary-container);
-		color: var(--on-primary-container);
-		transition: background-color var(--m3e-duration-short), color var(--m3e-duration-short);
-	}
-
-	.top-app-bar__capsule:hover .top-app-bar__capsule-badge {
-		background: var(--primary);
-		color: var(--on-primary);
-	}
-
-	.top-app-bar--transparent .top-app-bar__capsule {
-		background: rgba(255, 255, 255, 0.16);
-		border-color: rgba(255, 255, 255, 0.35);
-		color: white;
-	}
-
-	.top-app-bar--transparent .top-app-bar__capsule:hover {
-		background: rgba(255, 255, 255, 0.28);
-		border-color: white;
-		color: white;
-	}
-
-	.top-app-bar--transparent .top-app-bar__capsule-badge {
-		background: white;
-		color: black;
 	}
 
 	.top-app-bar__nav-group {

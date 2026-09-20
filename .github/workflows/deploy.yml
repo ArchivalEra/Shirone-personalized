@@ -1,5 +1,5 @@
-# 双仓部署：内容仓推送 -> 本仓库重新构建 -> 推送到 heart 仓 deploy 分支的 Blog/ 子目录。
-# 最终产物落点：https://isui.ren/Blog/（isui.ren-heart@deploy:Blog/）
+# 双仓部署：内容仓推送 -> 本仓库重新构建 -> 推送到 heart 仓 deploy 分支的 MangoMesa/ 子目录。
+# 最终产物落点：https://isui.ren/MangoMesa/（isui.ren-heart@deploy:MangoMesa/）
 #
 # 由官方 .github/workflows/deploy.yml.example 改造：
 #   - CONTENT_REPOSITORY 改为 ArchivalEra/isui.ren-Blog
@@ -144,8 +144,8 @@ jobs:
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
 
       # ───────────────────────────────────────────────────────────────────────
-      # 部署：SSH 跨仓推送到 isui.ren-heart 仓库的 deploy 分支 Blog/ 子目录。
-      # 最终 URL：https://isui.ren/Blog/
+      # 部署：SSH 跨仓推送到 isui.ren-heart 仓库的 deploy 分支 MangoMesa/ 子目录。
+      # 最终 URL：https://isui.ren/MangoMesa/
       # ───────────────────────────────────────────────────────────────────────
       - name: Deploy to heart@deploy
         env:

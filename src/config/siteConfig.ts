@@ -121,8 +121,8 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		style: "dual",
 	},
 	favicon: [
-		// 浏览器标签页图标，路径相对于 public 目录。
-		{ src: "/favicon.webp", sizes: "64x64" },
+		// 浏览器标签页图标；相对 src 的路径会经 Astro 资产管线解析。
+		{ src: "assets/images/avatar.jpg", sizes: "64x64" },
 	],
 });
 
