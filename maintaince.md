@@ -145,7 +145,7 @@ npx playwright test tests/site/a11y.spec.ts
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
 | 2026-09-20 | `fix` | `src/components/organisms/TopAppBar.astro` | **顶栏 Bahnhof 胶囊去重**：移除桌面顶栏重复的 Bahnhof 站台胶囊（含呼吸灯、Hbf 徽章与专属样式），导航恢复为通用链接渲染；头像卡与移动端抽屉入口保留 | ArchivalEra |
-| 2026-09-20 | `feat` | `src/config/siteConfig.ts`, `src/layouts/Layout.astro` | **站点图标切换为头像**：favicon 由 Shirone 默认图标改为 `assets/images/avatar.jpg`，并在 Layout 中经 `resolveAsset()` 走 Astro 资产管线解析，public 绝对路径与远程 URL 保持原样 | ArchivalEra |
+| 2026-09-20 | `feat` | `src/config/siteConfig.ts`, `src/layouts/Layout.astro` | **站点图标切换为头像**：favicon 由 Shirone 默认图标改为 `assets/images/avatar.jpg`，并经 `getImage()` 压成 64px WebP（约 1.4KB）后接入 Astro 资产管线；public 绝对路径、远程 URL 与 SVG 保持原样 | ArchivalEra |
 | 2026-09-20 | `docs` | `maintaince.md`, `.github/workflows/deploy.yml` | **部署落点文档订正**：将手册中的生产站点、`CONTENT_DIR` 与 heart 部署目标从旧的 `/Blog/` 统一订正为实际的 `/MangoMesa/` | ArchivalEra |
 | 2026-09-18 | `chore` | `pnpm-lock.yaml` | **锁文件规范同步**：同步 pnpm-lock.yaml 锁文件规范，确保 CI 跨仓校验 install --frozen-lockfile 顺利通过 | ArchivalEra |
 | 2026-09-18 | `feat` | `src/data/projects.ts`, `src/data/compass.ts` | **更新项目与罗盘导航**：在开源项目展台（/projects/）与站点罗盘（/compass/）中接入 S26-1 课程知识库，提供国内毫秒级直连仓库镜像与高精度公式阅读站入口 | ArchivalEra |

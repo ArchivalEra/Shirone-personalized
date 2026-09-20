@@ -1,9 +1,9 @@
 ---
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
-import { resolveAsset } from "@utils/asset-utils";
+import { resolveAsset, resolveImageAsset } from "@utils/asset-utils";
 import { pathsEqual, toAbsoluteUrl, url } from "@utils/url-utils";
 import {
 	expressiveCodeConfig,
@@ -102,11 +102,24 @@ if (title) {
 
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
+// 本地图片经 Astro 图像管线压成 64px WebP；public 绝对路径、远程 URL 与 SVG 原样保留。
 const resolvedFavicons = await Promise.all(
-	favicons.map(async (favicon) => ({
-		...favicon,
-		src: await resolveAsset(favicon.src),
-	})),
+	favicons.map(async (favicon) => {
+		const asset = await resolveImageAsset(favicon.src);
+		if (typeof asset === "string" || asset.format === "svg") {
+			return {
+				...favicon,
+				src: typeof asset === "string" ? asset : asset.src,
+			};
+		}
+		const optimized = await getImage({
+			src: asset,
+			width: 64,
+			height: 64,
+			format: "webp",
+		});
+		return { ...favicon, src: optimized.src };
+	}),
 );
 
 if (!lang) {
