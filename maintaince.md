@@ -3,10 +3,10 @@
 > **仓库属性**：Shirone 博客主题个性化 Fork 兼上游开源贡献基线（M3E Blog Theme Core）  
 > **上游基线**：[LyraVoid/Shirone](https://github.com/LyraVoid/Shirone) (v1.0.0 M3E)  
 > **公共 Fork**：[ArchivalEra/Shirone](https://github.com/ArchivalEra/Shirone)  
-> **生产站点**：[https://isui.ren/Blog/](https://isui.ren/Blog/)（部署落点：`isui.ren-heart@deploy:Blog/`）  
+> **生产站点**：[https://isui.ren/MangoMesa/](https://isui.ren/MangoMesa/)（部署落点：`isui.ren-heart@deploy:MangoMesa/`）  
 > **关联内容仓**：[ArchivalEra/isui.ren-Blog](https://github.com/ArchivalEra/isui.ren-Blog)  
 > **关联插件仓**：[ArchivalEra/My-Shirone-Plugins](https://github.com/ArchivalEra/My-Shirone-Plugins)  
-> **最后修订基线**：2026-09-16  
+> **最后修订基线**：2026-09-20  
 
 ---
 
@@ -66,7 +66,7 @@
 ### 3.2 本地双仓联动开发
 1. 在仓库根目录配置 `.env`：
    ```bash
-   CONTENT_DIR="/mnt/hdd/zcode-on-the-move/isui.ren-Blog"
+   CONTENT_DIR="/mnt/hdd/zcode-projects/isui.ren-Blog"
    ```
 2. 启动双终端协同开发：
    - **终端 1 (主控预览)**：`pnpm dev`（自动完成插件构建、内容增量物化、本地图标生成及缩略图生成）
@@ -136,7 +136,7 @@ npx playwright test tests/site/a11y.spec.ts
    - 生成本地图标与说说动态缩略图；
    - 扫描全站文本抽取中文字体子集 (`fonts:subset`)；
    - 执行 Astro 生产打包并由 Pagefind 建立全站离线检索索引；
-5. 使用 SSH Deploy Key (`HEART_DEPLOY_KEY`) 将 `dist/` 构建产物推送至 `ArchivalEra/isui.ren-heart` 仓库的 `deploy` 分支 `Blog/` 目录，通过边缘 CDN 呈现于 `https://isui.ren/Blog/`。
+5. 使用 SSH Deploy Key (`HEART_DEPLOY_KEY`) 将 `dist/` 构建产物推送至 `ArchivalEra/isui.ren-heart` 仓库的 `deploy` 分支 `MangoMesa/` 目录，通过边缘 CDN 呈现于 `https://isui.ren/MangoMesa/`（旧槽位 `Blog/` 仅保留跳转页）。
 
 ---
 
@@ -144,6 +144,9 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-09-20 | `fix` | `src/components/organisms/TopAppBar.astro` | **顶栏 Bahnhof 胶囊去重**：移除桌面顶栏重复的 Bahnhof 站台胶囊（含呼吸灯、Hbf 徽章与专属样式），导航恢复为通用链接渲染；头像卡与移动端抽屉入口保留 | ArchivalEra |
+| 2026-09-20 | `feat` | `src/config/siteConfig.ts`, `src/layouts/Layout.astro` | **站点图标切换为头像**：favicon 由 Shirone 默认图标改为 `assets/images/avatar.jpg`，并在 Layout 中经 `resolveAsset()` 走 Astro 资产管线解析，public 绝对路径与远程 URL 保持原样 | ArchivalEra |
+| 2026-09-20 | `docs` | `maintaince.md`, `.github/workflows/deploy.yml` | **部署落点文档订正**：将手册中的生产站点、`CONTENT_DIR` 与 heart 部署目标从旧的 `/Blog/` 统一订正为实际的 `/MangoMesa/` | ArchivalEra |
 | 2026-09-18 | `chore` | `pnpm-lock.yaml` | **锁文件规范同步**：同步 pnpm-lock.yaml 锁文件规范，确保 CI 跨仓校验 install --frozen-lockfile 顺利通过 | ArchivalEra |
 | 2026-09-18 | `feat` | `src/data/projects.ts`, `src/data/compass.ts` | **更新项目与罗盘导航**：在开源项目展台（/projects/）与站点罗盘（/compass/）中接入 S26-1 课程知识库，提供国内毫秒级直连仓库镜像与高精度公式阅读站入口 | ArchivalEra |
 | 2026-09-17 | `feat` | `TopAppBar.astro`, `SiteNavigationDrawer.svelte`, `Profile.astro` | **Bahnhof 站台全端胶囊化硬接入**：将 Bahnhof 从普通链接升级为 M3E 交互胶囊：桌面端顶栏独立呼吸指示灯药丸胶囊、移动端抽屉带实时 Hbf 状态徽章的胶囊行、作者卡片侧栏站台穿梭胶囊，全端毫秒直达中央调度大屏 | ArchivalEra |
