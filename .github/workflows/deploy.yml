@@ -138,6 +138,26 @@ jobs:
         env:
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
 
+      # 仓库镜像状态（构建期探测）：读一次策展白名单的 GitHub 状态与镜像树，
+      # 产出烘焙清单供项目页 join，同一份再发布成静态文件供页面手动刷新。
+      #
+      # 刻意不阻塞部署：徽章是增强项，GitHub API 抖动不应该让博客发不出去；
+      # 失败时项目页走零负担路径（零徽章零请求）。但 continue-on-error 会让这步
+      # 在日志里留一个红叉，所以"降级"是可见的，不是静默的。
+      - name: Sync repository inventory
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # CLI 从插件的 ../dist 取 module，而 pnpm build 内部的插件编译还没跑到，
+          # 所以先把 sibling 插件编出来。
+          node scripts/plugins/build.mjs
+          node ../My-Shirone-Plugins/plugins/repo-inventory/bin/repo-inventory.mjs \
+            --whitelist "$CONTENT_DIR/data/projects.ts" \
+            --out src/data/repo-inventory.json
+          cp src/data/repo-inventory.json public/sites.json
+
       - name: Build site
         run: pnpm build
         env:
