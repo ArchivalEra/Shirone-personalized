@@ -39,6 +39,12 @@ export interface RepoInventoryFile {
 		accelerated: boolean;
 		pushedAt: string;
 		status: string | null;
+		/** GitHub 简介，逐字照搬，可能为空。 */
+		description: string;
+		/** GitHub 报告的主语言，可能为 null。 */
+		language: string | null;
+		/** 规范 GitHub 地址，免得消费者还要知道 owner。 */
+		url: string;
 	}[];
 }
 
@@ -51,7 +57,11 @@ export interface ProjectItem {
 	title: string;
 	summary: string;
 	category: ProjectCategory["key"];
-	phase: ProjectPhase;
+	/**
+	 * 交付阶段。策展条目手写；自动收录的仓库没有这一项——GitHub 上没有与它
+	 * 对应的字段，所以宁可不渲染那枚胶囊，也不编一个。
+	 */
+	phase?: ProjectPhase;
 	technologies: string[];
 	/** 无封面时使用的 Iconify 图标。 */
 	icon?: string;

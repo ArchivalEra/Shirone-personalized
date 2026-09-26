@@ -154,7 +154,7 @@ jobs:
           # 所以先把 sibling 插件编出来。
           node scripts/plugins/build.mjs
           node ../My-Shirone-Plugins/plugins/repo-inventory/bin/repo-inventory.mjs \
-            --whitelist "$CONTENT_DIR/data/projects.ts" \
+            --exclude-file "$CONTENT_DIR/data/repo-exclusions.txt" \
             --out src/data/repo-inventory/snapshot.json
           cp src/data/repo-inventory/snapshot.json public/sites.json
 

@@ -74,7 +74,8 @@ const mirrorMeta: Record<ProjectPagesState, { key: I18nKey; icon: string }> = {
 	},
 };
 
-const phase = $derived(phaseMeta[project.phase]);
+// 阶段是编辑性字段：自动收录的仓库没有它，此时整枚胶囊不渲染，而不是编一个。
+const phase = $derived(project.phase ? phaseMeta[project.phase] : undefined);
 const showCover = $derived(Boolean(project.cover) && !coverFailed);
 const mirror = $derived(
 	project.state ? mirrorMeta[project.state.pages] : undefined,
@@ -101,7 +102,7 @@ const mirror = $derived(
 <article
 	class={`project-card ${showCover ? "project-card--with-cover" : "project-card--without-cover"} ${project.featured ? "project-card--featured" : ""}`}
 	data-project={project.key}
-	style={`--project-phase-color: ${phase.color};`}
+	style={phase ? `--project-phase-color: ${phase.color};` : undefined}
 	use:reveal={{ delay }}
 >
 	{#if showCover}
@@ -137,10 +138,12 @@ const mirror = $derived(
 						<span class="project-card__year">{project.year}</span>
 					{/if}
 				</div>
-				<span class="project-card__phase" data-phase={project.phase}>
-					<Icon icon={phase.icon} aria-hidden="true" />
-					{i18n(phase.key)}
-				</span>
+				{#if phase}
+					<span class="project-card__phase" data-phase={project.phase}>
+						<Icon icon={phase.icon} aria-hidden="true" />
+						{i18n(phase.key)}
+					</span>
+				{/if}
 			</div>
 		</div>
 
