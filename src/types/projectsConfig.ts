@@ -13,6 +13,35 @@ export interface ProjectCategory {
 	icon?: string;
 }
 
+/** 仓库镜像状态：镜像已就绪 / 未开启 Pages / 已开启但未构建成功。 */
+export type ProjectPagesState = "ready" | "absent" | "pending";
+
+/**
+ * 构建期清单注入的机器状态。
+ * 与编辑性字段（summary / technologies / phase）分家：这些事实由
+ * `@shirone-plugins/repo-inventory` 的 CLI 读出，人工不维护。
+ */
+export interface ProjectMirrorState {
+	pages: ProjectPagesState;
+	/** 由本集群镜像树直供，而非反代 GitHub Pages。 */
+	accelerated: boolean;
+	/** 最近一次推送时间（ISO）。 */
+	pushedAt: string;
+}
+
+/** 构建期清单文件（CLI 产出、构建期 join 用、不进 Git）。 */
+export interface RepoInventoryFile {
+	generatedAt: string;
+	acceleratedDirs: string[];
+	entries: {
+		name: string;
+		pages: ProjectPagesState;
+		accelerated: boolean;
+		pushedAt: string;
+		status: string | null;
+	}[];
+}
+
 /** 单个项目条目。 */
 export interface ProjectItem {
 	/** 可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledKeys）。 */
@@ -36,6 +65,11 @@ export interface ProjectItem {
 	repository?: string;
 	/** 自由格式的年份或时间范围，如 2024–2026。 */
 	year?: string;
+	/**
+	 * 构建期注入的镜像状态（可选）。
+	 * 清单不可得时缺省——此时卡片不渲染任何徽章，零 DOM 零请求。
+	 */
+	state?: ProjectMirrorState;
 }
 
 /** 项目页配置（行为层）。 */

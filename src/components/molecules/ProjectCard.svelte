@@ -13,6 +13,9 @@
  *   与 ANIME_STATUS_META 的角色映射同源），避免动态 class 触发
  *   Svelte unused-CSS 剥离（见 rules/pitfalls.md 1.6）；
  * - 技术栈微胶囊（micro-badges）：统一 tonal pill 风格；
+ * - 仓库镜像徽章：由构建期清单注入的机器事实（`project.state`），
+ *   与阶段的角色色刻意分开——中性描边胶囊，避免与 phase 撞色；
+ *   清单不可得时整块不渲染（零 DOM 零请求）；
  * - 操作链接：M3 胶囊操作按钮，带图标与交互动效；
  * - 封面加载失败自动回退到图标形态，不破版。
  */
@@ -20,7 +23,11 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { reveal } from "@utils/motion";
-import type { ProjectItem, ProjectPhase } from "@/types/projectsConfig";
+import type {
+	ProjectItem,
+	ProjectPagesState,
+	ProjectPhase,
+} from "@/types/projectsConfig";
 
 let { project, delay = 0 }: { project: ProjectItem; delay?: number } = $props();
 
@@ -47,8 +54,31 @@ const phaseMeta: Record<
 	},
 };
 
+/**
+ * 镜像状态徽章文案与图标。
+ * 颜色走中性描边（不注入角色色）：阶段胶囊已经占用了 tertiary/primary/secondary，
+ * 这里再借一次会让两个胶囊同色不同义。
+ */
+const mirrorMeta: Record<ProjectPagesState, { key: I18nKey; icon: string }> = {
+	ready: {
+		key: I18nKey.projectStateMirror,
+		icon: "material-symbols:cloud-done-outline-rounded",
+	},
+	absent: {
+		key: I18nKey.projectStateReadme,
+		icon: "material-symbols:description-outline-rounded",
+	},
+	pending: {
+		key: I18nKey.projectStatePending,
+		icon: "material-symbols:hourglass-top-rounded",
+	},
+};
+
 const phase = $derived(phaseMeta[project.phase]);
 const showCover = $derived(Boolean(project.cover) && !coverFailed);
+const mirror = $derived(
+	project.state ? mirrorMeta[project.state.pages] : undefined,
+);
 </script>
 
 {#snippet coverImage()}
@@ -113,6 +143,24 @@ const showCover = $derived(Boolean(project.cover) && !coverFailed);
 				</span>
 			</div>
 		</div>
+
+		{#if mirror && project.state}
+			<div class="project-card__mirror" data-mirror={project.state.pages}>
+				<span class="project-card__mirror-pill">
+					<Icon icon={mirror.icon} aria-hidden="true" />
+					{i18n(mirror.key)}
+				</span>
+				{#if project.state.accelerated}
+					<span
+						class="project-card__mirror-pill project-card__mirror-pill--accelerated"
+						data-mirror-accelerated="true"
+					>
+						<Icon icon="material-symbols:speed-rounded" aria-hidden="true" />
+						{i18n(I18nKey.projectStateAccelerated)}
+					</span>
+				{/if}
+			</div>
+		{/if}
 
 		<p class="project-card__summary">{project.summary}</p>
 
@@ -378,6 +426,36 @@ const showCover = $derived(Boolean(project.cover) && !coverFailed);
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
 		line-height: 1.5
+
+	&--without-cover &__mirror
+		grid-column: 1 / -1
+
+	/* 镜像徽章：中性描边胶囊，与阶段的角色色刻意区分 */
+	&__mirror
+		display: flex
+		flex-wrap: wrap
+		gap: 0.3125rem
+		min-width: 0
+
+	&__mirror-pill
+		display: inline-flex
+		align-items: center
+		gap: 0.25rem
+		padding: 0.125rem 0.5rem
+		border-radius: var(--shape-corner-full)
+		border: 1px solid var(--outline-variant)
+		background: transparent
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-small)
+		font-weight: 600
+
+		> :global(svg)
+			width: 0.875rem
+			height: 0.875rem
+			flex-shrink: 0
+
+		&--accelerated
+			border-style: dashed
 
 	/* 技术栈徽标：微胶囊（micro-badges）风格 */
 	&__technologies

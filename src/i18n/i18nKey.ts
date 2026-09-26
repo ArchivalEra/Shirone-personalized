@@ -71,6 +71,16 @@ enum I18nKey {
 	projectSource = "projectSource",
 	projectTechnologies = "projectTechnologies",
 	projectsNoResults = "projectsNoResults",
+	/** 镜像状态徽章：镜像可用 / 仅 README / 未就绪。 */
+	projectStateMirror = "projectStateMirror",
+	projectStateReadme = "projectStateReadme",
+	projectStatePending = "projectStatePending",
+	/** 加速标记：与「镜像可用」并列，说明由本集群镜像树直供。 */
+	projectStateAccelerated = "projectStateAccelerated",
+	/** 手动刷新：默认 / 进行中 / 失败三态。 */
+	projectsRefresh = "projectsRefresh",
+	projectsRefreshing = "projectsRefreshing",
+	projectsRefreshFailed = "projectsRefreshFailed",
 
 	devices = "devices",
 	devicesBanner = "devicesBanner",

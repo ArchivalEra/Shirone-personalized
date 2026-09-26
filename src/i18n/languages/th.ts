@@ -70,6 +70,13 @@ export const th: Translation = {
 	[Key.projectSource]: "ดูซอร์สโค้ด",
 	[Key.projectTechnologies]: "เทคโนโลยี",
 	[Key.projectsNoResults]: "ไม่พบโปรเจกต์ในหมวดหมู่นี้",
+	[Key.projectStateMirror]: "มิเรอร์พร้อมใช้",
+	[Key.projectStateReadme]: "เฉพาะ README",
+	[Key.projectStatePending]: "ยังไม่พร้อม",
+	[Key.projectStateAccelerated]: "เร่งความเร็วในเครื่อง",
+	[Key.projectsRefresh]: "รีเฟรชสถานะ",
+	[Key.projectsRefreshing]: "กำลังรีเฟรช",
+	[Key.projectsRefreshFailed]: "รีเฟรชไม่สำเร็จ โปรดลองใหม่",
 
 	[Key.devices]: "อุปกรณ์ของฉัน",
 	[Key.devicesBanner]: "ฮาร์ดแวร์ อุปกรณ์ และเครื่องมือที่ใช้ในการทำงานประจำวัน",

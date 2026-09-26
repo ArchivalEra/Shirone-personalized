@@ -5,7 +5,10 @@ import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { projectsConfig } from "@/config/projectsConfig";
-import { resolveProjectsData } from "@/utils/feature-data";
+import {
+	resolveProjectsData,
+	resolveRepoInventoryTime,
+} from "@/utils/feature-data";
 
 if (!projectsConfig.enable) {
 	return Astro.redirect("/404/");
@@ -18,6 +21,9 @@ const pageDescription = resolveI18nText(
 );
 
 const items = resolveProjectsData(projectsConfig);
+// 构建期清单的数据时间：交给交互岛显示，并作为手动刷新的基准；
+// 清单不存在时为 null，状态行与徽章整块不渲染。
+const inventoryTime = resolveRepoInventoryTime();
 ---
 
 <MainGridLayout
@@ -30,6 +36,7 @@ const items = resolveProjectsData(projectsConfig);
 		items={items}
 		title={pageTitle}
 		subtitle={pageDescription}
+		{inventoryTime}
 		client:visible
 	/>
 </MainGridLayout>

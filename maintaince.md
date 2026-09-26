@@ -144,6 +144,7 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-09-26 | `feat` | `src/utils/feature-data.ts`, `src/utils/repo-utils.ts`, `src/types/projectsConfig.ts`, `src/components/molecules/ProjectCard.svelte`, `src/components/organisms/ProjectSection.svelte`, `src/pages/projects.astro`, `src/i18n/*`, `biome.json` | **项目页接入仓库镜像状态**：`ProjectItem` 新增可选 `state`，构建期按 `repository` 名 join `repo-inventory` 清单（清单以 `import.meta.glob` 读取，缺失即零负担）；卡片出「镜像可用 / 仅 README / 未就绪」徽章与本地加速标记；项目页增加数据时间与手动刷新，**点击才发起请求**（遵循 §2.4 按需惰性加载契约，进入页面零请求）；新增 7 个 i18n key 覆盖十语言 | ArchivalEra |
 | 2026-09-26 | `chore` | `scripts/plugins/build.mjs` | **插件构建清单接入 repo-inventory**：把新插件 `@shirone-plugins/repo-inventory` 登记进 workspace 插件构建清单，供构建期仓库清单探测使用。该步只编译插件，不接入任何页面渲染，站点输出与未接入时完全一致 | ArchivalEra |
 | 2026-09-20 | `fix` | `src/components/organisms/TopAppBar.astro` | **顶栏 Bahnhof 胶囊去重**：移除桌面顶栏重复的 Bahnhof 站台胶囊（含呼吸灯、Hbf 徽章与专属样式），导航恢复为通用链接渲染；头像卡与移动端抽屉入口保留 | ArchivalEra |
 | 2026-09-20 | `feat` | `src/config/siteConfig.ts`, `src/layouts/Layout.astro` | **站点图标切换为头像**：favicon 由 Shirone 默认图标改为 `assets/images/avatar.jpg`，并经 `getImage()` 压成 64px WebP（约 1.4KB）后接入 Astro 资产管线；public 绝对路径、远程 URL 与 SVG 保持原样 | ArchivalEra |

@@ -76,6 +76,13 @@ export const id: Translation = {
 	[Key.projectSource]: "Lihat sumber",
 	[Key.projectTechnologies]: "Teknologi",
 	[Key.projectsNoResults]: "Tidak ada proyek dalam kategori ini",
+	[Key.projectStateMirror]: "Mirror siap",
+	[Key.projectStateReadme]: "Hanya README",
+	[Key.projectStatePending]: "Belum siap",
+	[Key.projectStateAccelerated]: "Akselerasi lokal",
+	[Key.projectsRefresh]: "Segarkan status",
+	[Key.projectsRefreshing]: "Menyegarkan",
+	[Key.projectsRefreshFailed]: "Gagal menyegarkan. Coba lagi.",
 
 	[Key.devices]: "Perangkat Saya",
 	[Key.devicesBanner]:

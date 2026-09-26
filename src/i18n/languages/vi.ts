@@ -76,6 +76,13 @@ export const vi: Translation = {
 	[Key.projectSource]: "Xem mã nguồn",
 	[Key.projectTechnologies]: "Công nghệ",
 	[Key.projectsNoResults]: "Không có dự án nào trong danh mục này",
+	[Key.projectStateMirror]: "Mirror sẵn sàng",
+	[Key.projectStateReadme]: "Chỉ README",
+	[Key.projectStatePending]: "Chưa sẵn sàng",
+	[Key.projectStateAccelerated]: "Tăng tốc cục bộ",
+	[Key.projectsRefresh]: "Làm mới trạng thái",
+	[Key.projectsRefreshing]: "Đang làm mới",
+	[Key.projectsRefreshFailed]: "Làm mới thất bại. Vui lòng thử lại.",
 
 	[Key.devices]: "Thiết bị của tôi",
 	[Key.devicesBanner]:
