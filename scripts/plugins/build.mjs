@@ -67,3 +67,10 @@ if (existsSync(mangomesaHubTs)) {
 	}
 	console.log("[plugins:build] ✓ @shirone-plugins/mangomesa-hub built");
 }
+
+// 6. Build repo-inventory
+const repoInventoryTs = resolve(pluginsDir, "repo-inventory/tsconfig.json");
+if (existsSync(repoInventoryTs)) {
+	execFileSync(tscBin, ["-p", repoInventoryTs, ...tscArgs], { stdio: "inherit" });
+	console.log("[plugins:build] ✓ @shirone-plugins/repo-inventory built");
+}
