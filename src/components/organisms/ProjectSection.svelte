@@ -10,19 +10,28 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { packMasonry, setupMasonry } from "@utils/masonry";
+import { repoNameFromRepository } from "@utils/repo-utils";
+import { url } from "@utils/url-utils";
 import { onMount } from "svelte";
-import type { ProjectCategory, ProjectItem } from "@/types/projectsConfig";
+import type {
+	ProjectCategory,
+	ProjectItem,
+	RepoInventoryFile,
+} from "@/types/projectsConfig";
 
 let {
 	categories = [] as ProjectCategory[],
 	items = [] as ProjectItem[],
 	title = i18n(I18nKey.projects),
 	subtitle = i18n(I18nKey.projectsBanner),
+	inventoryTime = null as string | null,
 }: {
 	categories?: ProjectCategory[];
 	items?: ProjectItem[];
 	title?: string;
 	subtitle?: string;
+	/** 构建期清单的数据时间；为空表示没有清单，状态行整块不渲染。 */
+	inventoryTime?: string | null;
 } = $props();
 
 let query = $state("");
@@ -30,12 +39,69 @@ let selectedCategory = $state("");
 let initialized = false;
 let gridEl: HTMLElement | undefined = $state();
 
+/**
+ * 清单事实在客户端可被手动刷新覆盖，所以列表存本地副本。
+ * 不额外用 $effect 跟随 props：这个岛由 .astro 传入的 props 在挂载后不会变。
+ */
+let liveItems = $state<ProjectItem[]>(items);
+let dataTime = $state<string | null>(inventoryTime);
+
+/** 刷新三段态：idle → refreshing → idle / failed。 */
+type RefreshPhase = "idle" | "refreshing" | "failed";
+let refreshPhase = $state<RefreshPhase>("idle");
+
+/**
+ * 固定 UTC 格式：SSR 与客户端必须产出同一字符串，否则水合会不一致。
+ */
+function formatDataTime(iso: string): string {
+	const date = new Date(iso);
+	if (Number.isNaN(date.getTime())) return iso;
+	const pad = (value: number) => String(value).padStart(2, "0");
+	return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
+}
+
+/**
+ * 手动刷新：只有用户显式点击才发起请求。
+ * 遵循 maintaince.md 2.4 按需惰性加载契约——进入页面不拉取，刷新按钮即那个显式意图。
+ */
+async function refreshInventory() {
+	if (refreshPhase === "refreshing") return;
+	refreshPhase = "refreshing";
+	try {
+		const response = await fetch(url("/sites.json"), { cache: "no-store" });
+		if (!response.ok) throw new Error(String(response.status));
+		const data = (await response.json()) as RepoInventoryFile;
+		const entries = Array.isArray(data.entries) ? data.entries : [];
+		const byName = new Map(entries.map((entry) => [entry.name, entry]));
+		liveItems = liveItems.map((item) => {
+			const name = repoNameFromRepository(item.repository);
+			const found = name ? byName.get(name) : undefined;
+			return found
+				? {
+						...item,
+						state: {
+							pages: found.pages,
+							accelerated: found.accelerated,
+							pushedAt: found.pushedAt,
+						},
+					}
+				: item;
+		});
+		if (typeof data.generatedAt === "string") dataTime = data.generatedAt;
+		refreshPhase = "idle";
+	} catch {
+		refreshPhase = "failed";
+	}
+}
+
 /** 筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
 type FilterPhase = "idle" | "loading" | "out";
 let phase = $state<FilterPhase>("idle");
 let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
-const enabledItems = $derived(items.filter((item) => item.enable !== false));
+const enabledItems = $derived(
+	liveItems.filter((item) => item.enable !== false),
+);
 const activeCategories = $derived(
 	categories.filter((category) =>
 		enabledItems.some((item) => item.category === category.key),
@@ -177,6 +243,32 @@ $effect(() => {
 		</div>
 	{/if}
 
+	{#if dataTime}
+		<div class="projects-section__status" data-projects-status>
+			<span class="projects-section__status-time">
+				{i18n(I18nKey.statsUpdated)} · {formatDataTime(dataTime)}
+			</span>
+			<button
+				type="button"
+				class="projects-section__refresh"
+				data-projects-refresh
+				data-refreshing={refreshPhase === "refreshing"}
+				disabled={refreshPhase === "refreshing"}
+				onclick={refreshInventory}
+			>
+				<Icon icon="material-symbols:refresh-rounded" aria-hidden="true" />
+				{refreshPhase === "refreshing"
+					? i18n(I18nKey.projectsRefreshing)
+					: i18n(I18nKey.projectsRefresh)}
+			</button>
+			{#if refreshPhase === "failed"}
+				<span class="projects-section__refresh-error" role="status">
+					{i18n(I18nKey.projectsRefreshFailed)}
+				</span>
+			{/if}
+		</div>
+	{/if}
+
 	{#if phase !== "idle"}
 		<!-- 筛选过渡：contained 指示器展示后淡出，再由网格 stagger 揭幕 -->
 		<div
@@ -220,6 +312,53 @@ $effect(() => {
 		gap: 0.875rem
 		padding-bottom: 1.25rem
 		border-bottom: 1px solid var(--outline-variant)
+
+	/* 清单数据时间 + 手动刷新：中性描边，与卡片上的镜像徽章同一视觉语言 */
+	&__status
+		display: flex
+		flex-wrap: wrap
+		align-items: center
+		gap: 0.75rem
+		padding-bottom: 0.875rem
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-label-medium)
+
+	&__status-time
+		font-variant-numeric: tabular-nums
+
+	&__refresh
+		display: inline-flex
+		align-items: center
+		gap: 0.3125rem
+		padding: 0.25rem 0.625rem
+		border-radius: var(--shape-corner-full)
+		border: 1px solid var(--outline-variant)
+		background: transparent
+		color: var(--primary)
+		font: var(--m3e-type-label-medium)
+		font-weight: 600
+		cursor: pointer
+		transition:
+			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			border-color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&:hover:not(:disabled)
+			background: unquote("color-mix(in oklab, var(--primary) 8%, transparent)")
+			border-color: unquote("color-mix(in oklab, var(--primary) 24%, var(--outline-variant))")
+
+		&:disabled
+			cursor: progress
+			opacity: 0.72
+
+		> :global(svg)
+			width: 1rem
+			height: 1rem
+
+		&[data-refreshing="true"] > :global(svg)
+			animation: projects-refresh-spin 1s linear infinite
+
+	&__refresh-error
+		color: var(--error)
 
 	&__search-row
 		display: flex
@@ -330,4 +469,13 @@ $effect(() => {
 	to
 		opacity: 0
 		transform: scale(0.96)
+
+/* 手动刷新进行中：刷新图标自转。
+   keyframes 必须留在 .projects-section 块之外——Stylus 里列 0 的规则会闭合所有
+   打开的块，插在中间会让其后的 &__… 全部失去父级，编译出非法 CSS。 */
+@keyframes projects-refresh-spin
+	from
+		transform: rotate(0deg)
+	to
+		transform: rotate(360deg)
 </style>

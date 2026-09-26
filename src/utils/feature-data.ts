@@ -9,10 +9,51 @@ import { projectsData } from "../data/projects.ts";
 import { skillsData } from "../data/skills.ts";
 import { timelineData } from "../data/timeline.ts";
 import type { DeviceItem, DevicesConfig } from "../types/devicesConfig.ts";
-import type { ProjectItem, ProjectsConfig } from "../types/projectsConfig.ts";
+import type {
+	ProjectItem,
+	ProjectMirrorState,
+	ProjectsConfig,
+	RepoInventoryFile,
+} from "../types/projectsConfig.ts";
 import type { SkillItem, SkillsConfig } from "../types/skillsConfig.ts";
 import type { TimelineConfig, TimelineItem } from "../types/timelineConfig.ts";
+import { repoNameFromRepository } from "./repo-utils.ts";
 import { url } from "./url-utils.ts";
+
+/**
+ * 构建期仓库清单（`@shirone-plugins/repo-inventory` 的 CLI 产出，不进 Git）。
+ *
+ * 用 `import.meta.glob` 而不是 `node:fs`：清单不存在时 glob 只是不匹配，
+ * 因此没跑过探测的项目（含 npm 包模式）自动走零负担路径——
+ * 不读盘、不报错、不渲染任何徽章。
+ */
+const inventoryModules = import.meta.glob<RepoInventoryFile>(
+	"../data/repo-inventory.json",
+	{ eager: true, import: "default" },
+);
+
+/**
+ * 读取构建期清单。缺文件或形状不合法时返回 null：宁可没有徽章，也不猜一个状态。
+ */
+export function loadRepoInventory(): RepoInventoryFile | null {
+	const entry = Object.values(inventoryModules)[0];
+	if (!entry || typeof entry.generatedAt !== "string") return null;
+	if (!Array.isArray(entry.entries)) return null;
+	const entries = entry.entries.filter(
+		(item) =>
+			item &&
+			typeof item.name === "string" &&
+			(item.pages === "ready" ||
+				item.pages === "absent" ||
+				item.pages === "pending"),
+	);
+	return { ...entry, entries };
+}
+
+/** 清单的数据时间，供页面显示「最近更新」；不可得时为 null。 */
+export function resolveRepoInventoryTime(): string | null {
+	return loadRepoInventory()?.generatedAt ?? null;
+}
 
 /**
  * 依据禁用列表过滤条目（纯函数）。
@@ -69,21 +110,42 @@ export function resolveProjectsData(
 	config: ProjectsConfig,
 	customItems?: readonly ProjectItem[],
 ): ProjectItem[] {
-	const source = customItems ?? config.items ?? projectsData;
+	// 显式标注为主题侧的类型：内容仓的 data/projects.ts 自带一份同形声明，
+	// 不收敛的话元素类型会是两者的 union，新增的可选字段就落不上去。
+	const source: readonly ProjectItem[] =
+		customItems ?? config.items ?? projectsData;
 	const enabledItems = source.filter((item) => item.enable !== false);
 	const filtered = filterByDisabledKeys(
 		enabledItems,
 		config.disabledKeys,
 		(item) => item.key,
 	);
-	return filtered.map((item) => ({
-		...item,
-		cover: item.cover
-			? item.cover.startsWith("/")
-				? url(item.cover)
-				: item.cover
-			: undefined,
-	}));
+	// 按 repository 名把构建期清单 join 进来：人写的内容与机器事实在此汇合，
+	// 清单里没有的仓库保持 state 缺省（卡片因此不渲染徽章）。
+	const inventory = loadRepoInventory();
+	const byName = new Map(
+		(inventory?.entries ?? []).map((entry) => [entry.name, entry]),
+	);
+	return filtered.map((item) => {
+		const name = repoNameFromRepository(item.repository);
+		const found = name ? byName.get(name) : undefined;
+		const derived: ProjectMirrorState | undefined = found
+			? {
+					pages: found.pages,
+					accelerated: found.accelerated,
+					pushedAt: found.pushedAt,
+				}
+			: undefined;
+		return {
+			...item,
+			cover: item.cover
+				? item.cover.startsWith("/")
+					? url(item.cover)
+					: item.cover
+				: undefined,
+			state: item.state ?? derived,
+		};
+	});
 }
 
 /**

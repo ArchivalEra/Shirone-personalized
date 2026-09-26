@@ -75,6 +75,13 @@ export const tr: Translation = {
 	[Key.projectSource]: "Kaynak kodu görüntüle",
 	[Key.projectTechnologies]: "Teknolojiler",
 	[Key.projectsNoResults]: "Bu kategoriyle eşleşen proje yok",
+	[Key.projectStateMirror]: "Mirror hazır",
+	[Key.projectStateReadme]: "Yalnızca README",
+	[Key.projectStatePending]: "Hazır değil",
+	[Key.projectStateAccelerated]: "Yerel hızlandırma",
+	[Key.projectsRefresh]: "Durumu yenile",
+	[Key.projectsRefreshing]: "Yenileniyor",
+	[Key.projectsRefreshFailed]: "Yenileme başarısız. Lütfen tekrar deneyin.",
 
 	[Key.devices]: "Cihazlarım",
 	[Key.devicesBanner]:

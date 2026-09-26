@@ -74,6 +74,13 @@ export const ko: Translation = {
 	[Key.projectSource]: "소스 보기",
 	[Key.projectTechnologies]: "기술",
 	[Key.projectsNoResults]: "이 카테고리에 해당하는 프로젝트가 없습니다",
+	[Key.projectStateMirror]: "미러 사용 가능",
+	[Key.projectStateReadme]: "README 전용",
+	[Key.projectStatePending]: "준비되지 않음",
+	[Key.projectStateAccelerated]: "로컬 가속",
+	[Key.projectsRefresh]: "상태 새로 고침",
+	[Key.projectsRefreshing]: "새로 고치는 중",
+	[Key.projectsRefreshFailed]: "새로 고침 실패. 다시 시도하세요.",
 
 	[Key.devices]: "내 기기",
 	[Key.devicesBanner]:

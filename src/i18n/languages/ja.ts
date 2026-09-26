@@ -75,6 +75,13 @@ export const ja: Translation = {
 	[Key.projectSource]: "ソースを見る",
 	[Key.projectTechnologies]: "使用技術",
 	[Key.projectsNoResults]: "このカテゴリに一致するプロジェクトはありません",
+	[Key.projectStateMirror]: "ミラー利用可",
+	[Key.projectStateReadme]: "README のみ",
+	[Key.projectStatePending]: "未準備",
+	[Key.projectStateAccelerated]: "ローカル高速化",
+	[Key.projectsRefresh]: "状態を更新",
+	[Key.projectsRefreshing]: "更新中",
+	[Key.projectsRefreshFailed]: "更新に失敗しました。再試行してください",
 
 	[Key.devices]: "デバイス",
 	[Key.devicesBanner]: "日常的に使用しているデバイス・作業環境・愛用品。",

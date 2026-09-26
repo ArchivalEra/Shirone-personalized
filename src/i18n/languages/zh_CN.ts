@@ -70,6 +70,13 @@ export const zh_CN: Translation = {
 	[Key.projectSource]: "查看源码",
 	[Key.projectTechnologies]: "技术栈",
 	[Key.projectsNoResults]: "没有符合该分类的项目",
+	[Key.projectStateMirror]: "镜像可用",
+	[Key.projectStateReadme]: "仅 README",
+	[Key.projectStatePending]: "未就绪",
+	[Key.projectStateAccelerated]: "本地加速",
+	[Key.projectsRefresh]: "刷新状态",
+	[Key.projectsRefreshing]: "刷新中",
+	[Key.projectsRefreshFailed]: "刷新失败，请重试",
 
 	[Key.devices]: "我的设备",
 	[Key.devicesBanner]: "日常使用的数码装备、工作台与生产力工具。",

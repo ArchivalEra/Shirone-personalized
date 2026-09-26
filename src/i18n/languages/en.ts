@@ -76,6 +76,13 @@ export const en: Translation = {
 	[Key.projectSource]: "View source",
 	[Key.projectTechnologies]: "Technologies",
 	[Key.projectsNoResults]: "No projects matched this category",
+	[Key.projectStateMirror]: "Mirror ready",
+	[Key.projectStateReadme]: "README only",
+	[Key.projectStatePending]: "Not ready",
+	[Key.projectStateAccelerated]: "Locally accelerated",
+	[Key.projectsRefresh]: "Refresh status",
+	[Key.projectsRefreshing]: "Refreshing",
+	[Key.projectsRefreshFailed]: "Refresh failed. Please retry.",
 
 	[Key.devices]: "My Devices",
 	[Key.devicesBanner]:

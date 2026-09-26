@@ -70,6 +70,13 @@ export const zh_TW: Translation = {
 	[Key.projectSource]: "查看原始碼",
 	[Key.projectTechnologies]: "技術棧",
 	[Key.projectsNoResults]: "沒有符合此分類的專案",
+	[Key.projectStateMirror]: "鏡像可用",
+	[Key.projectStateReadme]: "僅 README",
+	[Key.projectStatePending]: "未就緒",
+	[Key.projectStateAccelerated]: "本地加速",
+	[Key.projectsRefresh]: "重新整理狀態",
+	[Key.projectsRefreshing]: "重新整理中",
+	[Key.projectsRefreshFailed]: "重新整理失敗，請重試",
 
 	[Key.devices]: "我的設備",
 	[Key.devicesBanner]: "日常使用的數位裝備、工作台與生產力工具。",
