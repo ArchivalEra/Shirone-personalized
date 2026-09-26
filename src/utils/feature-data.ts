@@ -46,19 +46,27 @@ try {
 
 /**
  * 读取构建期清单。缺文件或形状不合法时返回 null：宁可没有徽章，也不猜一个状态。
+ * 字段级兜底是因为这份文件来自外部进程——它写坏了，页面该少一张卡，而不是崩。
  */
 export function loadRepoInventory(): RepoInventoryFile | null {
 	const entry = Object.values(inventoryModules)[0];
 	if (!entry || typeof entry.generatedAt !== "string") return null;
 	if (!Array.isArray(entry.entries)) return null;
-	const entries = entry.entries.filter(
-		(item) =>
-			item &&
-			typeof item.name === "string" &&
-			(item.pages === "ready" ||
-				item.pages === "absent" ||
-				item.pages === "pending"),
-	);
+	const entries = entry.entries
+		.filter(
+			(item) =>
+				item &&
+				typeof item.name === "string" &&
+				(item.pages === "ready" ||
+					item.pages === "absent" ||
+					item.pages === "pending"),
+		)
+		.map((item) => ({
+			...item,
+			description: typeof item.description === "string" ? item.description : "",
+			language: typeof item.language === "string" ? item.language : null,
+			url: typeof item.url === "string" ? item.url : "",
+		}));
 	return { ...entry, entries };
 }
 
@@ -138,7 +146,7 @@ export function resolveProjectsData(
 	const byName = new Map(
 		(inventory?.entries ?? []).map((entry) => [entry.name, entry]),
 	);
-	return filtered.map((item) => {
+	const curated = filtered.map((item) => {
 		const name = repoNameFromRepository(item.repository);
 		const found = name ? byName.get(name) : undefined;
 		const derived: ProjectMirrorState | undefined = found
@@ -158,6 +166,33 @@ export function resolveProjectsData(
 			state: item.state ?? derived,
 		};
 	});
+
+	// 自动收录：清单里有、但项目页没策展的仓库直接成卡，事实全部来自 GitHub——
+	// 名字、简介、语言、地址、年份，一个编辑性字段都不编（`phase` 因此缺省，
+	// 卡片也就不渲染那枚胶囊）。策展过的仓库不重复出现。
+	const curatedNames = new Set(
+		curated
+			.map((item) => repoNameFromRepository(item.repository))
+			.filter((name): name is string => Boolean(name)),
+	);
+	const generated: ProjectItem[] = (inventory?.entries ?? [])
+		.filter((entry) => !curatedNames.has(entry.name))
+		.map((entry) => ({
+			key: entry.name,
+			title: entry.name,
+			summary: entry.description,
+			category: "discovered",
+			technologies: entry.language ? [entry.language] : [],
+			repository: entry.url,
+			year: entry.pushedAt.slice(0, 4),
+			state: {
+				pages: entry.pages,
+				accelerated: entry.accelerated,
+				pushedAt: entry.pushedAt,
+			},
+		}));
+
+	return [...curated, ...generated];
 }
 
 /**

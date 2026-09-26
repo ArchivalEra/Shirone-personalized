@@ -26,6 +26,11 @@ export const projectsConfig: ProjectsConfig = withUserConfig("projects", {
 			label: "Android",
 			icon: "material-symbols:android-rounded",
 		},
+		{
+			key: "discovered",
+			label: "Discovered",
+			icon: "material-symbols:travel-explore-rounded",
+		},
 	],
 	// disabledKeys: [],
 });
