@@ -26,11 +26,19 @@ import { url } from "./url-utils.ts";
  * 用 `import.meta.glob` 而不是 `node:fs`：清单不存在时 glob 只是不匹配，
  * 因此没跑过探测的项目（含 npm 包模式）自动走零负担路径——
  * 不读盘、不报错、不渲染任何徽章。
+ *
+ * `import.meta.glob` 是 Vite-only 的：纯 Node（单元测试运行器）下它不存在，
+ * 所以守卫住——拿不到就是"没有清单"，而不是抛错（与 markdown-assets.ts 同法）。
  */
-const inventoryModules = import.meta.glob<RepoInventoryFile>(
-	"../data/repo-inventory.json",
-	{ eager: true, import: "default" },
-);
+let inventoryModules: Record<string, RepoInventoryFile> = {};
+try {
+	inventoryModules = import.meta.glob<RepoInventoryFile>(
+		"../data/repo-inventory.json",
+		{ eager: true, import: "default" },
+	) as Record<string, RepoInventoryFile>;
+} catch {
+	inventoryModules = {};
+}
 
 /**
  * 读取构建期清单。缺文件或形状不合法时返回 null：宁可没有徽章，也不猜一个状态。

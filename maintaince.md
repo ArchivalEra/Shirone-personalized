@@ -144,6 +144,7 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-09-26 | `fix` | `src/utils/feature-data.ts`, `biome.json` | **修正上一提交的两处问题**：清单 glob 加 Vite-only 守卫（纯 Node 单测运行器下没有 `import.meta.glob`，此前导致 CI `Run unit tests` 失败，与 `markdown-assets.ts` 同法处理）；**撤回 `biome.json` 对该生成物的豁免**——按 CONTRIBUTING「All source files must be formatted with Biome」，改由 `repo-inventory` 的序列化器直接产出 Biome 形状的 JSON（tab 缩进、对象展开、短数组按 80 列折叠） | ArchivalEra |
 | 2026-09-26 | `feat` | `src/utils/feature-data.ts`, `src/utils/repo-utils.ts`, `src/types/projectsConfig.ts`, `src/components/molecules/ProjectCard.svelte`, `src/components/organisms/ProjectSection.svelte`, `src/pages/projects.astro`, `src/i18n/*`, `biome.json` | **项目页接入仓库镜像状态**：`ProjectItem` 新增可选 `state`，构建期按 `repository` 名 join `repo-inventory` 清单（清单以 `import.meta.glob` 读取，缺失即零负担）；卡片出「镜像可用 / 仅 README / 未就绪」徽章与本地加速标记；项目页增加数据时间与手动刷新，**点击才发起请求**（遵循 §2.4 按需惰性加载契约，进入页面零请求）；新增 7 个 i18n key 覆盖十语言 | ArchivalEra |
 | 2026-09-26 | `chore` | `scripts/plugins/build.mjs` | **插件构建清单接入 repo-inventory**：把新插件 `@shirone-plugins/repo-inventory` 登记进 workspace 插件构建清单，供构建期仓库清单探测使用。该步只编译插件，不接入任何页面渲染，站点输出与未接入时完全一致 | ArchivalEra |
 | 2026-09-20 | `fix` | `src/components/organisms/TopAppBar.astro` | **顶栏 Bahnhof 胶囊去重**：移除桌面顶栏重复的 Bahnhof 站台胶囊（含呼吸灯、Hbf 徽章与专属样式），导航恢复为通用链接渲染；头像卡与移动端抽屉入口保留 | ArchivalEra |
