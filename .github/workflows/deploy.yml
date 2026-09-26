@@ -139,7 +139,7 @@ jobs:
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
 
       # 仓库镜像状态（构建期探测）：读一次策展白名单的 GitHub 状态与镜像树，
-      # 产出烘焙清单供项目页 join，同一份再发布成静态文件供页面手动刷新。
+      # 产出烘焙清单（放在自己的子目录里，避免被 content:sync 裁掉）供项目页 join，同一份再发布成静态文件供页面手动刷新。
       #
       # 刻意不阻塞部署：徽章是增强项，GitHub API 抖动不应该让博客发不出去；
       # 失败时项目页走零负担路径（零徽章零请求）。但 continue-on-error 会让这步
@@ -155,8 +155,8 @@ jobs:
           node scripts/plugins/build.mjs
           node ../My-Shirone-Plugins/plugins/repo-inventory/bin/repo-inventory.mjs \
             --whitelist "$CONTENT_DIR/data/projects.ts" \
-            --out src/data/repo-inventory.json
-          cp src/data/repo-inventory.json public/sites.json
+            --out src/data/repo-inventory/snapshot.json
+          cp src/data/repo-inventory/snapshot.json public/sites.json
 
       - name: Build site
         run: pnpm build
