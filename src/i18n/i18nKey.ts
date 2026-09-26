@@ -316,6 +316,34 @@ enum I18nKey {
 	feedHowToUseDesc = "feedHowToUseDesc",
 	feedOpenXml = "feedOpenXml",
 	feedRecentPosts = "feedRecentPosts",
+
+	// Mellow-Player surface (@shirone-plugins/mellow-player)
+	playerPlay = "playerPlay",
+	playerPause = "playerPause",
+	playerMute = "playerMute",
+	playerUnmute = "playerUnmute",
+	/** 进度滑杆的无障碍名称 */
+	playerSeek = "playerSeek",
+	/** 音量滑杆的无障碍名称 */
+	playerVolume = "playerVolume",
+	/** 倍速按钮名称 */
+	playerRate = "playerRate",
+	playerFullscreen = "playerFullscreen",
+	playerExitFullscreen = "playerExitFullscreen",
+	playerLoading = "playerLoading",
+	playerError = "playerError",
+	/** 诊断面板开关 */
+	playerDiagnostics = "playerDiagnostics",
+	playerEngine = "playerEngine",
+	playerEngineNative = "playerEngineNative",
+	playerEngineMellow = "playerEngineMellow",
+	playerRequests = "playerRequests",
+	playerTransferred = "playerTransferred",
+	playerHardware = "playerHardware",
+	playerHardwareEnabled = "playerHardwareEnabled",
+	playerHardwareDisabled = "playerHardwareDisabled",
+	playerStartup = "playerStartup",
+	playerSeekLatency = "playerSeekLatency",
 }
 
 export default I18nKey;

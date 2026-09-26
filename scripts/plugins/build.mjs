@@ -74,3 +74,29 @@ if (existsSync(repoInventoryTs)) {
 	execFileSync(tscBin, ["-p", repoInventoryTs, ...tscArgs], { stdio: "inherit" });
 	console.log("[plugins:build] ✓ @shirone-plugins/repo-inventory built");
 }
+
+// 7. Build mellow-player
+const mellowPlayerTs = resolve(pluginsDir, "mellow-player/tsconfig.json");
+if (existsSync(mellowPlayerTs)) {
+	execFileSync(tscBin, ["-p", mellowPlayerTs, ...tscArgs], { stdio: "inherit" });
+	// The surface is a .svelte file: tsc only carries the import specifier
+	// through, so the component has to sit next to the compiled runtime.
+	const svelteSrc = resolve(
+		pluginsDir,
+		"mellow-player/src/ui/PlayerSurface.svelte",
+	);
+	const svelteDistDir = resolve(pluginsDir, "mellow-player/dist/ui");
+	if (existsSync(svelteSrc)) {
+		mkdirSync(svelteDistDir, { recursive: true });
+		copyFileSync(svelteSrc, resolve(svelteDistDir, "PlayerSurface.svelte"));
+	}
+	console.log("[plugins:build] ✓ @shirone-plugins/mellow-player built");
+}
+
+// 8. Bundle the Mellow-Player engine the surface loads on demand.
+// Deliberately outside the theme bundle: the theme depends on the module URL,
+// not on the player's source. A no-op when the sibling checkout is absent.
+const engineScript = resolve(rootDir, "scripts/plugins/vendor-engine.mjs");
+if (existsSync(engineScript)) {
+	execFileSync(process.execPath, [engineScript], { stdio: "inherit" });
+}

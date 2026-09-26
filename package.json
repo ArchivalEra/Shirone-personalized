@@ -141,6 +141,7 @@
     "@shirone-plugins/dynamic-svg": "link:../My-Shirone-Plugins/plugins/dynamic-svg",
     "@shirone-plugins/mangomesa-hub": "link:../My-Shirone-Plugins/plugins/mangomesa-hub",
     "@shirone-plugins/repo-pages": "link:../My-Shirone-Plugins/plugins/repo-pages",
+    "@shirone-plugins/mellow-player": "link:../My-Shirone-Plugins/plugins/mellow-player",
     "esbuild": "^0.28.2",
     "vite": "^8.2.2"
   },

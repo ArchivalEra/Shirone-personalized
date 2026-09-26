@@ -6,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
+import mellowPlayer from "@shirone-plugins/mellow-player";
 import whatImDoing from "@shirone-plugins/what-im-doing";
 import swup from "@swup/astro";
 import tailwindcss from "@tailwindcss/vite";
@@ -37,6 +38,26 @@ import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badg
 import { getLocalFontVariants } from "./src/utils/font-options.ts";
 import { siteMarkdownProcessor } from "./src/utils/markdown-processor.mjs";
 import { isSitemapPageAllowed } from "./src/config/sitemapFilter.ts";
+import { playerLabels } from "./src/i18n/player-labels.ts";
+import { url as withBase } from "./src/utils/url-utils.ts";
+
+// Public assets are served under the site's base prefix, so the engine URL has
+// to carry it too: a bare /vendor path would 404 on a base'd deployment.
+const MELLOW_ENGINE_ASSET = "/vendor/mellow-player.js";
+
+// The surface loads its engine as a module, so the config may only advertise a
+// URL that something actually serves: a 404 there would break every Matroska
+// embed rather than fall back. Set MELLOW_ENGINE_URL to host the bundle
+// elsewhere (the content repo's static assets, a mirror, a CDN).
+function resolveMellowEngineUrl() {
+	if (process.env.MELLOW_ENGINE_URL) return process.env.MELLOW_ENGINE_URL;
+	const bundled = fileURLToPath(
+		new URL(`./public${MELLOW_ENGINE_ASSET}`, import.meta.url),
+	);
+	return existsSync(bundled)
+		? withBase(MELLOW_ENGINE_ASSET, siteConfig.base ?? "/")
+		: null;
+}
 
 const musicWidgetEnabled =
 	sidebarConfig.enable &&
@@ -188,6 +209,16 @@ export default defineConfig({
 				process.env.ACTIVITY_ENDPOINT ||
 				"/api/activity, https://what-im-doing-hub.yaochenli083.workers.dev/api/activity, https://api.mango-mesa.ccwu.cc/api/activity",
 			routeFilter: ["/MangoMesa"],
+		}),
+		mellowPlayer({
+			// The engine bundle is produced by scripts/plugins/vendor-engine.mjs
+			// from a sibling Mellow-Player checkout. Offering a URL that is not
+			// actually served would turn every Matroska embed into an error, so
+			// the engine is advertised only when the artifact is on disk; with
+			// no engine the embeds stay on the native <video> element.
+			engineUrl: resolveMellowEngineUrl(),
+			diagnostics: true,
+			labels: playerLabels,
 		}),
 		...(umamiIntegration ? [umamiIntegration] : []),
 		swup({ ...swupOptions, ...swupForwardOptions }),

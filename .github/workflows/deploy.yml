@@ -43,6 +43,11 @@ env:
   CONTENT_REPOSITORY: ArchivalEra/isui.ren-Blog
   CONTENT_WORKING_COPY: .content-src
   PLUGINS_REPOSITORY: ArchivalEra/My-Shirone-Plugins
+  # 播放引擎的源仓。这是**软依赖**：checkout 失败或目录缺席时
+  # scripts/plugins/vendor-engine.mjs 空操作，astro.config.mjs 也就不会对外声明引擎
+  # URL，Matroska 嵌入退回原生 <video>，站点照常发布。
+  MELLOW_REPOSITORY: ArchivalEra/Mellow-Player
+  MELLOW_WORKING_COPY: .mellow-src
 
 jobs:
   deploy:
@@ -53,6 +58,9 @@ jobs:
       CI: true
       # 让 content:sync 走「本地目录」模式，内容由下面的 checkout 步骤取得。
       CONTENT_DIR: .content-src
+      # 引擎打包脚本从同级目录读源码；相对路径会按 process.cwd() 解析，
+      # 所以这里给绝对路径。
+      MELLOW_PLAYER_DIR: ${{ github.workspace }}/.mellow-src
 
     steps:
       - name: Resolve content ref
@@ -87,6 +95,15 @@ jobs:
         with:
           repository: ${{ env.PLUGINS_REPOSITORY }}
           path: .plugins-src
+
+      # 软依赖，因此 continue-on-error：拿不到就用原生播放器发布，而不是让整站停在
+      # 一个增强特性上。
+      - name: Checkout Mellow-Player
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.MELLOW_REPOSITORY }}
+          path: ${{ env.MELLOW_WORKING_COPY }}
 
       - name: Link plugins
         run: |
