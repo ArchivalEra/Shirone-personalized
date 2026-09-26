@@ -51,6 +51,11 @@ public/assets/anime/covers/*
 src/data/repo-inventory/*.json
 public/sites.json
 
+# Mellow-Player engine bundle (built on demand from a sibling checkout; the
+# player repo stays the source of truth, so a copy here would only go stale)
+public/vendor/*
+!public/vendor/.gitkeep
+
 # generated responsive moment thumbnails
 public/assets/moments/thumbnails/*
 !public/assets/moments/thumbnails/.gitkeep

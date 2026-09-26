@@ -291,7 +291,7 @@
 			"status": "stable",
 			"category": "leaf-directive",
 			"source": "shirone",
-			"summary": "Renders a validated video source as an accessible SSR native video player without a client-side player dependency.",
+			"summary": "Renders a validated video source as an accessible SSR native video player, which an optional client integration may hand over to the Mellow-Player surface.",
 			"forms": [
 				{
 					"kind": "leaf-directive",
@@ -329,10 +329,11 @@
 			"registeredIn": "src/utils/markdown-processor.mjs",
 			"styles": ["src/styles/markdown/artplayer.css"],
 			"runtime": {
-				"mode": "none",
+				"mode": "client-enhanced",
 				"modules": [],
 				"network": [
-					"author-declared video source; preload accepts none or auto"
+					"author-declared video source; preload accepts none or auto",
+					"optional @shirone-plugins/mellow-player engine module, fetched only after a reader presses play"
 				]
 			},
 			"docs": ["src/content/posts/video.md"],
@@ -341,7 +342,8 @@
 				"tests/site/markdown-runtime.spec.ts"
 			],
 			"notes": [
-				"The initial output uses native SSR video controls; preload defaults to none and auto prepares the source near the viewport without an ArtPlayer package or client module.",
+				"The initial output is native SSR video with controls; preload defaults to none, and auto prepares the source near the viewport without an ArtPlayer package or client module.",
+				"With @shirone-plugins/mellow-player installed, the embed is handed to an M3E surface on intent and the native element is hidden. Without it nothing changes: the plugin injects no script, and an embed that is not enhanced keeps its native controls.",
 				"Invalid source or title values remain ordinary Markdown and do not declare optional page resources."
 			]
 		},

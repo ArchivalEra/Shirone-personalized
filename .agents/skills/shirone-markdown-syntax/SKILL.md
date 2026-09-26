@@ -69,7 +69,7 @@ Reference implementation and copyable example: `src/plugins/markdown/manifest.js
 
 ## ArtPlayer 视频
 
-使用 `::artplayer{src="/..." title="..." preload="auto"}` 输出原生视频控件。`src` 和非空 `title` 必填，来源仅接受站内根路径或显式 HTTPS 地址；`preload` 可选值为 `none` 或 `auto`，默认是 `none`。首版不加载 ArtPlayer npm 包或客户端模块，原生控件和源文件链接在无 JavaScript 时仍可用。
+使用 `::artplayer{src="/..." title="..." preload="auto"}` 输出原生视频控件。`src` 和非空 `title` 必填，来源仅接受站内根路径或显式 HTTPS 地址；`preload` 可选值为 `none` 或 `auto`，默认是 `none`。主题自身不加载 ArtPlayer npm 包或客户端模块，原生控件和源文件链接在无 JavaScript 时仍可用。站点若装了 `@shirone-plugins/mellow-player`，这个嵌入会在读者按下播放后交给 M3E 播放表面接管（引擎按容器选：Matroska 走 Mellow-Player，其余走原生），作者语法不变。
 
 ## YouTube 视频
 
