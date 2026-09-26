@@ -144,6 +144,7 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-09-26 | `chore` | `src/user/user-config.ts` | **配置覆盖同步**：`content:sync` 按内容仓 `config/projects.yaml` 重算覆盖文件，把新增的 `discovered` 分类（自动收录）同步进来 | ArchivalEra |
 | 2026-09-26 | `feat` | `src/utils/feature-data.ts`, `src/types/projectsConfig.ts`, `src/components/molecules/ProjectCard.svelte`, `src/config/projectsConfig.ts`, `.github/workflows/deploy.yml` | **项目页改为全自动收录**：清单条目里没被策展的仓库直接成卡（名字/简介/语言/地址/年份全部取自 GitHub，不编任何编辑性字段）；`ProjectItem.phase` 因此改为可选，缺省时卡片不渲染阶段胶囊；新增 `discovered` 分类；探测步骤参数由 `--whitelist` 换成 `--exclude-file`（指向内容仓 `data/repo-exclusions.txt`）| ArchivalEra |
 | 2026-09-26 | `refactor` | `.github/workflows/deploy.yml` | **vendor 前缀重写模块**：部署时把 `repo-pages` 的构建产物拷进 heart 仓 `deploy` 分支（`rewrite-for-prefix.mjs`），供其 middleware 动态 import。每次部署重算，edge 那份与插件源码不可能漂移；此前两份手抄实现带上同一个转义缺陷的成因就此消除 | ArchivalEra |
 | 2026-09-26 | `fix` | `src/utils/feature-data.ts`, `.github/workflows/deploy.yml`, `.gitignore` | **修正清单落点（实测发现）**：产物从 `src/data/` 顶层移入自己的子目录 `src/data/repo-inventory/`。原因：`content:sync` 的裁剪只豁免「内容仓不拥有的顶层段」，而顶层文件的顶段是空串、与内容仓 `data/` 下的 `projects.ts` 同段，因此被当成内容仓文件裁掉（`anime-snapshots/` 用子目录正是同一约定）。实测移入后 `pruned 0` 且文件存活；线上 `sites.json` 已发布且 60s TTL 生效 | ArchivalEra |

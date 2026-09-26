@@ -421,6 +421,11 @@ const projects: DeepPartial<ProjectsConfig> = {
 			label: "工具",
 			icon: "material-symbols:build-outline-rounded",
 		},
+		{
+			key: "discovered",
+			label: "自动收录",
+			icon: "material-symbols:travel-explore-rounded",
+		},
 	],
 };
 
