@@ -48,7 +48,7 @@ public/assets/anime/covers/*
 !public/assets/anime/covers/.gitkeep
 
 # repository inventory (build-time probe output: joined at build, published for refresh)
-src/data/repo-inventory.json
+src/data/repo-inventory/*.json
 public/sites.json
 
 # generated responsive moment thumbnails

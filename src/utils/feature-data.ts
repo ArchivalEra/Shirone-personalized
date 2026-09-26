@@ -23,6 +23,10 @@ import { url } from "./url-utils.ts";
 /**
  * 构建期仓库清单（`@shirone-plugins/repo-inventory` 的 CLI 产出，不进 Git）。
  *
+ * 放在**自己的子目录**里而不是 `src/data/` 顶层：`content:sync` 的裁剪只豁免
+ * "内容仓不拥有的顶层段"，而顶层文件的顶段是空串——与内容仓 `data/` 下的
+ * `projects.ts` 同段，于是会被当成内容仓的文件裁掉（`anime-snapshots/` 同理）。
+ *
  * 用 `import.meta.glob` 而不是 `node:fs`：清单不存在时 glob 只是不匹配，
  * 因此没跑过探测的项目（含 npm 包模式）自动走零负担路径——
  * 不读盘、不报错、不渲染任何徽章。
@@ -33,7 +37,7 @@ import { url } from "./url-utils.ts";
 let inventoryModules: Record<string, RepoInventoryFile> = {};
 try {
 	inventoryModules = import.meta.glob<RepoInventoryFile>(
-		"../data/repo-inventory.json",
+		"../data/repo-inventory/snapshot.json",
 		{ eager: true, import: "default" },
 	) as Record<string, RepoInventoryFile>;
 } catch {
