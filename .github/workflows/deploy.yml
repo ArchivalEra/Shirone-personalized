@@ -195,6 +195,12 @@ jobs:
             git@github.com:ArchivalEra/isui.ren-heart.git \
             /tmp/heart-deploy
 
+          # vendor 前缀重写模块：它是 repo-pages 插件的构建产物，middleware 动态 import 它。
+          # 每次部署重算，所以 edge 那份永远等于插件源码的当前构建——不存在手抄漂移，
+          # 而手抄漂移正是它此前长出两份实现、并带上同一个转义缺陷的原因。
+          cp ../My-Shirone-Plugins/plugins/repo-pages/dist/rewrite-for-prefix.js \
+            /tmp/heart-deploy/rewrite-for-prefix.mjs
+
           # 替换 MangoMesa/ 子目录为本次构建产物，并在 Blog/ 保留平滑重定向
           cd /tmp/heart-deploy
           rm -rf MangoMesa
