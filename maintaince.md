@@ -144,6 +144,7 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-09-26 | `chore` | `scripts/plugins/build.mjs` | **插件构建清单接入 repo-inventory**：把新插件 `@shirone-plugins/repo-inventory` 登记进 workspace 插件构建清单，供构建期仓库清单探测使用。该步只编译插件，不接入任何页面渲染，站点输出与未接入时完全一致 | ArchivalEra |
 | 2026-09-20 | `fix` | `src/components/organisms/TopAppBar.astro` | **顶栏 Bahnhof 胶囊去重**：移除桌面顶栏重复的 Bahnhof 站台胶囊（含呼吸灯、Hbf 徽章与专属样式），导航恢复为通用链接渲染；头像卡与移动端抽屉入口保留 | ArchivalEra |
 | 2026-09-20 | `feat` | `src/config/siteConfig.ts`, `src/layouts/Layout.astro` | **站点图标切换为头像**：favicon 由 Shirone 默认图标改为 `assets/images/avatar.jpg`，并经 `getImage()` 压成 64px WebP（约 1.4KB）后接入 Astro 资产管线；public 绝对路径、远程 URL 与 SVG 保持原样 | ArchivalEra |
 | 2026-09-20 | `docs` | `maintaince.md`, `.github/workflows/deploy.yml` | **部署落点文档订正**：将手册中的生产站点、`CONTENT_DIR` 与 heart 部署目标从旧的 `/Blog/` 统一订正为实际的 `/MangoMesa/` | ArchivalEra |
