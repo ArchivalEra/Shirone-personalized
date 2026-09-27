@@ -16,6 +16,7 @@ permissions:
 
 env:
   PLUGINS_REPOSITORY: ArchivalEra/My-Shirone-Plugins
+  MELLOW_REPOSITORY: ArchivalEra/Mellow-Player
 
 jobs:
   quality:
@@ -66,6 +67,7 @@ jobs:
     timeout-minutes: 15
     env:
       CI: true
+      MELLOW_PLAYER_DIR: ${{ github.workspace }}/.mellow-src
 
     steps:
       - name: Checkout
@@ -76,6 +78,15 @@ jobs:
         with:
           repository: ${{ env.PLUGINS_REPOSITORY }}
           path: .plugins-src
+
+      # 软依赖：拿不到就跳过引擎打包（播放器退回原生 <video>），下面的契约校验跟着
+      # 跳过，而不是把上游缺席报成失败。
+      - name: Checkout Mellow-Player
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.MELLOW_REPOSITORY }}
+          path: .mellow-src
 
       - name: Link plugins
         run: |
@@ -109,6 +120,15 @@ jobs:
 
       - name: Run unit tests
         run: node --test "tests/**/*.test.mjs"
+
+      # 这是唯一会自动发现「上游改了 HeadlessPlayer 接口」的检查：把引擎产物喂给
+      # 播放器插件自己的测试套件，其中的契约用例逐项核对适配器声明的方法、能力与
+      # 统计字段。没有引擎产物时该用例自我跳过，其余用例照常跑。
+      - name: Verify the player plugin against the engine build
+        env:
+          MELLOW_ENGINE_BUNDLE: ${{ github.workspace }}/public/vendor/mellow-player.js
+        run: |
+          node --test "$RUNNER_WORKSPACE/My-Shirone-Plugins/plugins/mellow-player/tests/"
 
   build:
     name: Build (Node.js ${{ matrix.node }})
