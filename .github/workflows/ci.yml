@@ -127,8 +127,10 @@ jobs:
       - name: Verify the player plugin against the engine build
         env:
           MELLOW_ENGINE_BUNDLE: ${{ github.workspace }}/public/vendor/mellow-player.js
+        # 只引号包住变量，让 shell 展开测试文件；Node 22 的 --test 不接受目录参数
+        # （会把目录当入口模块去 require，报 MODULE_NOT_FOUND）。
         run: |
-          node --test "$RUNNER_WORKSPACE/My-Shirone-Plugins/plugins/mellow-player/tests/"
+          node --test "$RUNNER_WORKSPACE"/My-Shirone-Plugins/plugins/mellow-player/tests/*.test.mjs
 
   build:
     name: Build (Node.js ${{ matrix.node }})
