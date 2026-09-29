@@ -207,7 +207,7 @@ export default defineConfig({
 		whatImDoing({
 			endpoint:
 				process.env.ACTIVITY_ENDPOINT ||
-				"/api/activity, https://what-im-doing-hub.yaochenli083.workers.dev/api/activity, https://api.mango-mesa.ccwu.cc/api/activity",
+				"/activity, https://api.mango-mesa.ccwu.cc/activity, /api/activity, https://what-im-doing-hub.yaochenli083.workers.dev/api/activity",
 			routeFilter: ["/MangoMesa"],
 		}),
 		mellowPlayer({
