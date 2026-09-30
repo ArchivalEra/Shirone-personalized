@@ -219,6 +219,17 @@ export default defineConfig({
 			engineUrl: resolveMellowEngineUrl(),
 			diagnostics: true,
 			labels: playerLabels,
+			// Signed reads (ADR-0027): the origin refuses unsigned byte reads, so
+			// an embed on this host asks the site's own /api/mp-ticket — reverse
+			// proxied to the API host's minting front, which holds the secret —
+			// for one presigned URL per viewing session. Only the ticket passes
+			// through the site; media bytes go straight from the CDN. Until the
+			// minting front is deployed the request fails and the embed silently
+			// falls back to its bare source URL, which is today's behaviour.
+			ticket: {
+				endpoint: "/api/mp-ticket",
+				hosts: ["cdn-oracle.isui.ren"],
+			},
 		}),
 		...(umamiIntegration ? [umamiIntegration] : []),
 		swup({ ...swupOptions, ...swupForwardOptions }),
