@@ -127,7 +127,17 @@ const mirror = $derived(
 		<div class="project-card__header">
 			{#if !showCover}
 				<span class="project-card__icon" aria-hidden="true">
-					<Icon icon={project.icon ?? "material-symbols:deployed-code-outline-rounded"} />
+					{#if project.icon && /^https?:\/\//.test(project.icon)}
+						<img
+							class="project-card__icon-img"
+							src={project.icon}
+							alt=""
+							loading="lazy"
+							decoding="async"
+						/>
+					{:else}
+						<Icon icon={project.icon ?? "material-symbols:deployed-code-outline-rounded"} />
+					{/if}
 				</span>
 			{/if}
 
@@ -519,4 +529,11 @@ const mirror = $derived(
 			> :global(svg)
 				width: 1rem
 				height: 1rem
+	/* 仓库自持图标的位（docs/icon.svg 经 CDN）——与 iconify 字形同框等大 */
+	&__icon-img
+		width: 42px
+		height: 42px
+		border-radius: 10px
+		object-fit: cover
+		box-shadow: var(--m3e-elevation-1)
 </style>

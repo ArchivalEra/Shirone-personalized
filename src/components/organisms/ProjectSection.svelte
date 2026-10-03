@@ -120,14 +120,16 @@ const filteredItems = $derived.by(() => {
 	return enabledItems.filter((item) => {
 		if (selectedCategory && item.category !== selectedCategory) return false;
 		if (!normalized) return true;
+		// discovered 条目的 phase/summary 等字段可能缺省——
+		// 空查询时上方短路不会触雷，一旦输入搜索词就是 undefined.toLowerCase()。
 		return [
 			item.title,
 			item.summary,
 			item.category,
 			item.phase,
-			item.year ?? "",
-			...item.technologies,
-		].some((val) => val.toLowerCase().includes(normalized));
+			item.year,
+			...(item.technologies ?? []),
+		].some((val) => (val ?? "").toLowerCase().includes(normalized));
 	});
 });
 

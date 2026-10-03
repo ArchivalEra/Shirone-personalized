@@ -182,7 +182,7 @@ export function resolveProjectsData(
 		.map((entry) => ({
 			key: entry.name,
 			title: entry.name,
-			summary: entry.description,
+			summary: entry.description ?? "",
 			category: "discovered",
 			technologies: entry.language ? [entry.language] : [],
 			repository: entry.url,
