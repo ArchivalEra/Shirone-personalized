@@ -147,17 +147,6 @@ jobs:
       # 独立成步，而不是依赖 `pnpm build` 内部再跑一次：
       # 内容问题（含 config/*.yaml 的类型校验）与构建问题因此在日志里天然分开，
       # 且 fonts:subset 需要内容与配置都已就位。
-      # Steam「最近在玩」构建期快照（第一平面）：脚本写进内容仓 data/，
-      # 随后 content:sync 物化到 src/data/。脚本自带 keepLastValid：无凭据/
-      # 上游失败时保留现有快照并以 0 退出，不会阻塞部署；凭据缺失时页面
-      # 降级为空状态。
-      - name: Sync Steam recent data
-        continue-on-error: true
-        env:
-          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
-          STEAM_ID64: ${{ secrets.STEAM_ID64 }}
-        run: node "$CONTENT_DIR/scripts/steam-sync.mjs" --recent
-
       - name: Materialize content and config
         run: pnpm content:sync
 
