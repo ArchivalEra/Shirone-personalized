@@ -111,6 +111,10 @@ export const tr: Translation = {
 	[Key.gamesFeatured]: "Öne çıkan",
 	[Key.gamesHours]: "sa",
 	[Key.gamesRating]: "Puan",
+	[Key.gamesRecentTitle]: "Son Oynananlar",
+	[Key.gamesRecentPlaytime]: "Son iki haftada oynandı",
+	[Key.gamesRecentEmpty]: "Son iki haftada oynanma kaydı yok",
+
 
 	[Key.timeline]: "Zaman Çizelgesi",
 	[Key.timelineBanner]:

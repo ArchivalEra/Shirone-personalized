@@ -12,6 +12,30 @@ import type { PageMeta } from "./pageMeta.ts";
 /** 游玩状态 */
 export type GameStatus = "playing" | "completed" | "backlog" | "wishlist";
 
+/** Steam「最近在玩」单条数据（运行时按需平面；端点已做字段白名单） */
+export interface RecentGameItem {
+	/** Steam appid（用于拼商店链接）。 */
+	appid: number;
+	/** 游戏名。 */
+	name: string;
+	/** 横屏封面（Steam CDN header）。 */
+	cover: string;
+	/** 近两周游玩时长（小时，一位小数）。 */
+	hours2weeks?: number;
+	/** 累计游玩时长（小时，一位小数）。 */
+	hoursTotal?: number;
+}
+
+/** Steam「最近在玩」区块配置（运行时按需平面） */
+export interface SteamRecentConfig {
+	/** 区块总开关；false 时零 DOM、零请求、零脚本。 */
+	enable: boolean;
+	/** 数据端点（同源；返回 {games: RecentGameItem[]}，凭据只存服务端）。 */
+	endpoint: string;
+	/** 最多展示条数（端点侧另有硬上限）。 */
+	maxItems?: number;
+}
+
 /** 游戏分类定义（数组顺序即筛选 Chips 渲染顺序） */
 export interface GameCategory {
 	/** 稳定标识，供游戏引用与筛选。 */
@@ -72,4 +96,6 @@ export interface GamesConfig extends PageMeta {
 	disabledKeys?: string[];
 	/** 可选自定义数据（向后兼容；默认读取 src/data/games.ts）。 */
 	items?: GameItem[];
+	/** Steam「最近在玩」区块（运行时按需平面；默认关闭）。 */
+	steamRecent?: SteamRecentConfig;
 }

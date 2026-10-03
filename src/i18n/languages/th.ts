@@ -104,6 +104,10 @@ export const th: Translation = {
 	[Key.gamesFeatured]: "แนะนำ",
 	[Key.gamesHours]: "ชม.",
 	[Key.gamesRating]: "คะแนน",
+	[Key.gamesRecentTitle]: "กำลังเล่นล่าสุด",
+	[Key.gamesRecentPlaytime]: "เล่นในสองสัปดาห์ล่าสุด",
+	[Key.gamesRecentEmpty]: "ไม่มีประวัติการเล่นในสองสัปดาห์ล่าสุด",
+
 
 	[Key.timeline]: "ไทม์ไลน์",
 	[Key.timelineBanner]: "เส้นทางการเติบโต เหตุการณ์สำคัญ และบันทึกหมุดหมายชีวิต",

@@ -1,5 +1,6 @@
 ---
 /** 游戏页：配置层规则在构建期结合数据层传入交互岛，路由负责开关与编排。 */
+import GamesRecent from "@components/organisms/GamesRecent.astro";
 import GamesSection from "@components/organisms/GamesSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -20,6 +21,11 @@ const pageDescription = resolveI18nText(
 
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
 // /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
+// 收窄一次，模板里用平铺标识符（astro 模板对属性链收窄不可靠）
+const steamRecent = gamesConfig.steamRecent?.enable
+	? gamesConfig.steamRecent
+	: undefined;
+
 const items = await Promise.all(
 	resolveGamesData(gamesConfig).map(async (game) => ({
 		...game,
@@ -40,4 +46,5 @@ const items = await Promise.all(
 		subtitle={pageDescription}
 		client:visible
 	/>
+	<GamesRecent recent={steamRecent} />
 </MainGridLayout>

@@ -109,6 +109,9 @@ enum I18nKey {
 	gamesFeatured = "gamesFeatured",
 	gamesHours = "gamesHours",
 	gamesRating = "gamesRating",
+	gamesRecentTitle = "gamesRecentTitle",
+	gamesRecentPlaytime = "gamesRecentPlaytime",
+	gamesRecentEmpty = "gamesRecentEmpty",
 
 	timeline = "timeline",
 	timelineBanner = "timelineBanner",

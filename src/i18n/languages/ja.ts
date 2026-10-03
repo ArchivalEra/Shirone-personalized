@@ -109,6 +109,10 @@ export const ja: Translation = {
 	[Key.gamesFeatured]: "おすすめ",
 	[Key.gamesHours]: "時間",
 	[Key.gamesRating]: "評価",
+	[Key.gamesRecentTitle]: "最近プレイ中",
+	[Key.gamesRecentPlaytime]: "直近2週間のプレイ",
+	[Key.gamesRecentEmpty]: "直近2週間のプレイ記録はありません",
+
 
 	[Key.timeline]: "タイムライン",
 	[Key.timelineBanner]: "成長の軌跡、重要な経験、そしてマイルストーンの記録。",

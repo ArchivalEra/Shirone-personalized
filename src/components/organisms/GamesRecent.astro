@@ -1,0 +1,26 @@
+---
+/**
+ * Steam「最近在玩」区块壳（有机体）：L1 开关短路 + L2 动态导入。
+ * enable:false / 未配置端点时在输出任何 DOM 之前 return null——
+ * 零 DOM、零请求；分区组件只在启用时经 await import 进入页面，
+ * 不渲染就不产生 island 脚本与样式（零 bundle 负担）。
+ */
+import type { SteamRecentConfig } from "@/types/gamesConfig";
+
+interface Props {
+	/** gamesConfig.steamRecent（允许整体缺省）。 */
+	recent?: SteamRecentConfig;
+}
+
+const { recent } = Astro.props;
+
+if (!recent?.enable || !recent.endpoint) {
+	return null;
+}
+
+const Section = await import(
+	"@components/organisms/GamesRecentSection.astro"
+).then((loaded) => loaded.default);
+---
+
+<Section endpoint={recent.endpoint} maxItems={recent.maxItems ?? 4} />
