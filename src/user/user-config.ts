@@ -20,6 +20,7 @@
  * - config/projects.yaml
  * - config/timeline.yaml
  * - config/devices.yaml
+ * - config/games.yaml
  * - config/music.yaml
  * - config/anime.yaml
  * - config/font.yaml
@@ -41,6 +42,7 @@ import type { DevicesConfig } from "@/types/devicesConfig";
 import type { FabConfig } from "@/types/fabConfig";
 import type { FontConfig } from "@/types/fontConfig";
 import type { FooterConfig } from "@/types/footerConfig";
+import type { GamesConfig } from "@/types/gamesConfig";
 import type { ImageBloomConfig } from "@/types/imageBloomConfig";
 import type { LlmsConfig } from "@/types/llmsConfig";
 import type { MusicConfig } from "@/types/musicConfig";
@@ -488,6 +490,16 @@ const devices: DeepPartial<DevicesConfig> = {
 	],
 };
 
+// config/games.yaml
+const games: DeepPartial<GamesConfig> = {
+	enable: true,
+	steamRecent: {
+		enable: true,
+		endpoint: "/api/steam/recent",
+		maxItems: 4,
+	},
+};
+
 // config/music.yaml
 const music: DeepPartial<MusicConfig> = {
 	enable: true,
@@ -710,6 +722,7 @@ export const userConfigOverrides: Readonly<Record<string, unknown>> = {
 	projects,
 	timeline,
 	devices,
+	games,
 	music,
 	anime,
 	font,
@@ -738,6 +751,7 @@ export const userConfigSources: readonly string[] = [
 	"config/projects.yaml",
 	"config/timeline.yaml",
 	"config/devices.yaml",
+	"config/games.yaml",
 	"config/music.yaml",
 	"config/anime.yaml",
 	"config/font.yaml",
