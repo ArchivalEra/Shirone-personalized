@@ -93,6 +93,15 @@ if (existsSync(mellowPlayerTs)) {
 	console.log("[plugins:build] ✓ @shirone-plugins/mellow-player built");
 }
 
+// 8. Build steam-recent
+// The section ships as .svelte source (resolved via the package's ./section/*
+// export); tsc only has to emit the barrel/config/types the games page imports.
+const steamRecentTs = resolve(pluginsDir, "steam-recent/tsconfig.json");
+if (existsSync(steamRecentTs)) {
+	execFileSync(tscBin, ["-p", steamRecentTs, ...tscArgs], { stdio: "inherit" });
+	console.log("[plugins:build] ✓ @shirone-plugins/steam-recent built");
+}
+
 // 8. Bundle the Mellow-Player engine the surface loads on demand.
 // Deliberately outside the theme bundle: the theme depends on the module URL,
 // not on the player's source. A no-op when the sibling checkout is absent.
