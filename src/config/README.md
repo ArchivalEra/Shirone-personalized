@@ -130,7 +130,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 | `projectsConfig.ts` | 项目页行为控制：页面总开关、分类清单与单项禁用列表（项目内容维护在 `src/data/projects.ts`）；关闭页面时导航入口同步隐藏 |
 | `timelineConfig.ts` | 时间线页行为控制：页面总开关、分类清单、排序方向与单项禁用列表（时间线内容维护在 `src/data/timeline.ts`）；关闭页面时导航入口同步隐藏 |
 | `devicesConfig.ts` | 设备页行为控制：页面总开关、场景分类清单与单项禁用列表（设备清单维护在 `src/data/devices.ts`）；关闭页面时导航入口同步隐藏 |
-| `gamesConfig.ts` | 游戏页行为控制：页面总开关、分类清单、单项禁用列表（游戏清单维护在 `src/data/games.ts`），以及可选的 Steam「最近在玩」区块（`steamRecent`：运行时按需平面——进入视口才请求自建同源端点、响应白名单清洗、失败静默降级；凭据只存端点服务端，默认关闭即零 DOM/零请求/零脚本）；关闭页面时导航入口同步隐藏 |
+| `gamesConfig.ts` | 游戏页行为控制：页面总开关、分类清单、单项禁用列表（游戏清单维护在 `src/data/games.ts`），以及可选的 Steam「最近在玩」区块（`steamRecent`：构建期快照平面——部署链构建前由内容仓 `steam-sync --recent` 落盘快照，SSR 直出零客户端 JS，拉取失败保留旧快照；快照维护在内容仓 `data/games.recent.json`，默认关闭即零 DOM）；关闭页面时导航入口同步隐藏 |
 | `animeConfig.ts` | 番剧页与外部追番数据源：数据源选择（本地 / Bangumi 快照 / Bilibili 快照）、失败降级、提供方凭据环境配置与快照生命周期管理（本地番剧维护在 `src/data/anime.ts`） |
 | `llmsConfig.ts` | 大语言模型与 AI 友好内容系统：`/llms.txt`（索引）与 `/llms-full.txt`（全量正文汇编）静态端点生成控制、加密文章过滤、排除标签与自定义章节配置；支持内容仓 `config/llms.yaml` 覆盖（领域键 `llms`） |
 

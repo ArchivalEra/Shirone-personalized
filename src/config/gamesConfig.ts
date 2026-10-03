@@ -53,7 +53,6 @@ export const gamesConfig: GamesConfig = withUserConfig("games", {
 	// 默认关闭——关闭时零 DOM、零请求、零脚本。
 	steamRecent: {
 		enable: false,
-		endpoint: "/api/steam/recent",
 		maxItems: 4,
 	},
 });

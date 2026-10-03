@@ -495,7 +495,6 @@ const games: DeepPartial<GamesConfig> = {
 	enable: true,
 	steamRecent: {
 		enable: true,
-		endpoint: "/api/steam/recent",
 		maxItems: 4,
 	},
 };
