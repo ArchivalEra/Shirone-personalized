@@ -49,10 +49,4 @@ export const gamesConfig: GamesConfig = withUserConfig("games", {
 		},
 	],
 	// disabledIds: [],
-	// Steam「最近在玩」：运行时按需平面，端点由用户自建（凭据只存服务端）；
-	// 默认关闭——关闭时零 DOM、零请求、零脚本。
-	steamRecent: {
-		enable: false,
-		maxItems: 4,
-	},
 });

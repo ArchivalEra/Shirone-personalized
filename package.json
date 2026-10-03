@@ -138,6 +138,7 @@
     "@types/sanitize-html": "^2.16.1",
     "@shirone-plugins/strip-first-h1": "link:../My-Shirone-Plugins/plugins/strip-first-h1",
     "@shirone-plugins/what-im-doing": "link:../My-Shirone-Plugins/plugins/what-im-doing",
+		"@shirone-plugins/steam-recent": "link:../My-Shirone-Plugins/plugins/steam-recent",
     "@shirone-plugins/dynamic-svg": "link:../My-Shirone-Plugins/plugins/dynamic-svg",
     "@shirone-plugins/mangomesa-hub": "link:../My-Shirone-Plugins/plugins/mangomesa-hub",
     "@shirone-plugins/repo-pages": "link:../My-Shirone-Plugins/plugins/repo-pages",

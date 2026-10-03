@@ -112,10 +112,6 @@ export const en: Translation = {
 	[Key.gamesFeatured]: "Featured",
 	[Key.gamesHours]: "hrs",
 	[Key.gamesRating]: "Rating",
-	[Key.gamesRecentTitle]: "Recently Playing",
-	[Key.gamesRecentPlaytime]: "Played in the last two weeks",
-	[Key.gamesRecentEmpty]: "Nothing played in the last two weeks",
-
 
 	[Key.timeline]: "Timeline",
 	[Key.timelineBanner]: "Growth trajectory, milestones, and memorable moments.",
