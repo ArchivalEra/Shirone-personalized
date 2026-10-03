@@ -127,14 +127,13 @@ const mirror = $derived(
 		<div class="project-card__header">
 			{#if !showCover}
 				<span class="project-card__icon" aria-hidden="true">
-					{#if project.icon && /^https?:\/\//.test(project.icon)}
-						<img
+					{#if project.icon && /^(?:https?:|data:)/.test(project.icon)}
+						<!-- 仓库自持图标是单色线稿；用 CSS mask 渲染，令其继承瓦片的
+						     --primary（与 iconify 字形同色）并随明暗主题自适应 -->
+						<span
 							class="project-card__icon-img"
-							src={project.icon}
-							alt=""
-							loading="lazy"
-							decoding="async"
-						/>
+							style={`--icon-url: url("${project.icon}")`}
+						></span>
 					{:else}
 						<Icon icon={project.icon ?? "material-symbols:deployed-code-outline-rounded"} />
 					{/if}
@@ -529,11 +528,19 @@ const mirror = $derived(
 			> :global(svg)
 				width: 1rem
 				height: 1rem
-	/* 仓库自持图标的位（docs/icon.svg 经 CDN）——与 iconify 字形同框等大 */
+	/* 仓库自持图标：24×24 单色线稿当作 mask，着色 = 瓦片 currentColor(--primary)，
+	   尺寸与 iconify 字形一致（1em），不额外加底或投影 */
 	&__icon-img
-		width: 42px
-		height: 42px
-		border-radius: 10px
-		object-fit: cover
-		box-shadow: var(--m3e-elevation-1)
+		display: block
+		width: 1em
+		height: 1em
+		background-color: currentColor
+		mask-image: var(--icon-url)
+		mask-size: contain
+		mask-repeat: no-repeat
+		mask-position: center
+		-webkit-mask-image: var(--icon-url)
+		-webkit-mask-size: contain
+		-webkit-mask-repeat: no-repeat
+		-webkit-mask-position: center
 </style>
