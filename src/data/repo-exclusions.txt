@@ -5,3 +5,16 @@
 #
 # 默认只挡 profile README 仓——它是主页，不是一个项目。
 ArchivalEra
+
+# ── 2026-10-03 清理：同项目重复与非项目仓库 ──
+# 上游 fork：uTLS-Gone 已代表该项目
+utls
+# 项目前身仓：README 已指向 Clouddrive-as-Origin
+Onedrive-as-Origin
+# 一代目网页播放器：由 Clouddrive-as-Origin / Mellow-Player 接棒
+omp_for_cloudflare_worker-20260707
+# 评论区后端（Giscus Discussions），不是项目
+isui.ren-Blog-discussion
+# 个人环境配置杂物，不上展台
+my-themes-on-linux
+vps-related
