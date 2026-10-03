@@ -114,10 +114,6 @@ export const id: Translation = {
 	[Key.gamesFeatured]: "Unggulan",
 	[Key.gamesHours]: "jam",
 	[Key.gamesRating]: "Rating",
-	[Key.gamesRecentTitle]: "Baru Dimainkan",
-	[Key.gamesRecentPlaytime]: "Dimainkan dalam dua minggu terakhir",
-	[Key.gamesRecentEmpty]: "Tidak ada riwayat bermain dalam dua minggu terakhir",
-
 
 	[Key.timeline]: "Linimasa",
 	[Key.timelineBanner]:

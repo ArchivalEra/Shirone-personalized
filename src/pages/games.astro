@@ -1,6 +1,5 @@
 ---
 /** 游戏页：配置层规则在构建期结合数据层传入交互岛，路由负责开关与编排。 */
-import GamesRecent from "@components/organisms/GamesRecent.astro";
 import GamesSection from "@components/organisms/GamesSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -8,7 +7,14 @@ import { resolveAsset } from "@utils/asset-utils";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { gamesConfig } from "@/config/gamesConfig";
 import { resolveGamesData } from "@/utils/feature-data";
-import type { RecentGameItem } from "@/types/gamesConfig";
+// Steam「最近在玩」：插件 @shirone-plugins/steam-recent（构建期快照平面）。
+// 数据快照由内容仓 CI 定时生成（data/games.recent.json），此处仅消费；
+// 插件缺席时删除下面 3 行与模板尾部的区块即可，其余文件零改动。
+import {
+	resolveSteamRecentOptions,
+	type RecentGameItem,
+} from "@shirone-plugins/steam-recent";
+import SteamRecentSection from "@shirone-plugins/steam-recent/section/SteamRecentSection.svelte";
 import recentSnapshot from "@/data/games.recent.json";
 
 if (!gamesConfig.enable) {
@@ -23,11 +29,8 @@ const pageDescription = resolveI18nText(
 
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
 // /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
-// Steam「最近在玩」：构建期快照（steam-sync --recent 落盘，sync 物化）
-const recentGames = (recentSnapshot as { games: RecentGameItem[] }).games;
-const steamRecent = gamesConfig.steamRecent?.enable
-	? gamesConfig.steamRecent
-	: undefined;
+const recentGames = (recentSnapshot as { games: RecentGameItem[] }).games ?? [];
+const recentOptions = resolveSteamRecentOptions({ enable: true });
 
 const items = await Promise.all(
 	resolveGamesData(gamesConfig).map(async (game) => ({
@@ -49,5 +52,5 @@ const items = await Promise.all(
 		subtitle={pageDescription}
 		client:visible
 	/>
-	<GamesRecent recent={steamRecent} games={recentGames} />
+	<SteamRecentSection options={recentOptions} games={recentGames} />
 </MainGridLayout>

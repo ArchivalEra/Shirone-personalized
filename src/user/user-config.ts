@@ -493,10 +493,6 @@ const devices: DeepPartial<DevicesConfig> = {
 // config/games.yaml
 const games: DeepPartial<GamesConfig> = {
 	enable: true,
-	steamRecent: {
-		enable: true,
-		maxItems: 4,
-	},
 };
 
 // config/music.yaml

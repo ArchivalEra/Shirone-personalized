@@ -104,10 +104,6 @@ export const zh_CN: Translation = {
 	[Key.gamesFeatured]: "特别推荐",
 	[Key.gamesHours]: "小时",
 	[Key.gamesRating]: "评分",
-	[Key.gamesRecentTitle]: "最近在玩",
-	[Key.gamesRecentPlaytime]: "近两周游玩",
-	[Key.gamesRecentEmpty]: "最近两周没有游玩记录",
-
 
 	[Key.timeline]: "时间线",
 	[Key.timelineBanner]: "成长轨迹、重要经历与里程碑记录。",
