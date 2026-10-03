@@ -219,6 +219,9 @@ importers:
       '@shirone-plugins/repo-pages':
         specifier: link:../My-Shirone-Plugins/plugins/repo-pages
         version: link:../My-Shirone-Plugins/plugins/repo-pages
+      '@shirone-plugins/steam-recent':
+        specifier: link:../My-Shirone-Plugins/plugins/steam-recent
+        version: link:../My-Shirone-Plugins/plugins/steam-recent
       '@shirone-plugins/strip-first-h1':
         specifier: link:../My-Shirone-Plugins/plugins/strip-first-h1
         version: link:../My-Shirone-Plugins/plugins/strip-first-h1
