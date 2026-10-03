@@ -24,7 +24,8 @@ export default defineConfig({
 	reporter: [["list"]],
 	use: {
 		baseURL,
-		channel: "chrome",
+		// Windows 复用系统 Chrome；Linux 无 Google Chrome，走 Playwright 自带 Chromium
+		channel: process.platform === "win32" ? "chrome" : "chromium",
 		viewport: { width: 1280, height: 900 },
 		trace: "retain-on-failure",
 	},
