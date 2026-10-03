@@ -110,6 +110,10 @@ export const ko: Translation = {
 	[Key.gamesFeatured]: "추천",
 	[Key.gamesHours]: "시간",
 	[Key.gamesRating]: "평점",
+	[Key.gamesRecentTitle]: "최근 플레이",
+	[Key.gamesRecentPlaytime]: "최근 2주간 플레이",
+	[Key.gamesRecentEmpty]: "최근 2주간 플레이 기록이 없습니다",
+
 
 	[Key.timeline]: "타임라인",
 	[Key.timelineBanner]: "성장 궤적, 중요한 경험 및 이정표 기록.",

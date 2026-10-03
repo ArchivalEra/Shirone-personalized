@@ -112,6 +112,10 @@ export const vi: Translation = {
 	[Key.gamesFeatured]: "Nổi bật",
 	[Key.gamesHours]: "giờ",
 	[Key.gamesRating]: "Đánh giá",
+	[Key.gamesRecentTitle]: "Đang chơi gần đây",
+	[Key.gamesRecentPlaytime]: "Đã chơi trong hai tuần qua",
+	[Key.gamesRecentEmpty]: "Không có lịch sử chơi trong hai tuần qua",
+
 
 	[Key.timeline]: "Dòng thời gian",
 	[Key.timelineBanner]:
