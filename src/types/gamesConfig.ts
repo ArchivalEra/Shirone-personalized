@@ -30,9 +30,7 @@ export interface RecentGameItem {
 export interface SteamRecentConfig {
 	/** 区块总开关；false 时零 DOM、零请求、零脚本。 */
 	enable: boolean;
-	/** 数据端点（同源；返回 {games: RecentGameItem[]}，凭据只存服务端）。 */
-	endpoint: string;
-	/** 最多展示条数（端点侧另有硬上限）。 */
+	/** 最多展示条数（快照生成侧另有硬上限）。 */
 	maxItems?: number;
 }
 

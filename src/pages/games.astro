@@ -8,6 +8,8 @@ import { resolveAsset } from "@utils/asset-utils";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { gamesConfig } from "@/config/gamesConfig";
 import { resolveGamesData } from "@/utils/feature-data";
+import type { RecentGameItem } from "@/types/gamesConfig";
+import recentSnapshot from "@/data/games.recent.json";
 
 if (!gamesConfig.enable) {
 	return Astro.redirect("/404/");
@@ -21,7 +23,8 @@ const pageDescription = resolveI18nText(
 
 // 构建期解析封面：支持 src/assets 相对路径（走 Astro 图片管线）、
 // /public 绝对路径与远程 URL——Svelte 卡片直接拿到可用 URL。
-// 收窄一次，模板里用平铺标识符（astro 模板对属性链收窄不可靠）
+// Steam「最近在玩」：构建期快照（steam-sync --recent 落盘，sync 物化）
+const recentGames = (recentSnapshot as { games: RecentGameItem[] }).games;
 const steamRecent = gamesConfig.steamRecent?.enable
 	? gamesConfig.steamRecent
 	: undefined;
@@ -46,5 +49,5 @@ const items = await Promise.all(
 		subtitle={pageDescription}
 		client:visible
 	/>
-	<GamesRecent recent={steamRecent} />
+	<GamesRecent recent={steamRecent} games={recentGames} />
 </MainGridLayout>
