@@ -529,11 +529,11 @@ const mirror = $derived(
 				width: 1rem
 				height: 1rem
 	/* 仓库自持图标：24×24 单色线稿当作 mask，着色 = 瓦片 currentColor(--primary)，
-	   尺寸与 iconify 字形一致（1em），不额外加底或投影 */
+	   尺寸与 iconify 字形一致（1.5rem，见上方 > :global(svg)），不额外加底或投影 */
 	&__icon-img
 		display: block
-		width: 1em
-		height: 1em
+		width: 1.5rem
+		height: 1.5rem
 		background-color: currentColor
 		mask-image: var(--icon-url)
 		mask-size: contain
