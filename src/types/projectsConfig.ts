@@ -45,6 +45,11 @@ export interface RepoInventoryFile {
 		language: string | null;
 		/** 规范 GitHub 地址，免得消费者还要知道 owner。 */
 		url: string;
+		/**
+		 * 仓库自持图标（data URI，空串=该仓无图标）。由 repo-inventory 在构建期
+		 * 从仓库内约定路径读取并内联——项目页因此不必为每个条目手写图标。
+		 */
+		icon: string;
 	}[];
 }
 

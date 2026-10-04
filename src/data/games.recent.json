@@ -1,12 +1,4 @@
 {
-	"generatedAt": "2026-10-03T06:55:39.644Z",
-	"games": [
-		{
-			"appid": 312520,
-			"name": "Rain World",
-			"hours2weeks": 0.2,
-			"hoursTotal": 0.4,
-			"cover": "https://shared.akamai.steamstatic.com/steam/apps/312520/header.jpg"
-		}
-	]
+	"generatedAt": "2026-10-03T22:24:20.299Z",
+	"games": []
 }

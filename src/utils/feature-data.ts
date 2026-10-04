@@ -165,6 +165,10 @@ export function resolveProjectsData(
 					? url(item.cover)
 					: item.cover
 				: undefined,
+			// 图标是机器事实：仓库内约定路径的那张图由 repo-inventory 在构建期
+			// 读好内联。策展条目仍可用手写 icon 覆盖（如指向 iconify 名），
+			// 未手写时自动采用仓库自持图标——不再需要为每个条目手动登记。
+			icon: item.icon || found?.icon || undefined,
 			state: item.state ?? derived,
 		};
 	});
@@ -187,6 +191,7 @@ export function resolveProjectsData(
 			technologies: entry.language ? [entry.language] : [],
 			repository: entry.url,
 			year: entry.pushedAt.slice(0, 4),
+			icon: entry.icon || undefined,
 			state: {
 				pages: entry.pages,
 				accelerated: entry.accelerated,
