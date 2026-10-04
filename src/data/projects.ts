@@ -23,6 +23,30 @@ export interface ProjectItem {
 }
 
 
+/**
+ * 例外图标的兜底：极少数条目无法把图标放进自己仓库——
+ *  - `shirone` 属于上游 LyraVoid 的组织，本站无写权；
+ *  - `hi3798mv300-debian` 仓库已归档只读，提交被拒。
+ * 其余仓库一律由 repo-inventory 在构建期自动读取仓库内的图标（见插件 README），
+ * 本映射不再需要登记任何普通条目。图标为同族单色线稿（24×24 描边），与
+ * 自动采集的仓库自持图标视觉一致。
+ */
+const glyph = (paths: string): string =>
+	`data:image/svg+xml,${encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`,
+	)}`;
+
+const EXCEPTION_ICONS: Record<string, string> = {
+	// 调色板：二次元博客主题
+	shirone: glyph(
+		'<path d="M12 3.5C7 3.5 3.2 7.2 3.2 12S7 20.5 12 20.5c1.5 0 2.2-1 2.2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.9-1.8h1.5A3.7 3.7 0 0 0 20.8 10c-.3-3.6-4.2-6.5-8.8-6.5Z"/><circle cx="7.8" cy="10" r="1.1"/><circle cx="11" cy="7.3" r="1.1"/><circle cx="15" cy="8.5" r="1.1"/>',
+	),
+	// 电视盒子主控芯片
+	"hi3798mv300-debian": glyph(
+		'<rect x="6" y="6" width="12" height="12" rx="2.2"/><path d="M9.5 3.5v2.5M14.5 3.5v2.5M9.5 18v2.5M14.5 18v2.5M3.5 9.5h2.5M3.5 14.5h2.5M18 9.5h2.5M18 14.5h2.5"/>',
+	),
+};
+
 export const projectsData: ProjectItem[] = [
 	{
 		key: "shirone",
@@ -32,7 +56,7 @@ export const projectsData: ProjectItem[] = [
 		category: "theme",
 		phase: "building",
 		technologies: ["Astro", "Svelte", "TypeScript", "Tailwind CSS"],
-		icon: "material-symbols:palette-outline-rounded",
+		icon: EXCEPTION_ICONS.shirone,
 		featured: true,
 		repository: "https://github.com/LyraVoid/Shirone",
 		website: "https://shirone.mysqil.com",
@@ -130,7 +154,7 @@ export const projectsData: ProjectItem[] = [
 		category: "tool",
 		phase: "shipped",
 		technologies: ["Shell", "Debian Linux", "U-Boot", "Armbian"],
-		icon: "material-symbols:terminal-rounded",
+		icon: EXCEPTION_ICONS["hi3798mv300-debian"],
 		featured: false,
 		repository: "https://github.com/ArchivalEra/hi3798mv300-debian-sid",
 		year: "2024",
