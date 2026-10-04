@@ -18,3 +18,10 @@ isui.ren-Blog-discussion
 # 个人环境配置杂物，不上展台
 my-themes-on-linux
 vps-related
+
+# ── 2026-10-04：Octave-Full-Wasm 构建的依赖 fork（不是展台项目）──
+gl4es
+OpenBLAS
+rapidjson
+octave
+SuiteSparse
