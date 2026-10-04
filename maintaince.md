@@ -144,6 +144,7 @@ npx playwright test tests/site/a11y.spec.ts
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-10-04 | `chore` | `src/data/repo-exclusions.txt` | **同步内容仓排除清单**（Octave wasm 构建的 5 个依赖 fork：gl4es/OpenBLAS/rapidjson/octave/SuiteSparse——插件侧已按 GitHub fork 字段整类排除，此处为双保险名单），随内容仓 f2683dc7/d18421c 物化 | ArchivalEra |
 | 2026-10-04 | `content` | `src/data/projects.ts`, `src/data/repo-inventory/snapshot.json` | **项目页图标全仓覆盖**（物化自内容仓 `9da0caa`）：其余 10 个可写仓库各配独有单色线稿并提交入各仓根目录，构建期 `repo-inventory` 自动采集后 18/20 有图标；余 2 个无法入仓者（`shirone` 属 LyraVoid、`hi3798mv300-debian` 归档只读）在内容仓以 `EXCEPTION_ICONS` 兜底。本地实测：20 卡 20 个 mask 图标、0 字形回退、0 报错 | ArchivalEra |
 | 2026-10-03 | `refactor` | `src/utils/feature-data.ts`, `src/types/projectsConfig.ts`, `src/components/molecules/ProjectCard.svelte` | **项目图标改为构建期机器事实**（承插件 `repo-inventory` 升级）：`RepoInventoryFile.entries` 新增 `icon` 字段；`resolveProjectsData` 把清单图标 join 进卡片——策展条目「手写 icon 优先、否则采用仓库自持图标」，自动收录条目直接带图标。项目页从此**不为每个条目手写图标**，放进仓库即自动出现。同步修图标尺寸：mask 图标此前为 1em(16px)，iconify 字形是 1.5rem(24px)，已对齐（实测两者均 24×24） | ArchivalEra |
 | 2026-10-03 | `style` | `src/components/molecules/ProjectCard.svelte` | **项目卡片图标改为 M3E 单色线稿渲染**：上一版直接渲染仓库自持的彩色渐变方块图标，盖住了卡片原生的 tonal 图标瓦片（`linear-gradient(primary 14%…)` + `--primary` 单色字形），与 iconify 字形族格格不入——用户反馈「比之前都难受」。改为：仓库 `docs/icon.svg` 重写为 24×24 描边线稿、在内容仓内联为 data URI（去 jsdelivr 可变引用与长缓存漂移），卡片用 CSS `mask` + `background-color: currentColor` 把字形着色为主色、尺寸与 iconify 字形一致（1em），随明暗主题自适应；判断条件放行 `data:`（此前只认 `https?:`，data URI 被判成 iconify 名字）。视觉核对：8 个图标各异且融入瓦片 | ArchivalEra |
