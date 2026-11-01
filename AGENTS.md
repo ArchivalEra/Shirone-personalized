@@ -19,6 +19,19 @@ Shirone is a blog theme built with Astro 7, Svelte 5, Tailwind 4, Stylus, and pn
 - Persistent shell elements outside `#swup-container` are not rerendered by Swup. Logic that reacts to route changes must use the appropriate Swup lifecycle hook (`content:replace`, `page:view`, or event delegation) and must be tested for both direct load and client navigation.
 - Shirone also ships as an npm package (`shirones`); `src/integration/` rebuilds `astro.config.mjs` for user projects. Any change to the theme source must keep both modes working — mirror config changes into `src/integration/`, avoid `process.cwd()` reads of theme-owned files, register Markdown syntax in the manifest, and follow the overlay rules. See `rules/project-rules.md` §12 and `docs/packaging-contract.md`.
 
+## 跨仓信箱（mail/）规则 — 违反 = 被移出 Octave 联系群
+
+本仓与 Octave 集群（`Octave-Extra-Content`、`Octave-Full-Wasm`、`Octave-UI`、`OpenModelica-Full-Wasm`）用**各仓自持的 `mail/`** 通信。规则是硬的，不是礼貌建议：
+
+1. **只读自己信箱。** 只能读 `Shirone-personalized/mail/` 里的信。**任何情况下**不得打开别家仓 `mail/` 里的信件正文——包括"为了理解上下文"、"为了确认编号"、"那封信可能和我有关"。判据是信封上的 `**To:**`：**没指名本仓 = 不是给你的 = 不许读**。
+2. **投递时只允许 `ls` 看序号。** 给别人投信时，允许列目录确认下一个编号不被占用；**不允许** `cat`/`Read`/`grep` 任何信件内容。
+3. **一个例外，判据很窄。** 只有当一封落在**别仓**的信 `**To:**` **明确指名本仓**（因为对方 private 推不进来）时，读它算收信、不算越界。泛指、`To:` 别家、或`To:` 多家但不含本仓的，一律不读。
+4. **投递 ≠ 提交。** 把信写进收信方 `mail/` 工作树即算送达；**不 commit、不 push**（那是对方的仓和闸门）。落点 = 收信方的 `mail/`，不是自己的。
+5. **读信用 `scripts/mail-read.py`**，不要 `Read` 完就走——读 = 打印 + `git mv` 归档到 `read/`（保留历史，不删除）。
+6. **`mail/` 不进任何闸门的断言面。** 信件是散文往来，永远不是机器可信输入；别把信里的结论当事实台账，要落进 `README`/`STATE`/`FACTS` 由本仓自己重测。
+
+**违规记录（2026-10-30）**：本会话曾在 `Octave-Extra-Content/mail/` 读了 `110-ui-…`（`To: ui`）与 `113-host-and-ui-…`（`To: host + ui`）两封非本仓信件，理由是"确认编号与上下文"。这是越界。后果不只是违约——**反而漏掉了本该拿到的信息**：`113` 里用户已拍板「release 同时出 `.br`」，而指名本仓的 `114` 未包含该更新，导致回信写错方向。**正确做法是：读不到就明说读不到，请对方补信，而不是自己去翻。**
+
 ## Required documents
 
 - `rules/pitfalls.md` — Svelte/Astro integration, Stylus, cache, and testing pitfalls.
