@@ -49,6 +49,7 @@ def measure():
 
     # ── 原子组件数（来自 manifest，不从目录 glob）────────────────────────────
     atoms = (mf or {}).get("atoms") or []
+    # PINNED: note 随机器块落盘并逐字节对账，固定语言是契约（见 measure_plugins.py 同款）
     facts["atoms"] = fact(
         len(atoms),
         ("python3 -c \"import json;print(len(json.load(open('src/components/atoms/manifest.json'))['atoms']))\""),
@@ -58,6 +59,7 @@ def measure():
 
     # ── 已落地原子数（landed=true）──────────────────────────────────────────
     landed = sum(1 for a in atoms if isinstance(a, dict) and a.get("landed") is True)
+    # PINNED: 同上 —— note 随机器块落盘，不跟随 REFLECT_LANG。
     facts["atoms_landed"] = fact(
         landed,
         ("python3 -c \"import json;a=json.load(open('src/components/atoms/manifest.json'))['atoms'];"
@@ -67,18 +69,21 @@ def measure():
     )
 
     # ── 分层计数 ────────────────────────────────────────────────────────────
+    # PINNED: 同上 —— note 随机器块落盘，不跟随 REFLECT_LANG。
     facts["molecules"] = fact(
         _count_glob("src/components/molecules", ".svelte"),
         "ls src/components/molecules/*.svelte 2>/dev/null | wc -l",
         "src/components/molecules/",
         "分子组件数",
     )
+    # PINNED: 同上 —— note 随机器块落盘，不跟随 REFLECT_LANG。
     facts["organisms"] = fact(
         _count_glob("src/components/organisms", ".svelte"),
         "ls src/components/organisms/*.svelte 2>/dev/null | wc -l",
         "src/components/organisms/",
         "有机体组件数",
     )
+    # PINNED: 同上 —— note 随机器块落盘，不跟随 REFLECT_LANG。
     facts["layouts"] = fact(
         _count_glob("src/layouts", ".astro"),
         "ls src/layouts/*.astro 2>/dev/null | wc -l",
@@ -87,6 +92,7 @@ def measure():
     )
 
     # ── 语言数（i18n 契约是「十个 locale 全齐」）──────────────────────────────
+    # PINNED: 同上 —— note 随机器块落盘，不跟随 REFLECT_LANG。
     facts["locales"] = fact(
         _count_glob("src/i18n/languages", ".ts"),
         "ls src/i18n/languages/*.ts 2>/dev/null | wc -l",
@@ -106,6 +112,7 @@ def measure():
         )
     except OSError:
         n_skills = -1
+    # PINNED: 同上 —— note 随机器块落盘，不跟随 REFLECT_LANG。
     facts["skills"] = fact(
         n_skills,
         "ls -d .agents/skills/*/ 2>/dev/null | wc -l",
