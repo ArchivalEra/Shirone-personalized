@@ -1,0 +1,67 @@
+# GitRoll 第二轮（2026-11-07）——进度台账
+
+> 用户 11-07 重新登录 GitRoll 触发新扫描，按上次方法（10-31 那轮）继续。
+> 上次方法链：`spec-gitroll-remediation.md` + `trash-can@gitroll/<日期>/<repo>.md`
+> + 分档 A/B/C + 每仓自己的提交 + 测试/闸门全绿 + issue 留评论。
+
+## 已完成
+
+1. **登录与抓取**：桌面 Chromium（真实 profile `~/.config/chromium`，带
+   `--remote-debugging-port=9333`；**不是** ZCode 内置浏览器、不是 headless
+   `/tmp/chr-e4`）→ 头像菜单拿到 profile id `ujVjS2kFmufgUEEukKw1fKyIxIXq2`
+   → `/repos` 页拿到 18 个新 scan id → 页内 fetch
+   `/api/repo-scan/<id>/issues?p=N&ps=200`（`ps` 上限在 200~5000 之间）
+   抓全量明细（含 `component` 文件 + `textRange.startLine` 行号）。
+2. **明细落库**：`ArchivalEra/trash-can@gitroll/2026-11-07/` = 18 个 md +
+   `_raw.json`（原始 API payload），commit `c7062c1` 已推。
+3. **派单（用户裁定：报告要发给所有被测仓，不是只给上次那 2 个）**：
+   **18/18 仓全部投递**——16 个已有 GitRoll issue 用评论追加本轮报告，
+   2 个（`Static-Contract#1`、`ArchivalEra#1`）新开 issue（这两个仓没有
+   `ready-for-agent` 标签，故不带标签创建）。
+   每份报告含：新 scan id、报告页、`trash-can` 明细路径、与上轮对比、
+   BUG/漏洞/CODE_SMELL 度量、质量门、三项评级、Top12 规则构成、分档指引。
+   **8 个 `/issues`=0 的仓**（Bahnhof / ArchivalEra / uTLS-Gone / Clouddrive /
+   S3-xray / PureDns / cloudflare-related / NoNeinPlayer）单列「⚠️ 数据源不一致」：
+   measures 仍报数字但 `/issues` total=0，GitRoll 侧原因未查清，按
+   「清单 = 逐条明细」判据**不派单**，measures 完整列出供对方自查。
+   两个 issue 另更新了标题/正文：
+   - `My-Shirone-Plugins#8`：92 条明细，**A 48 / B 44 / C 0**；上一轮 A 档 29 条零残留。
+   - `isui.ren-Bahnhof#1`：逐条明细 0 条，评级 A。
+
+## 待办（整改本体，尚未开始）
+
+- [ ] Plugins A 档 48 条：按规则分组，一条规则一次提交，测试/闸门全绿
+- [ ] Plugins B 档 44 条：逐条读上下文，附「改了/不改 + 理由」，改完跑测试
+- [ ] 报告 `My-Shirone-Plugins/docs/gitroll-2026-11-07-report.md`
+- [ ] 完成后两个 issue 留评论、更新台账
+
+## 本轮数据（18 仓，逐条明细数）
+
+```
+My-Shirone-Plugins 92 | Static-Contract 217 | Octave-Extra-Content 131
+OpenModelica-Full-Wasm 139 | LLVM-wasm 136 | Anti-Laborer-Skills 5
+Einfacht 155 | S26-1_202609 3123 | Octave-UI 1731
+Octave-Full-Wasm 1222（含 9 vuln） | isui.ren-Bahnhof 0 | ArchivalEra 0
+uTLS-Gone 0 | Clouddrive-as-Origin 0 | S3-xray-personal 0 | PureDns 0
+cloudflare-related 0 | NoNeinPlayer 0
+```
+
+⚠️ 8 个仓 `/issues` 返回 0 但 `measures` 仍报 smells（如 Bahnhof 11、
+ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按「清单 = 逐条明细」
+判据不派单。若以后需要覆盖，得先搞清这个差异。
+
+## 同日顺带处理的信（016/017/018）
+
+- `016`（SC）：当前 Worker 线上 Version 是 **`ec05082f`**（secret 配好后
+  `worker-deploy.yml` 真跑过），不是我记录的 `741e9704` → 已回 `073` 照收。
+- `017`（UI）：CORS/CORP 补头后净化 dist + 真 Chromium 复跑全绿，BLOCKER 解除。
+- `018`（UI）：请重部署 `bridge/bundle.js`。查完链路：修复提交 `897163e` 仍在
+  **DRAFT PR #27** 未进 main；`pages.yml` 连续四次红在
+  `fatal: couldn't find remote ref wasm32-final`（引擎仓侧）。
+  → 卡点在 UI/引擎仓，按边界不替他们 merge / 改引擎仓，已回 `105` 说明事实链；
+  站侧 `/repo/Octave/` 是中间件反代 Pages，产物一更新即生效，无独立重部署动作。
+
+## 环境备忘
+
+- 本机 GitRoll 直连经 `http://127.0.0.1:2080` 可达；页面内 fetch 自带登录 cookie。
+- CDP 临时脚本用完已删（`/tmp/cdp-*.mjs`）；桌面 Chromium 窗口仍在（端口 9333）。
