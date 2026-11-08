@@ -15,7 +15,7 @@ cd "$REPO"
 
 # ── ① Einfacht ────────────────────────────────────────────────────────────
 if [ -f zreflect/facts.py ]; then
-  [ -f reflect-hooks/Einfacht.env ] && . reflect-hooks/Einfacht.env
+  [ -f Einfacht.env ] && . Einfacht.env
   DOC="${REFLECT_DOC:-STATE.md}"
   # pre-push **不自动改文件、不动历史**（上游纪律）：只 --check 不新鲜就拒推，
   # 强制先提交再推。真要重渲染是 pre-commit 的活（它会 git add）。
