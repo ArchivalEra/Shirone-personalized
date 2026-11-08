@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-10-31T21:29:04+0800",
- "_why": "事实台账：每条 = 一个**测出来**的值 + 复跑命令 + 出处。别手改，跑 zreflect/facts.py。",
+ "generated": "2026-11-08T17:42:12+0800",
+ "_why": "facts.ledger_why",
  "facts": {
   "atoms": {
    "value": 65,
    "cmd": "python3 -c \"import json;print(len(json.load(open('src/components/atoms/manifest.json'))['atoms']))\"",
    "source": "src/components/atoms/manifest.json",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "原子组件数（manifest.json 是唯一真源；AGENTS.md 明令不许在别处维护第二份计数）"
   },
@@ -15,7 +15,7 @@
    "value": 31,
    "cmd": "python3 -c \"import json;a=json.load(open('src/components/atoms/manifest.json'))['atoms'];print(sum(1 for x in a if x.get('landed') is True))\"",
    "source": "src/components/atoms/manifest.json",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "已被 molecules/organisms/layouts/pages 引用的原子数（landed=true）"
   },
@@ -23,7 +23,7 @@
    "value": 16,
    "cmd": "ls src/components/molecules/*.svelte 2>/dev/null | wc -l",
    "source": "src/components/molecules/",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "分子组件数"
   },
@@ -31,7 +31,7 @@
    "value": 22,
    "cmd": "ls src/components/organisms/*.svelte 2>/dev/null | wc -l",
    "source": "src/components/organisms/",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "有机体组件数"
   },
@@ -39,7 +39,7 @@
    "value": 2,
    "cmd": "ls src/layouts/*.astro 2>/dev/null | wc -l",
    "source": "src/layouts/",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "页面模板数"
   },
@@ -47,7 +47,7 @@
    "value": 10,
    "cmd": "ls src/i18n/languages/*.ts 2>/dev/null | wc -l",
    "source": "src/i18n/languages/",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "语言模块数（AGENTS.md 要求所有 i18n 键在全部 locale 齐备）"
   },
@@ -55,7 +55,7 @@
    "value": 13,
    "cmd": "ls -d .agents/skills/*/ 2>/dev/null | wc -l",
    "source": ".agents/skills/",
-   "measured_at": "2026-10-31T21:29:04+0800",
+   "measured_at": "2026-11-08T17:42:12+0800",
    "first_seen": "2026-10-31",
    "note": "任务域 AI skills 数"
   }
