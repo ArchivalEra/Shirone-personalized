@@ -65,3 +65,22 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
 
 - 本机 GitRoll 直连经 `http://127.0.0.1:2080` 可达；页面内 fetch 自带登录 cookie。
 - CDP 临时脚本用完已删（`/tmp/cdp-*.mjs`）；桌面 Chromium 窗口仍在（端口 9333）。
+
+## 第三轮（2026-11-12，本会话接手后）
+
+- 抓取方式变化：不再用 CDP 临时脚本 —— **kimi-webbridge**（用户浏览器扩展）直控
+  桌面 Chromium；域名已从 gitroll.ai 迁移到 **gitroll.io**（旧域名直连被断）。
+- 登录态在浏览器里是活的（ArchivalEra）；抓取 = 页内 fetch `/api/repo-scan/<id>/issues?p=N&ps=200`
+  翻页 + `/api/repo-scan/<id>` 拿 measures。scan id 映射来自 network 捕获（`/api/repo-scan/` 19 个请求）。
+- 本轮 **19 仓**（新增 W-o_U）：11 仓有明细（S26 3079 / OUI 1894 / OFW 1299 / SC 361 /
+  OMFW 184 / OEC 181 / LLVM 194 / Plugins 163 / Einfacht 123 / Anti-Laborer 128 / W-o_U 6），
+  8 仓 `/issues`=0（度量与明细不一致，与上轮同）。
+- 存档：`trash-can@gitroll/2026-11-12/`（18 md + `_scan-mapping.json` + `_raw-details.tar.gz`，
+  commit `6a7d546`）。
+- issue 轮换（用户裁定）：**旧报告 issue 全关**（14 个；Octave-UI#25 spec、LLVM-wasm#3
+  整改任务保留），**新报告 19 个全开**（每仓 `GitRoll 第三轮扫描报告（2026-11-12）`）。
+- 派单方式（用户新裁定）：issue 照发 + **wo-u 逐仓打电话**。已通话 9 仓：
+  SC / OEC / OFW / OUI / LLVM / Einfacht / Anti-Laborer / S26 / uTLS-Gone。
+  其余 7 仓电话簿无对应会话，仅 issue 送达。
+- 值得注意的恶化：OFW vulns 9→12、LLVM vulns 37→40、Anti-Laborer 明细 5→128。
+  Plugins 明细 92→163（上轮 A 48 / B 44 整改未动）。
