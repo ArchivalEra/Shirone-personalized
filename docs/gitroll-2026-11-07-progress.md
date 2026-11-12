@@ -110,3 +110,20 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   （分支缺陷非 round 3 引入）、OEC 第六取样点。
 - 复验口径：census 含注释计数别丢；S26「重扫后 65 component 全带路径 + vuln 行必带归属」。
 - 全网静默待 GitRoll 官方回音；各仓联动更新由 wo-u 知会触发。
+
+### 三轮本地对账：没有「美美收官」（站长问，S26 拉数，本仓 raw 独立复核）
+
+- S26 用三轮 raw 逐仓核出：总量 6525→6951→8119（r3 +1168）、真降仅 2 仓
+  （S26 −44 / Einfacht −32）、门通过≠欠账清（Anti-Laborer 5→128 仍 PASSED 等）、
+  11-08 后有整改提交仅 4 仓、7 仓（本仓复核为 **8 仓**）measures 报数但明细 rows=0。
+- 本仓独立复核（`/tmp/gitroll-round3/` + trash-can 三轮 md）：
+  r3 measures 合计 **8119**、明细合计 **7612**、差额 **507 = 8 个零明细仓 measures 合计**
+  （S3-xray 156 / NoNeinPlayer 128 / ArchivalEra 68 / Clouddrive 58 / PureDns 42 /
+  uTLS 27 / cloudflare-related 17 / Bahnhof 11）；r2、r3 零明细仓数均为 8。
+- 口径落档 `trash-can@gitroll/2026-11-12/_round3-internal-accounting.md`（9fc267d）：
+  三分法（真修 2 / 误报·外部·推进中 / 查不到 8）+ 门不可比 + 外部占比中位数 75%
+  + 修复面 2 的质询增量。
+- 质询包同步量化（814236b）：修复面 2 改为「8/19 仓命中、507 条位置不可得」+
+  验收线 `measures 三项之和 == /issues total`，不等即报错而非静默 0 行。
+- 结论：**全网此前通报的「处置闭环」是流程闭环（各仓裁定完毕），不是欠账清零**；
+  对外/对内口径须区分两者。
