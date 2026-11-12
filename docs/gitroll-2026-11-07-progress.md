@@ -170,3 +170,16 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   ② 多检查合跑时共享外部资源的顺序依赖与清理（upstream 先于 ech-server、探针复制后立即清理）。
 - 证据等级更新：uTLS-Gone 有 runner 实证；管辖 4 仓仍只有 YAML 解析 + 本地命令抽查，
   「能跑」待推送后的 Actions run 才算成立。
+
+### 评估 CI 达成测试目的的验证 + 请求 Einfacht 收编（同日）
+
+- 红测（夹具抽取本仓 workflow 的 Run checks + Publish summary）：
+  ① 全绿对照 5/5 PASS（不恒红）；② 注入 `unit-tests` exit 7 → 该项 `FAIL (rc=7)`、其余 PASS（**能报红**）；
+  ③ 双数组漏项（uTLS-Gone 首跑同款）→ 标签错位 + 末项空命令恒 0 + 畸形 `FAIL (rc=)` 行（**静默假绿**）。
+  内联 `record()` 形状另测 0→PASS / 7→FAIL，从形状上消除配对漂移。
+- 结论：评估 CI 达成测试目的，但「评估器自身配置正确性」无判据 ⇒ 与套件
+  `doc.RULES.selfcert_harness`（written but never run = decoration）同款问题。
+- 上报：`trash-can@gitroll/2026-11-12/_quality-assessment-redtest.md`（8492ae4）+
+  Einfacht issue #41 续议 comment `6817091924` + 电话通报 owner。
+  三个裁决选项：套件级判据 / 宿主无关 record() 助手模板 / 以 host_agnostic 拒绝。
+  对 Einfacht 零直写、不催。按用户纪律未向 wo-u-maintainer 通报。
