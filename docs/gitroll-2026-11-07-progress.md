@@ -127,3 +127,15 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   验收线 `measures 三项之和 == /issues total`，不等即报错而非静默 0 行。
 - 结论：**全网此前通报的「处置闭环」是流程闭环（各仓裁定完毕），不是欠账清零**；
   对外/对内口径须区分两者。
+
+### measures/issues 分叉 = 第三轮回归（S26 三条补强，本仓 raw 复核）
+
+- **r2 两口径严丝合缝**：18 仓 measures 6951 == 明细 6951（r2 `_raw.json` 18 仓 total 合计 6951 已复算）；
+  r3 才分叉（8119 vs 7612）⇒ 对外表述改为「第三轮首次出现，此前两轮从未有」，指向回归。
+- **8 仓中 6 仓 r3 measures 与 r1 明细逐字相同**（S3-xray 156 / NoNeinPlayer 128 /
+  Clouddrive 58 / PureDns 42 / cloudflare 17 / uTLS 27），r2 全清零后 r3 原样回来 ⇒
+  measures 列疑似首轮缓存、本身不可信，不只是位置缺失。
+- **S3-xray 单点**：r1 156 条（CRITICAL 103 · MAJOR 34 · MINOR 19）→ r2 0 → r3 又 156，
+  该仓 11-08 后零提交，只有缓存/口径跳变能解释。
+- 落档 e2860f3（口径文档 + 质询包修复面 2）：验收线新增「重扫明细 0 且 measures>0 时
+  不得复用上轮数值，必须显式报『明细不可得』」。
