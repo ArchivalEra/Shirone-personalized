@@ -183,3 +183,20 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   Einfacht issue #41 续议 comment `6817091924` + 电话通报 owner。
   三个裁决选项：套件级判据 / 宿主无关 record() 助手模板 / 以 host_agnostic 拒绝。
   对 Einfacht 零直写、不催。按用户纪律未向 wo-u-maintainer 通报。
+
+### Einfacht #41 裁决（收编，等模板）
+
+- 裁定 **②为主 + ①子集**，不是 ③：host_agnostic 只封套件源码里的宿主目录名/
+  配置格式/钩子协议名；record() 的「名字/命令/rc 三元组→TSV」不含宿主协议名，
+  GITHUB_STEP_SUMMARY 只在各仓 workflow，不进套件源码 ⇒ ③ 用错判据（我方引用已认）。
+- 收：① `reflect-hooks/quality-record.sh`（record + declare + 两数自检 + 无宿主名）；
+  ② 子集只收机械可判的（三字段 / rc 0–255 整数 / 命令非空，畸形 `FAIL (rc=)` 当场拒）；
+  **不收「行数==声明数」**——套件看不到各仓声明，读 YAML 才真触犯 host_agnostic，
+  改放模板侧 `declare()/record()` 两数自检。
+- 落地形状（owner 不承诺时间）：模板 `--selftest` 三档（正常/漏项必红/空输入必红，
+  按 `selfcert_harness` 先验）；**验收线 = 各仓引用后删掉自己的双数组**，
+  仍存在 `names[]/cmds[]` 即未接。
+- 我方状态：不催、不先改。本仓 `quality-assessment.yml` 是唯一现存双数组实例
+  （红测③的假绿形状），模板下来后第一个替换；其余 3 仓已是内联 record()，仍按模板统一。
+  红测②（注入 exit 7 → FAIL(rc=7)）被 owner 认定为「评估器有牙」的唯一证据；
+  证据等级分层（uTLS-Gone runner 实证 / 四仓仅 YAML+本地抽查）在验收时沿用。
