@@ -160,3 +160,13 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   评估摘要，含「拒绝也合理」选项），owner 会话裁决。全网 8 仓已电话通报可自接同款模板，不派单。
 - 4 仓 workflow 提交均**未推送**（等用户指令）；heart-main 提交触发了既有
   pre-commit 闸门（STATE 机器块无变化、commit 相位 7/0/6 全绿）。
+
+### CI 等价评估：uTLS-Gone 首份 runner 实证（同日）
+
+- uTLS-Gone 已接同款（5fb531d 已推）：10 项检查全取自其 ci.yml 既有判据，
+  实测 3 次、最终 run 43169669333 十项 rc 全 0，summary 表 + artifact 正常。
+- 两条通用坑（已落 `trash-can@gitroll/2026-11-12/_quality-assessment-ci-notes.md`，ed2b9c8）：
+  ① 双数组按索引配对漏项致检查错位（本仓 5/5 索引已逐项复核对齐）；
+  ② 多检查合跑时共享外部资源的顺序依赖与清理（upstream 先于 ech-server、探针复制后立即清理）。
+- 证据等级更新：uTLS-Gone 有 runner 实证；管辖 4 仓仍只有 YAML 解析 + 本地命令抽查，
+  「能跑」待推送后的 Actions run 才算成立。
