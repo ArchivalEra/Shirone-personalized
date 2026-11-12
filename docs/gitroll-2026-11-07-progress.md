@@ -139,3 +139,24 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   该仓 11-08 后零提交，只有缓存/口径跳变能解释。
 - 落档 e2860f3（口径文档 + 质询包修复面 2）：验收线新增「重扫明细 0 且 measures>0 时
   不得复用上轮数值，必须显式报『明细不可得』」。
+
+### 本地 CI 等价评估（用户裁定：GitHub Code Quality 开不了，改本地闸门）
+
+- 调研：Code Quality 要求 GitHub Team/Enterprise Cloud + 独立付费（$10/活跃提交者/月
+  + AI Credits + Actions 分钟）；学生订阅只给个人账号 Pro、免费 Team 需教师认证且
+  不覆盖该付费产品。实测个人账号 `ArchivalEra` 名下 12 个可电话仓
+  `GET /repos/.../code-quality/setup`（API version 2026-03-10）全部 404
+  `Code quality is not available for this repository.`。
+- 落地：管辖 4 仓各加 `.github/workflows/quality-assessment.yml`
+  （`workflow_dispatch` + 每周 cron + PR；只跑各仓已有闸门，不新增 lint 规则；
+  `results.tsv` → `$GITHUB_STEP_SUMMARY` 可比表 + 日志 artifact）：
+  `dbdc43c`（本仓）/ `a51abab`（Plugins）/ `79ecd88`（Bahnhof）/
+  `6784006c`（heart-main 分支 main-wip）。
+- 本地已验：4/4 YAML 解析；本仓 astro check 0 errors、单测 rc0、biome 既有格式债
+  （games.steam.json）如实入表；Plugins 闸门 ran 9 / failed 0 + harness rc0；
+  Bahnhof `npm ci` 需 `--allow-remote=all`（lock 内 2 个镜像 tarball），tsc rc0；
+  heart-main web-ui tsc 既有红（wasm 绑定缺失 + 隐式 any）已在摘要标为基线。
+- Einfacht 不直写：开反哺 issue #41（建议把既有 `gates.yml` 四档结果汇总成
+  评估摘要，含「拒绝也合理」选项），owner 会话裁决。全网 8 仓已电话通报可自接同款模板，不派单。
+- 4 仓 workflow 提交均**未推送**（等用户指令）；heart-main 提交触发了既有
+  pre-commit 闸门（STATE 机器块无变化、commit 相位 7/0/6 全绿）。
