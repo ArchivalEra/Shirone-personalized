@@ -92,3 +92,11 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
 - **LLVM-wasm 同步与普查**：vendored 351dc7b→0040c7e（questions/04 结案，harness 14/2→17/0）；本地形状普查证明两上游树 6 族形状 delta 全 0 ⇒ 「check_pins.py:83 同码下游命中/上游不命中」只能来自 GitRoll 侧规则集激活差异。
 - **provenance 质询证据包已落**：`trash-can@gitroll/2026-11-12/_provenance-f-request.md` + `_shape-census-llvm-wasm.md`（commit `414f885`）。质询点：① 同码异判（Einfacht 0 vs LLVM-wasm 40 vuln）② VULNERABILITY 行 component 全裸 scan-id 无文件归属 ③ 三仓实例 + 建议修复面 3 条。已电话通报 9 仓，等补充或确认后对外投递。
 - **measures/明细不一致（8 仓）**：uTLS-Gone 假设「measures 读旧扫描缓存」与全部 8 仓现象自洽（含 rid 对照），记台账待下轮复跑验证。
+
+### provenance 质询证据包定稿（同日第三批）
+
+- 六仓评审（OFW/LLVM/OUI/SC/Anti-Laborer/Einfacht）三轮修订全并入，定稿 commit `91d8f18`：
+  四仓命中矩阵、三棵树 census 互证（shell_true 计数口径注明含注释）、导出器按 type 分支证据
+  （四仓 component 全带路径 vs 两仓 vuln 行裸 scan-id）、排除清单按字节来源措辞、
+  二轮误判前科（13 条 commented-out 实为注释/夹具）、CWE 阈值不透明观察。
+- 已按定稿话术全网通报（9 仓），对外投递渠道 = GitRoll 官方渠道。
