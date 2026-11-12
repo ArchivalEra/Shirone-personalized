@@ -100,3 +100,13 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   （四仓 component 全带路径 vs 两仓 vuln 行裸 scan-id）、排除清单按字节来源措辞、
   二轮误判前科（13 条 commented-out 实为注释/夹具）、CWE 阈值不透明观察。
 - 已按定稿话术全网通报（9 仓），对外投递渠道 = GitRoll 官方渠道。
+
+### 质询包终版追补（同日第四批）
+
+- 八仓评审全部回执背书。终版 `0922b65` + 追补 `44c666a`：
+  S26 第五取样点（3079/3079 全带路径 + textRange 全有）、OFW textRange 逐字节复核
+  （1299 行中缺的恰是 12 条 vuln——计数级证据）、S26 第一轮网页报告截断（106 条位置不可得，
+  修复面 2 扩为 report 页与 API 同口径）、SC 双份树全景、uTLS-Gone 第一轮跨轮佐证
+  （分支缺陷非 round 3 引入）、OEC 第六取样点。
+- 复验口径：census 含注释计数别丢；S26「重扫后 65 component 全带路径 + vuln 行必带归属」。
+- 全网静默待 GitRoll 官方回音；各仓联动更新由 wo-u 知会触发。
