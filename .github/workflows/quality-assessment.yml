@@ -1,0 +1,101 @@
+name: Code quality assessment
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Local equivalent of GitHub Code Quality for accounts without Team/Enterprise.
+# Each repository runs the checks it already owns; this workflow only makes the
+# results visible and comparable (PR summary + downloadable report artifact).
+jobs:
+  assess:
+    name: Assess ${{ github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build sibling plugins
+        # Same soft dependency as ci.yml: the theme's own checks need generated
+        # plugin sources. A missing sibling must not be reported as our failure.
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_WORKSPACE/My-Shirone-Plugins"
+          git clone --depth 1 https://github.com/ArchivalEra/My-Shirone-Plugins.git "$RUNNER_WORKSPACE/My-Shirone-Plugins"
+          node scripts/plugins/build.mjs
+
+      - name: Run checks
+        id: checks
+        shell: bash
+        run: |
+          set +e
+          declare -a names=(biome astro-check type-check unit-tests manifest)
+          declare -a cmds=(
+            'pnpm exec biome ci ./src'
+            'pnpm exec astro check'
+            'pnpm type-check'
+            'node --test "tests/**/*.test.mjs"'
+            'pnpm check:manifest'
+          )
+          : > results.tsv
+          for i in "${!names[@]}"; do
+            n="${names[$i]}"; c="${cmds[$i]}"
+            printf '%s\t%s\t' "$n" "$c" >> results.tsv
+            bash -c "$c" > "/tmp/$n.log" 2>&1
+            rc=$?
+            printf '%s\n' "$rc" >> results.tsv
+            printf '  %s: rc=%s\n' "$n" "$rc"
+          done
+
+      - name: Publish summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Code quality assessment — Shirone-personalized"
+            echo ""
+            echo "| Check | Command | Result |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f results.tsv ]; then
+            while IFS=$'\t' read -r n c rc; do
+              badge=$([ "$rc" = "0" ] && echo PASS || echo "FAIL (rc=$rc)")
+              printf '| %s | \`%s\` | %s |\n' "$n" "$c" "$badge" >> "$GITHUB_STEP_SUMMARY"
+            done < results.tsv
+          else
+            echo "| (no results) | — | — |" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo ""
+            echo "Assessment uses each repository's existing gates (no new lint rules)."
+            echo "GitRoll context: findings are triaged as own / external bytes / false positive; see trash-can@gitroll/2026-11-12/_round3-internal-accounting.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-logs
+          path: /tmp/*.log
+          if-no-files-found: ignore
