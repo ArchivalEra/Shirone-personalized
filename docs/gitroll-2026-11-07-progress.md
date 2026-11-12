@@ -84,3 +84,11 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   其余 7 仓电话簿无对应会话，仅 issue 送达。
 - 值得注意的恶化：OFW vulns 9→12、LLVM vulns 37→40、Anti-Laborer 明细 5→128。
   Plugins 明细 92→163（上轮 A 48 / B 44 整改未动）。
+
+### 第三轮收尾（同日）
+
+- **处置回话 9/9 收齐**：SC（理由登记）/ OUI（75.6% 分发产物，questions/08）/ OFW（v0.1.1 优先，12 vulns 全 TRK 核真 0 条）/ LLVM（vendored 同步 0040c7e + 自有 17 条）/ Einfacht（123 条零新缺陷）/ Anti-Laborer（自有 5 条全修 `0141c45`）/ OEC（questions/07 + 上游 issue #40 五仓证据表）/ S26（只对账）/ uTLS-Gone（stale-cache 假设互认）。
+- **跨仓交叉验证**：五仓独立裁定同批机制层形状为契约/夹具（never_falsifiable 样本、平台早退、默认值字面量、rc 契约边界）——OEC 汇总为上游 issue #40。
+- **LLVM-wasm 同步与普查**：vendored 351dc7b→0040c7e（questions/04 结案，harness 14/2→17/0）；本地形状普查证明两上游树 6 族形状 delta 全 0 ⇒ 「check_pins.py:83 同码下游命中/上游不命中」只能来自 GitRoll 侧规则集激活差异。
+- **provenance 质询证据包已落**：`trash-can@gitroll/2026-11-12/_provenance-f-request.md` + `_shape-census-llvm-wasm.md`（commit `414f885`）。质询点：① 同码异判（Einfacht 0 vs LLVM-wasm 40 vuln）② VULNERABILITY 行 component 全裸 scan-id 无文件归属 ③ 三仓实例 + 建议修复面 3 条。已电话通报 9 仓，等补充或确认后对外投递。
+- **measures/明细不一致（8 仓）**：uTLS-Gone 假设「measures 读旧扫描缓存」与全部 8 仓现象自洽（含 rid 对照），记台账待下轮复跑验证。
