@@ -200,3 +200,11 @@ ArchivalEra 67、uTLS-Gone 27）——GitRoll 侧度量与明细不一致，按�
   （红测③的假绿形状），模板下来后第一个替换；其余 3 仓已是内联 record()，仍按模板统一。
   红测②（注入 exit 7 → FAIL(rc=7)）被 owner 认定为「评估器有牙」的唯一证据；
   证据等级分层（uTLS-Gone runner 实证 / 四仓仅 YAML+本地抽查）在验收时沿用。
+
+### 模板边界补正（Einfacht 后续）
+
+- 模板**只给「记录 + 自检」形状，不给「写到哪里」**：`record()` 输出 stdout TSV 行，
+  各仓自己 `>> results.tsv` 并自己写 `$GITHUB_STEP_SUMMARY` ⇒ 零宿主依赖，
+  已是内联 record() 的三仓也能原样接。
+- 本仓双数组是收编的**对照组**：模板落地后 `names[]/cmds[]` 必须消失，
+  仍存在即有人抄旧形状，验收按此查。
