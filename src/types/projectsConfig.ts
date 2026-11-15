@@ -85,6 +85,12 @@ export interface ProjectItem {
 	 * 清单不可得时缺省——此时卡片不渲染任何徽章，零 DOM 零请求。
 	 */
 	state?: ProjectMirrorState;
+	/**
+	 * icon 是网站实际 favicon（彩色品牌图）时为 true。
+	 * 卡片据此用 <img> 原色渲染而不是 CSS mask 染成单色——
+	 * 站点品牌色不该被主题色吞掉。缺省（仓库线稿/iconify）照旧单色。
+	 */
+	isSiteIcon?: boolean;
 }
 
 /** 项目页配置（行为层）。 */

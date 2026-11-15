@@ -23,6 +23,40 @@ import { repoNameFromRepository } from "./repo-utils.ts";
 import { url } from "./url-utils.ts";
 
 /**
+ * 站点实际 favicon 查表（website URL → 图标 URL）。
+ *
+ * projects 页此前展示的是仓库自持图标（repo-inventory 读仓库约定路径），
+ * 但有网站的条目更该展示**网站本身**的图标——S26 显示的是它自己的
+ * favicon，而非仓库里那张线稿。只登记人工确认过 `<link rel="icon">`
+ * 真实存在的站点（2026-11-15 逐一 probe）：
+ *   · MangoMesa — Astro 声明的 avatar.webp（彩色品牌图）
+ *   · Bahnhof / heart — 站点根 logo.svg（Bahnhof 与站点根共用）
+ *   · S26 — 仓库 assets/favicon/favicon.png（S26 站点声明的）
+ *   · Mijo — site/favicon.svg（isui.ren 站点根 logo，2026-11-15 补挂）
+ *   · Octave — repo/Octave/favicon.svg
+ * 没登记的站照旧走仓库自持图标或 iconify 兜底——缺网站图标不是错误，
+ * 这里本来就是「有则优先」的增强，不是全量要求。
+ */
+const SITE_FAVICONS = new Map<string, string>([
+	[
+		"https://isui.ren/MangoMesa/",
+		"/MangoMesa/_astro/avatar.Cgg1QZKp_Z1wYlaK.webp",
+	],
+	["https://isui.ren/Bahnhof/", "/logo.svg"],
+	[
+		"https://isui.ren/repo/S26-1_202609/",
+		"/repo/S26-1_202609/assets/favicon/favicon.png",
+	],
+	["https://isui.ren/Mijo/", "/Mijo/favicon.svg"],
+	["https://isui.ren/repo/Octave/", "/repo/Octave/favicon.svg"],
+	["https://isui.ren/", "/logo.svg"],
+	// heart 条目没有 website 字段，但它**就是** isui.ren 根——按 key 登记
+	// 一条特例（策展条目按 website 查表、收录条目按仓名查表都命不中时，
+	// 落到这张按 key 的兜底）。
+	["key:isui-ren-heart", "/logo.svg"],
+]);
+
+/**
  * 构建期仓库清单（`@shirone-plugins/repo-inventory` 的 CLI 产出，不进 Git）。
  *
  * 放在**自己的子目录**里而不是 `src/data/` 顶层：`content:sync` 的裁剪只豁免
@@ -165,10 +199,20 @@ export function resolveProjectsData(
 					? url(item.cover)
 					: item.cover
 				: undefined,
-			// 图标是机器事实：仓库内约定路径的那张图由 repo-inventory 在构建期
-			// 读好内联。策展条目仍可用手写 icon 覆盖（如指向 iconify 名），
-			// 未手写时自动采用仓库自持图标——不再需要为每个条目手动登记。
-			icon: item.icon || found?.icon || undefined,
+			// 图标优先级：网站实际 favicon > 仓库自持图标 > 手写 icon/iconify 兜底。
+			// 站点图标映射是显式查表（SITE_FAVICONS），只登记人工确认过
+			// `<link rel=icon>` 真实可达的站点——不构建期抓取、不猜测。
+			// 网站图标是彩色品牌图，带 isSiteIcon 令卡片用 <img> 原色渲染。
+			// 无 website 的条目（如 heart）落到按 key 的特例键。
+			...(SITE_FAVICONS.has(item.website ?? "") ||
+			SITE_FAVICONS.has(`key:${item.key}`)
+				? {
+						icon:
+							SITE_FAVICONS.get(item.website ?? "") ??
+							SITE_FAVICONS.get(`key:${item.key}`),
+						isSiteIcon: true,
+					}
+				: { icon: item.icon || found?.icon || undefined }),
 			state: item.state ?? derived,
 		};
 	});
@@ -191,7 +235,14 @@ export function resolveProjectsData(
 			technologies: entry.language ? [entry.language] : [],
 			repository: entry.url,
 			year: entry.pushedAt.slice(0, 4),
-			icon: entry.icon || undefined,
+			// 自动收录的条目没有手写 website 字段；站点图标按仓名查同一张表
+			//（表键是 URL，收录条目的 site 一定挂在 isui.ren 自己名下）。
+			...(SITE_FAVICONS.has(`https://isui.ren/${entry.name}/`)
+				? {
+						icon: SITE_FAVICONS.get(`https://isui.ren/${entry.name}/`),
+						isSiteIcon: true,
+					}
+				: { icon: entry.icon || undefined }),
 			state: {
 				pages: entry.pages,
 				accelerated: entry.accelerated,

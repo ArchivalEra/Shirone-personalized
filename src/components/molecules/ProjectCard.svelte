@@ -127,7 +127,17 @@ const mirror = $derived(
 		<div class="project-card__header">
 			{#if !showCover}
 				<span class="project-card__icon" aria-hidden="true">
-					{#if project.icon && /^(?:https?:|data:)/.test(project.icon)}
+					{#if project.icon && /^(?:https?:|data:|\/)/.test(project.icon) && project.isSiteIcon}
+						<!-- 网站实际 favicon：彩色品牌图，<img> 原色渲染——
+						     品牌色不该被 CSS mask 染成主题单色 -->
+						<img
+							class="project-card__icon-site"
+							src={project.icon}
+							alt=""
+							loading="lazy"
+							decoding="async"
+						/>
+					{:else if project.icon && /^(?:https?:|data:)/.test(project.icon)}
 						<!-- 仓库自持图标是单色线稿；用 CSS mask 渲染，令其继承瓦片的
 						     --primary（与 iconify 字形同色）并随明暗主题自适应 -->
 						<span
@@ -543,4 +553,12 @@ const mirror = $derived(
 		-webkit-mask-size: contain
 		-webkit-mask-repeat: no-repeat
 		-webkit-mask-position: center
+
+	/* 网站实际 favicon：彩色品牌图，img 原色渲染；尺寸与线稿对齐 */
+	&__icon-site
+		display: block
+		width: 1.5rem
+		height: 1.5rem
+		object-fit: contain
+		border-radius: 0.25rem
 </style>
