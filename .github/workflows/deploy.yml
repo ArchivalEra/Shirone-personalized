@@ -221,16 +221,16 @@ jobs:
           cp ../My-Shirone-Plugins/plugins/repo-pages/dist/rewrite-for-prefix.js \
             /tmp/heart-deploy/rewrite-for-prefix.mjs
 
-          # 替换 MangoMesa/ 子目录为本次构建产物，并在 Blog/ 保留平滑重定向
+          # 替换 MangoMesa/ 子目录为本次构建产物
           cd /tmp/heart-deploy
           rm -rf MangoMesa
           mkdir -p MangoMesa
           cp -r "$GITHUB_WORKSPACE/dist/." MangoMesa/
 
-          # 在旧槽位 Blog/ 写入自动重定向
-          rm -rf Blog
-          mkdir -p Blog
-          printf '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>Redirecting to Mango Mesa...</title><meta http-equiv="refresh" content="0; url=/MangoMesa/"><script>location.replace("/MangoMesa/" + location.search + location.hash);</script></head><body><p>The blog has migrated to <a href="/MangoMesa/">/MangoMesa/</a>.</p></body></html>\n' > Blog/index.html
+          # Blog/ 平滑重定向已退役（2026-11-15 用户裁定）：博客 2026-09-10
+          # 迁入 MangoMesa，/Blog/ 历史远短于 /MangoMesa/，外链占比可忽略。
+          # 主题仓不再写 Blog/；deploy 分支上残留的旧重定向由下次部署的
+          # git add -A 连带删除；Bahnhof 黑名单仍藏住该 slug 作防御。
 
           # 提交并推送
           git config user.name "github-actions[bot]"
