@@ -50,6 +50,13 @@ export interface RepoInventoryFile {
 		 * 从仓库内约定路径读取并内联——项目页因此不必为每个条目手写图标。
 		 */
 		icon: string;
+		/**
+		 * 站点图标（data URI，空串=无站点或站点未声明图标）。构建期探测该仓
+		 * 发布站点的 `<link rel="icon">` 并内联；存在时优先于 `icon` 展示。
+		 */
+		siteIcon?: string;
+		/** 机器推断的分类桶（theme/site/tool/app/other），无编辑判断。 */
+		category?: string;
 	}[];
 }
 
