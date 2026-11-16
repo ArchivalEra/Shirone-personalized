@@ -13,7 +13,6 @@ import type { DeviceItem, DevicesConfig } from "../types/devicesConfig.ts";
 import type { GameItem, GamesConfig } from "../types/gamesConfig.ts";
 import type {
 	ProjectItem,
-	ProjectMirrorState,
 	ProjectsConfig,
 	RepoInventoryFile,
 } from "../types/projectsConfig.ts";
@@ -132,6 +131,41 @@ export function filterByDisabledKeys<T>(
 }
 
 /**
+ * 从清单里推出账号 owner（第一个条目的 url 带真实 owner）。
+ * 清单为空或 url 形状意外时返回 null。
+ */
+function ownerOfInventory(inventory: RepoInventoryFile | null): string | null {
+	const first = inventory?.entries?.[0]?.url;
+	if (!first) return null;
+	try {
+		return new URL(first).pathname.split("/").filter(Boolean)[0] ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * 判断一个仓库 URL 是否属于本账号。
+ *
+ * owner 不从代码里写死：清单里每个条目的 `url` 都带着真实 owner。
+ * 清单为空时无从判断，按「不属于」处理——那种情况下调用方根本不走
+ * 这条分支（无清单直接退回手写表）。
+ */
+function isOwnerRepo(
+	repository: string | undefined,
+	owner: string | null,
+): boolean {
+	if (!repository || !owner) return false;
+	try {
+		const url = new URL(repository);
+		const first = url.pathname.split("/").filter(Boolean)[0] ?? "";
+		return first.toLowerCase() === owner.toLowerCase();
+	} catch {
+		return false;
+	}
+}
+
+/**
  * 解析项目页展示数据。
  */
 export function resolveProjectsData(
@@ -148,73 +182,70 @@ export function resolveProjectsData(
 		config.disabledKeys,
 		(item) => item.key,
 	);
-	// 按 repository 名把构建期清单 join 进来：人写的内容与机器事实在此汇合，
-	// 清单里没有的仓库保持 state 缺省（卡片因此不渲染徽章）。
+	// 清单是**卡片来源**，不是徽章来源。机器事实（该账号有哪些公开仓、
+	// 是否 private、是否 fork、是否在排除表里）由 repo-inventory 在构建期
+	// 定好；这里只把人工文案覆盖贴到对应的仓库上。
+	//
+	// 后果明确：projects.ts 里写着的仓库如果清单里没有（私有、已删、在
+	// repo-exclusions.txt 里），卡片就不出现——文案表不构成「上架白名单」。
+	// 这也是排除私有仓的唯一正确位置：不在页面上判断，而是根本不进清单。
 	const inventory = loadRepoInventory();
-	const byName = new Map(
-		(inventory?.entries ?? []).map((entry) => [entry.name, entry]),
-	);
-	const curated = filtered.map((item) => {
-		const name = repoNameFromRepository(item.repository);
-		const found = name ? byName.get(name) : undefined;
-		const derived: ProjectMirrorState | undefined = found
-			? {
-					pages: found.pages,
-					accelerated: found.accelerated,
-					pushedAt: found.pushedAt,
-				}
-			: undefined;
-		return {
-			...item,
-			// 分类以机器推断为准：仓库的语言与 Pages 事实是客观的，
-			// 手写 category 只在清单读不到该仓时作为兜底。
-			category: found?.category ?? item.category,
-			cover: item.cover
-				? item.cover.startsWith("/")
-					? url(item.cover)
-					: item.cover
-				: undefined,
-			// 图标优先级：网站实际 favicon（构建期探测所得）> 仓库自持图标 > 手写
-			// icon/iconify 兜底。`siteIcon`/`icon` 都由 repo-inventory 内联成
-			// data URI，页面零额外请求；站点图标是彩色品牌图，带 isSiteIcon 令
-			// 卡片用 <img> 原色渲染。加一个站点不需要改这里。
-			...(found?.siteIcon
-				? { icon: found.siteIcon, isSiteIcon: true }
-				: { icon: item.icon || found?.icon || undefined }),
-			state: item.state ?? derived,
-		};
-	});
 
-	// 自动收录：清单里有、但项目页没策展的仓库直接成卡，事实全部来自 GitHub——
-	// 名字、简介、语言、地址、年份，一个编辑性字段都不编（`phase` 因此缺省，
-	// 卡片也就不渲染那枚胶囊）。策展过的仓库不重复出现。
-	// 分类同样来自机器推断（`RepoState.category`），页面不再依赖手写清单。
-	const curatedNames = new Set(
-		curated
-			.map((item) => repoNameFromRepository(item.repository))
-			.filter((name): name is string => Boolean(name)),
-	);
-	const generated: ProjectItem[] = (inventory?.entries ?? [])
-		.filter((entry) => !curatedNames.has(entry.name))
-		.map((entry) => ({
-			key: entry.name,
-			title: entry.name,
-			summary: entry.description ?? "",
-			category: entry.category ?? "other",
-			technologies: entry.language ? [entry.language] : [],
-			repository: entry.url,
+	// 文案覆盖表：仓名 → 人工撰写的字段。只有清单收录的仓库才会用到它。
+	const copyByRepo = new Map<string, ProjectItem>();
+	for (const item of filtered) {
+		const name = repoNameFromRepository(item.repository);
+		if (name) copyByRepo.set(name, item);
+	}
+
+	const cards: ProjectItem[] = (inventory?.entries ?? []).map((entry) => {
+		const copy = copyByRepo.get(entry.name);
+		// 有文案用文案，没有就用机器事实——两者都不编造。
+		return {
+			...(copy ?? {
+				key: entry.name,
+				title: entry.name,
+				summary: entry.description ?? "",
+				technologies: entry.language ? [entry.language] : [],
+			}),
+			key: copy?.key ?? entry.name,
+			repository: copy?.repository ?? entry.url,
+			// 分类与年份是机器事实，手写值不再参与。
+			category: entry.category ?? copy?.category ?? "other",
 			year: entry.pushedAt.slice(0, 4),
+			cover: copy?.cover
+				? copy.cover.startsWith("/")
+					? url(copy.cover)
+					: copy.cover
+				: undefined,
+			// 图标优先级：网站实际 favicon > 仓库自持图标 > 手写 iconify 兜底。
+			// 前两者由 repo-inventory 内联成 data URI，页面零额外请求。
 			...(entry.siteIcon
 				? { icon: entry.siteIcon, isSiteIcon: true }
-				: { icon: entry.icon || undefined }),
+				: { icon: entry.icon || copy?.icon || undefined }),
 			state: {
 				pages: entry.pages,
 				accelerated: entry.accelerated,
 				pushedAt: entry.pushedAt,
 			},
-		}));
+		};
+	});
 
-	return [...curated, ...generated];
+	// 不属于本账号的仓库（如上游主题 LyraVoid/Shirone）永远不会出现在清单里，
+	// 它们的卡片只能来自手写表：保留这些条目，其余手写条目交给清单裁决。
+	const owner = ownerOfInventory(inventory);
+	const inventoryNames = new Set((inventory?.entries ?? []).map((e) => e.name));
+	const external = filtered.filter((item) => {
+		const name = repoNameFromRepository(item.repository);
+		if (!name) return false; // 无 repository：页面自述内容，不进卡片
+		if (inventoryNames.has(name)) return false; // 已在 cards 里
+		return !isOwnerRepo(item.repository, owner);
+	});
+
+	// 没有清单时（本地未跑探测、npm 包模式）退回纯手写表。
+	if (!inventory) return filtered;
+
+	return [...cards, ...external];
 }
 
 /**
