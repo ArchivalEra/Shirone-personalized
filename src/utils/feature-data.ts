@@ -23,38 +23,10 @@ import { repoNameFromRepository } from "./repo-utils.ts";
 import { url } from "./url-utils.ts";
 
 /**
- * 站点实际 favicon 查表（website URL → 图标 URL）。
- *
- * projects 页此前展示的是仓库自持图标（repo-inventory 读仓库约定路径），
- * 但有网站的条目更该展示**网站本身**的图标——S26 显示的是它自己的
- * favicon，而非仓库里那张线稿。只登记人工确认过 `<link rel="icon">`
- * 真实存在的站点（2026-11-15 逐一 probe）：
- *   · MangoMesa — Astro 声明的 avatar.webp（彩色品牌图）
- *   · Bahnhof / heart — 站点根 logo.svg（Bahnhof 与站点根共用）
- *   · S26 — 仓库 assets/favicon/favicon.png（S26 站点声明的）
- *   · Mijo — site/favicon.svg（isui.ren 站点根 logo，2026-11-15 补挂）
- *   · Octave — repo/Octave/favicon.svg
- * 没登记的站照旧走仓库自持图标或 iconify 兜底——缺网站图标不是错误，
- * 这里本来就是「有则优先」的增强，不是全量要求。
+ * 站点图标不再查表：`repo-inventory` 在构建期探测每个仓库发布站点的
+ * `<link rel="icon">` 并内联成 data URI（`RepoState.siteIcon`）。此前的
+ * `SITE_FAVICONS` 手写映射已删除——加一个站点不需要改这段代码。
  */
-const SITE_FAVICONS = new Map<string, string>([
-	[
-		"https://isui.ren/MangoMesa/",
-		"/MangoMesa/_astro/avatar.Cgg1QZKp_Z1wYlaK.webp",
-	],
-	["https://isui.ren/Bahnhof/", "/logo.svg"],
-	[
-		"https://isui.ren/repo/S26-1_202609/",
-		"/repo/S26-1_202609/assets/favicon/favicon.png",
-	],
-	["https://isui.ren/Mijo/", "/Mijo/favicon.svg"],
-	["https://isui.ren/repo/Octave/", "/repo/Octave/favicon.svg"],
-	["https://isui.ren/", "/logo.svg"],
-	// heart 条目没有 website 字段，但它**就是** isui.ren 根——按 key 登记
-	// 一条特例（策展条目按 website 查表、收录条目按仓名查表都命不中时，
-	// 落到这张按 key 的兜底）。
-	["key:isui-ren-heart", "/logo.svg"],
-]);
 
 /**
  * 构建期仓库清单（`@shirone-plugins/repo-inventory` 的 CLI 产出，不进 Git）。
@@ -194,24 +166,20 @@ export function resolveProjectsData(
 			: undefined;
 		return {
 			...item,
+			// 分类以机器推断为准：仓库的语言与 Pages 事实是客观的，
+			// 手写 category 只在清单读不到该仓时作为兜底。
+			category: found?.category ?? item.category,
 			cover: item.cover
 				? item.cover.startsWith("/")
 					? url(item.cover)
 					: item.cover
 				: undefined,
-			// 图标优先级：网站实际 favicon > 仓库自持图标 > 手写 icon/iconify 兜底。
-			// 站点图标映射是显式查表（SITE_FAVICONS），只登记人工确认过
-			// `<link rel=icon>` 真实可达的站点——不构建期抓取、不猜测。
-			// 网站图标是彩色品牌图，带 isSiteIcon 令卡片用 <img> 原色渲染。
-			// 无 website 的条目（如 heart）落到按 key 的特例键。
-			...(SITE_FAVICONS.has(item.website ?? "") ||
-			SITE_FAVICONS.has(`key:${item.key}`)
-				? {
-						icon:
-							SITE_FAVICONS.get(item.website ?? "") ??
-							SITE_FAVICONS.get(`key:${item.key}`),
-						isSiteIcon: true,
-					}
+			// 图标优先级：网站实际 favicon（构建期探测所得）> 仓库自持图标 > 手写
+			// icon/iconify 兜底。`siteIcon`/`icon` 都由 repo-inventory 内联成
+			// data URI，页面零额外请求；站点图标是彩色品牌图，带 isSiteIcon 令
+			// 卡片用 <img> 原色渲染。加一个站点不需要改这里。
+			...(found?.siteIcon
+				? { icon: found.siteIcon, isSiteIcon: true }
 				: { icon: item.icon || found?.icon || undefined }),
 			state: item.state ?? derived,
 		};
@@ -220,6 +188,7 @@ export function resolveProjectsData(
 	// 自动收录：清单里有、但项目页没策展的仓库直接成卡，事实全部来自 GitHub——
 	// 名字、简介、语言、地址、年份，一个编辑性字段都不编（`phase` 因此缺省，
 	// 卡片也就不渲染那枚胶囊）。策展过的仓库不重复出现。
+	// 分类同样来自机器推断（`RepoState.category`），页面不再依赖手写清单。
 	const curatedNames = new Set(
 		curated
 			.map((item) => repoNameFromRepository(item.repository))
@@ -231,17 +200,12 @@ export function resolveProjectsData(
 			key: entry.name,
 			title: entry.name,
 			summary: entry.description ?? "",
-			category: "discovered",
+			category: entry.category ?? "other",
 			technologies: entry.language ? [entry.language] : [],
 			repository: entry.url,
 			year: entry.pushedAt.slice(0, 4),
-			// 自动收录的条目没有手写 website 字段；站点图标按仓名查同一张表
-			//（表键是 URL，收录条目的 site 一定挂在 isui.ren 自己名下）。
-			...(SITE_FAVICONS.has(`https://isui.ren/${entry.name}/`)
-				? {
-						icon: SITE_FAVICONS.get(`https://isui.ren/${entry.name}/`),
-						isSiteIcon: true,
-					}
+			...(entry.siteIcon
+				? { icon: entry.siteIcon, isSiteIcon: true }
 				: { icon: entry.icon || undefined }),
 			state: {
 				pages: entry.pages,

@@ -102,11 +102,41 @@ let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 const enabledItems = $derived(
 	liveItems.filter((item) => item.enable !== false),
 );
-const activeCategories = $derived(
-	categories.filter((category) =>
+/**
+ * 分类 chips：配置里声明的分类保留人工标签与图标；数据里出现、但配置没声明的
+ * 机器分类（repo-inventory 推断出的 site/tool/app/other）自动补一枚 chip。
+ *
+ * 标签来源三级：配置 → 内置词表 → 键名本身。内置词表只是「这批桶怎么念」，
+ * 不是仓库清单——加一个仓库、改一个分类的归属都不需要碰这里。
+ */
+const CATEGORY_FALLBACK_ICON = "material-symbols:label-outline-rounded";
+const CATEGORY_GLYPHS: Record<string, { label: string; icon: string }> = {
+	theme: { label: "Theme", icon: "material-symbols:palette-outline-rounded" },
+	site: { label: "Site", icon: "material-symbols:public-rounded" },
+	app: { label: "App", icon: "material-symbols:apps-rounded" },
+	tool: { label: "Tool", icon: "material-symbols:build-outline-rounded" },
+	other: { label: "Other", icon: "material-symbols:label-outline-rounded" },
+};
+const activeCategories = $derived.by(() => {
+	const configured = categories.filter((category) =>
 		enabledItems.some((item) => item.category === category.key),
-	),
-);
+	);
+	const known = new Set(categories.map((category) => category.key));
+	const extra = [
+		...new Set(
+			enabledItems
+				.map((item) => item.category)
+				.filter((key): key is string => Boolean(key) && !known.has(key)),
+		),
+	]
+		.sort((a, b) => a.localeCompare(b))
+		.map((key) => ({
+			key,
+			label: CATEGORY_GLYPHS[key]?.label ?? key,
+			icon: CATEGORY_GLYPHS[key]?.icon ?? CATEGORY_FALLBACK_ICON,
+		}));
+	return [...configured, ...extra];
+});
 const categoryItems = $derived(
 	activeCategories.map((category) => ({
 		value: category.key,

@@ -15,11 +15,34 @@ export const projectsConfig: ProjectsConfig = withUserConfig("projects", {
 	enable: true,
 	title: "$t:projects",
 	description: "$t:projectsBanner",
+	// 分类是**展示层词汇表**，不是仓库清单：这里是页面上每种分类长什么样。
+	// 加一个仓库、加一个分类的归属都由 repo-inventory 的机器推断决定，
+	// 这张表只负责把推断出的桶渲染成人话；表里没有的桶自动以键名兜底。
 	categories: [
 		{
 			key: "theme",
 			label: "Theme",
 			icon: "material-symbols:palette-outline-rounded",
+		},
+		{
+			key: "site",
+			label: "Site",
+			icon: "material-symbols:public-rounded",
+		},
+		{
+			key: "app",
+			label: "App",
+			icon: "material-symbols:apps-rounded",
+		},
+		{
+			key: "tool",
+			label: "Tool",
+			icon: "material-symbols:build-outline-rounded",
+		},
+		{
+			key: "other",
+			label: "Other",
+			icon: "material-symbols:label-outline-rounded",
 		},
 		{
 			key: "android",
