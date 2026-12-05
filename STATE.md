@@ -1,7 +1,7 @@
 # STATE · Shirone-personalized
 
 > 本仓处于 `shirones@[[shirones_version]]` 包模式：挂载 [[script_plugins]] 个官方脚本插件与 [[custom_pages]] 个页面替换路由，主题源码覆盖 [[theme_overrides]] 处，CI/部署工作流 [[workflows]] 个。
-> 规则见 [`PRINCIPLES.md`](PRINCIPLES.md)；架构说明见 [`AGENTS.md`](AGENTS.md)；维护日志见 [`maintaince.md`](maintaince.md)。
+> 规则见 [`PRINCIPLES.md`](PRINCIPLES.md)；架构说明见 [`AGENTS.md`](AGENTS.md)；历史演进见 [`HISTORY/`](HISTORY/)。
 
 <!-- AUTO:FACTS -->
 > This block is rendered by `zreflect/facts.py --render-doc` from `FACTS.json`; **do not edit by hand** (pre-commit recomputes and `git add`s it).

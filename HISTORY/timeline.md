@@ -1,146 +1,15 @@
-# Shirone-personalized 维护手册与运维备忘 (maintaince.md)
+# HISTORY · Timeline (`Shirone-personalized`)
 
-> **仓库属性**：Shirone 博客主题个性化 Fork 兼上游开源贡献基线（M3E Blog Theme Core）  
-> **上游基线**：[LyraVoid/Shirone](https://github.com/LyraVoid/Shirone) (v1.0.0 M3E)  
-> **公共 Fork**：[ArchivalEra/Shirone](https://github.com/ArchivalEra/Shirone)  
-> **生产站点**：[https://isui.ren/MangoMesa/](https://isui.ren/MangoMesa/)（部署落点：`isui.ren-heart@deploy:MangoMesa/`）  
-> **关联内容仓**：[ArchivalEra/isui.ren-Blog](https://github.com/ArchivalEra/isui.ren-Blog)  
-> **关联插件仓**：[ArchivalEra/My-Shirone-Plugins](https://github.com/ArchivalEra/My-Shirone-Plugins)  
-> **最后修订基线**：2026-09-20  
+> Historical changelog migrated from retired `maintaince.md` and root `HISTORY.md`.
+> Living state lives in `STATE.md`; hard rules live in `PRINCIPLES.md`; open/settled questions live in `questions/`.
 
----
+## 2026-12-05 — Package-Mode Rebuild (`shirones@0.1.7`) & Overturned Question `02`
 
-## 1. 核心架构定位与双重契约 (Dual Contracts)
+- Rebuilt `Shirone-personalized` from a full upstream theme fork onto the `shirones@0.1.7` npm package (`astro.config.mjs` `integrations: [whatImDoing(), mellowPlayer(), shirones()]`), preserving external content sync from `ArchivalEra/isui.ren-Blog` and sibling plugins from `ArchivalEra/My-Shirone-Plugins`.
+- Retired cross-repo `mail/` (`mail/` directory and `scripts/mail-read.py`) and removed Bahnhof UI customizations merged into `isui.ren-heart`.
+- **Overturned Premise (`questions/02-atoms-unlanded-majority.md`)**: Question `02` assumed `Shirone-personalized` directly owned and maintained 65 forked atomic components and `src/components/atoms/manifest.json`. Switching `Shirone-personalized` cleanly onto `shirones@0.1.7` removes the forked atomic library from this repository, retaining only narrow overrides in `src/components/` and `src/layouts/Layout.astro`. Question `02` is therefore settled under its new architectural boundary.
 
-本仓库基于现代前端技术栈构建：**Astro 7 + Svelte 5 + Tailwind 4 + Stylus + pnpm + Swup SPA 引擎 + Biome + Playwright**。
-
-### 1.1 站用与包态双重契约 (Packaging Contract)
-主题必须同时满足两种存在形态，任何核心源码改动严禁破坏其中任何一种：
-1. **独立站点模式**：作为完整的静态博客网站工程，在本地通过 Astro CLI 独立运行、打包和部署；
-2. **npm 包模式 (`shirones`)**：主题可作为外部依赖被下游用户安装。`src/integration/` 必须动态复刻 `astro.config.mjs` 中的插件与配置链。代码中严禁通过硬编码 `process.cwd()` 直接假设主题文件路径，一切全局配置注入必须经过桥接层。
-
-### 1.2 双仓内容物化机制 (Content Materialization)
-- 本仓库遵循「内容与主题分离」设计哲学。日常博客内容存放于独立的 `isui.ren-Blog` 仓库。
-- 在本地启动 (`pnpm dev`) 或云端构建 (`pnpm build`) 时，通过 `scripts/content/sync.mjs` 将外部内容仓增量物化至标准路径（`src/content/`、`src/data/`、`src/user/user-config.ts`）。
-- **保留原生管线**：物化落盘机制确保了 Astro 强大的图片编译优化（WebP/AVIF 转码）以及构建期中文汉字动态子集抽取（`fonts:subset`）能够完全正常执行。
-
----
-
-## 2. 核心架构铁律与边界红线 (Guardrails)
-
-### 2.1 严格的上游边界纪律 (Upstream Worktree Isolation)
-- **严禁向 upstream 夹带私货**：绝对禁止在用于提 PR 给官方上游的分支中提交包含个人博文、私有 YAML 配置（如 `user-config.ts`）、私人图床链接或本地脚本的代码。
-- **强制使用 Worktree 隔离开发**：
-  ```bash
-  # 向上游贡献特性或修复 Bug 时，从 upstream/main 干净拉出分支
-  git fetch upstream main
-  git worktree add ../Shirone-upstream-contrib -b feat/clear-feature-name upstream/main
-  ```
-
-### 2.2 零额外负担原则 (Zero Extra Burden Rule)
-- 任何新增特性与第三方扩展（动态遥测、评论系统、音乐播放器、SVG 渲染器）必须**默认关闭**（`enable: false`）。
-- **未启用时必须完全无害**：零外部网络请求、零空白 DOM 占位容器、零 CLS 布局抖动、零多余打包体积。现有站点在无需修改任何博文 Frontmatter 的前提下，升级主题后必须能 100% 照常构建。
-
-### 2.3 原子设计分层与清单一致性 (Atomic Design & Manifests)
-- **单向分层结构**：`atoms -> molecules -> organisms -> layouts -> pages`。低层组件严禁反向依赖高层组件；跨层级引用统一使用 `@components/<layer>/<file>` 路径别名。
-- **清单强校验铁律**：
-  - 新增、移动或删除原子组件时，必须同步更新 `src/components/atoms/manifest.json`；
-  - 新增、修改或废弃自定义 Markdown 扩展语法时，必须同步更新 `src/plugins/markdown/manifest.json`；
-  - 提交前必须通过 `pnpm check:manifest` 校验。
-
-### 2.4 Swup SPA 生命周期与持久外壳契约
-- 页面划分为**持久外壳**（Header、Footer、侧栏容器）与 `#swup-container` 内的**动态替换区域**。
-- 持久外壳组件在路由跳转时不重新挂载。任何对路由切换做出响应的逻辑必须注册 Swup 生命周期事件（`content:replace`、`page:view`）。组件卸载时必须在清理钩子中彻底注销全局监听器与定时器。
-
-### 2.5 SSR First 与选择性水合
-- 静态博文正文必须保证无 JS 纯 HTML 可读。仅在具有强交互诉求的组件上使用 `client:load` / `client:visible` / `client:only="svelte"`。
-- **纯 SSR 路径图标规范**：纯 SSR 路径下的图标必须使用 `astro-icon`；`@iconify/svelte` 依赖客户端水合，在纯 SSR 渲染阶段不会产生图标。
-
----
-
-## 3. 日常开发、联调与排障工作流 (How to Work)
-
-### 3.1 强制包管理器
-- 仓库根目录配置了 `only-allow pnpm`，**严禁使用 npm 或 yarn**，所有依赖安装与脚本执行必须统一使用 `pnpm`。
-
-### 3.2 本地双仓联动开发
-1. 在仓库根目录配置 `.env`：
-   ```bash
-   CONTENT_DIR="/mnt/hdd/zcode-projects/isui.ren-Blog"
-   ```
-2. 启动双终端协同开发：
-   - **终端 1 (主控预览)**：`pnpm dev`（自动完成插件构建、内容增量物化、本地图标生成及缩略图生成）
-   - **终端 2 (内容监听)**：`pnpm content:watch`（监听内容仓变动并毫秒级增量热重载）
-
-### 3.3 缓存清理与踩坑速查
-- **Svelte / Stylus 样式或 DOM 变动不生效**：
-  ```bash
-  rm -rf node_modules/.vite .astro
-  pnpm dev
-  ```
-- **Markdown 自定义语法 / Rehype / Remark 插件解析结果缓存停滞**：
-  ```bash
-  rm -f .astro/data-store.json
-  pnpm dev
-  ```
-
-### 3.4 严苛预检清单 (Pre-flight Checklist - 提交前必须 0 错误 0 警告)
-在暂存并提交代码前，必须在本地终端全量跑通以下检查，确保退出码全部为 0：
-```bash
-# 1. 自动执行 Biome 代码格式化 (Mandatory)
-pnpm format
-
-# 2. 只读格式与 Lint 规范校验 (CI 对齐)
-pnpm exec biome ci ./src
-
-# 3. Astro 模板与 TypeScript 严苛类型检查 (必须报告 0 errors, 0 warnings)
-npx astro check
-
-# 4. 原子组件清单、Markdown 清单与 Skills 一致性校验
-pnpm check:manifest
-
-# 5. 执行单元测试套件
-node --test "tests/**/*.test.mjs"
-
-# 6. 执行可访问性与 UI 回归测试
-npx playwright test tests/site/a11y.spec.ts
-```
-
----
-
-## 4. Git 预推送 Hook 与自动化部署流水线
-
-### 4.1 凭据环境与推送优先原则
-- **凭据环境首选**：**优先使用 `gh cli`** 进行身份核验与提交操作。
-- **状态验证**：`gh auth status`（当前登录账号 `ArchivalEra`，Git 操作走 SSH 协议）。
-- **Git 远程分支拓扑**：
-  - `origin`: `git@github.com:ArchivalEra/Shirone-personalized.git` (日常开发与部署主干)
-  - `fork`: `git@github.com:ArchivalEra/Shirone.git` (用于向下游/上游提交 PR)
-  - `upstream`: `git@github.com:LyraVoid/Shirone.git` (官方上游开源主仓)
-
-### 4.2 预推送 Hook 机制 (Pre-Push Enforcement)
-本仓库已在 `.githooks/pre-push` 配置了强制预推送检查（并通过 `git config core.hooksPath .githooks` 激活，同时兼容 `.git/hooks/pre-push`）：
-- **规则**：每次向远端执行 `git push` 时，Hook 会自动比对当前推送的 Commit 范围，**强制校验 `maintaince.md` 是否已被更新并包含在提交中**。
-- **智能旁路**：分支删除（`local_oid=0`）、无新增提交推送（`local_oid=remote_oid`）以及纯标签/批注推送（`refs/tags/*`, `refs/notes/*`）自动放行。
-- **拦截表现**：若新增提交未更新 `maintaince.md`，推送将立即被拒绝，并提示记录修改要点；若本地工作区有未提交的 `maintaince.md` 改动，给出特定暂存指引。
-- **操作指引**：编辑 `maintaince.md` 在变更流水账中追加记录，执行 `git add maintaince.md && git commit --amend`，随后重新推送。
-
-### 4.3 自动化构建部署流 (`deploy.yml`)
-当 `main` 分支推入新代码，或收到来自 `isui.ren-Blog` 内容仓的 `repository_dispatch` (`content-updated`) 事件时，触发生产部署流水线：
-1. 检出本仓库主题代码；
-2. 检出 `ArchivalEra/isui.ren-Blog` 内容仓至 `.content-src`；
-3. 检出 `ArchivalEra/My-Shirone-Plugins` 插件仓并软链接；
-4. 运行 `pnpm build`：
-   - 编译构建各功能插件；
-   - 将内容仓数据增量物化至标准路径；
-   - 生成本地图标与说说动态缩略图；
-   - 扫描全站文本抽取中文字体子集 (`fonts:subset`)；
-   - 执行 Astro 生产打包并由 Pagefind 建立全站离线检索索引；
-5. 使用 SSH Deploy Key (`HEART_DEPLOY_KEY`) 将 `dist/` 构建产物推送至 `ArchivalEra/isui.ren-heart` 仓库的 `deploy` 分支 `MangoMesa/` 目录，通过边缘 CDN 呈现于 `https://isui.ren/MangoMesa/`（旧槽位 `Blog/` 仅保留跳转页）。
-
----
-
-## 5. 维护与变更记录流水账 (Maintenance Log)
+## Chronological Maintenance Log (Archived from `maintaince.md`)
 
 | 日期 | 变更类型 | 影响模块 / 文件 | 变更要点详细说明 | 维护人 |
 | :--- | :--- | :--- | :--- | :--- |

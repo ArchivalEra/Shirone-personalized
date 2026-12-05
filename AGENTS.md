@@ -1,8 +1,11 @@
 # Agent Instructions for Shirone-personalized (Package Mode)
 
-## Summary
+## Truth Sources & Routing
 
-`Shirone-personalized` runs the [Shirone](https://github.com/LyraVoid/Shirone) blog theme via the `shirones` npm package, paired with external content (`ArchivalEra/isui.ren-Blog`) and sibling plugins (`ArchivalEra/My-Shirone-Plugins`).
+- **Measured live state**: [`STATE.md`](STATE.md) and [`FACTS.json`](FACTS.json) (`reflect-local/measure_site.py`).
+- **Hard rules**: [`PRINCIPLES.md`](PRINCIPLES.md) (`zreflect/doc.py` + `zreflect/registry.py`).
+- **Questions & resolutions**: [`questions/`](questions/).
+- **History & retired mechanisms**: [`HISTORY/`](HISTORY/) (`REFLECT_HISTORY_MODE=folder`, unscanned changelog and architectural notes).
 
 ## Layout
 
@@ -14,8 +17,10 @@
 - `src/components/` & `src/layouts/` — minimal mirrored theme component/layout overrides.
 - `src/content.config.ts` — collection wiring using schemas imported from `shirones/collections`.
 
-## Rules
+## Rules & Workflow
 
+- Use `pnpm` exclusively (`only-allow pnpm`); external content lives in `CONTENT_DIR` (`ArchivalEra/isui.ren-Blog`) and syncs via `pnpm content:sync` or `pnpm content:watch`.
 - Do not fork upstream theme core files back into `src/`; customize via `shirones/scripts/`, `shirones/pages/`, or narrow component overrides.
-- Run `pnpm plugins:build`, `pnpm content:sync`, `pnpm exec astro check`, and `pnpm build` before committing changes.
-- Einfacht ledger & gate configuration lives in `knobs.json`, `ANCHORS.json`, `secrets.json`, `PRINCIPLES.md`, `STATE.md`, and `reflect-local/`.
+- Persistent Swup shell components must rebind on `content:replace` / `page:view` and clean up listeners/timers on unmount; pure-SSR paths use `astro-icon`.
+- Run `pnpm plugins:build`, `pnpm content:sync`, `pnpm exec astro check`, `pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages`, `pnpm build`, and `python3 zreflect/registry.py --run commit` before committing changes.
+- Remotes: `origin` (`ArchivalEra/Shirone-personalized`), `fork` (`ArchivalEra/Shirone`), `upstream` (`LyraVoid/Shirone`). Einfacht configuration lives in `knobs.json`, `ANCHORS.json`, `secrets.json`, `PRINCIPLES.md`, `STATE.md`, `HISTORY/`, `questions/`, and `reflect-local/`.

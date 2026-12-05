@@ -1,6 +1,6 @@
 {
   "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
-  "knobs_sha256": "dc6d5b7c812d01fede0a41e7b79e953fbf54bd64bd62b66736f379e8b4e961b6",
+  "knobs_sha256": "2d7e41a5ea9e77db2b3e0198f95e1d57a6dac1f7aaa3ebe31a48832a319d5f22",
   "local_scripts": {
     "reflect-local/hook.py": "133ef51078819b0c09e9da75d2630a389b991b465991380dfb748a58318fbeea",
     "reflect-local/measure_site.py": "7a7833705a2fec2af6a5153af48c3a9b370cd2c655578eb4c8d4d5fcfe5db984"
@@ -15,7 +15,7 @@
     "doctor.py"
   ],
   "policy_files": {
-    "secrets.json": "0de499ca0deb6b48fd3fbef910df8dfacdb2ce215ec2121cb5877c99b8f528cb"
+    "secrets.json": "c76d21e225c94bade2bb34983d379c13ae176f692e82a1bd5ed20e36956d7f3c"
   },
   "principles": {
     "no_principles": false,
