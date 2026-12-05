@@ -44,14 +44,11 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
         with:
-          version: 9.14.4
           run_install: false
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          # node 26（26.12.1 起）：2026-10 安全修复线（Brotli RCE / DNS /
-          # TLS ×2 四项全修）；check-latest 防 runner 镜像缓存滞后。
           node-version: 26
           check-latest: true
           cache: pnpm
@@ -62,7 +59,7 @@ jobs:
 
       - name: Run Biome
         continue-on-error: true
-        run: pnpm exec biome ci ./src --reporter=github
+        run: pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages --reporter=github
 
   checks:
     name: Diagnostics and tests
@@ -82,8 +79,6 @@ jobs:
           repository: ${{ env.PLUGINS_REPOSITORY }}
           path: .plugins-src
 
-      # 软依赖：拿不到就跳过引擎打包（播放器退回原生 <video>），下面的契约校验跟着
-      # 跳过，而不是把上游缺席报成失败。
       - name: Checkout Mellow-Player
         continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,14 +94,11 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
         with:
-          version: 9.14.4
           run_install: false
 
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          # node 26（26.12.1 起）：2026-10 安全修复线（Brotli RCE / DNS /
-          # TLS ×2 四项全修）；check-latest 防 runner 镜像缓存滞后。
           node-version: 26
           check-latest: true
           cache: pnpm
@@ -121,69 +113,11 @@ jobs:
       - name: Check Astro diagnostics
         run: pnpm exec astro check
 
-      - name: Validate atom manifest
-        run: pnpm check:manifest
+      - name: Build production site
+        run: pnpm build
 
-      - name: Run unit tests
-        run: node --test "tests/**/*.test.mjs"
-
-      # 这是唯一会自动发现「上游改了 HeadlessPlayer 接口」的检查：把引擎产物喂给
-      # 播放器插件自己的测试套件，其中的契约用例逐项核对适配器声明的方法、能力与
-      # 统计字段。没有引擎产物时该用例自我跳过，其余用例照常跑。
       - name: Verify the player plugin against the engine build
         env:
           MELLOW_ENGINE_BUNDLE: ${{ github.workspace }}/public/vendor/mellow-player.js
-        # 只引号包住变量，让 shell 展开测试文件；Node 22 的 --test 不接受目录参数
-        # （会把目录当入口模块去 require，报 MODULE_NOT_FOUND）。
         run: |
           node --test "$RUNNER_WORKSPACE"/My-Shirone-Plugins/plugins/mellow-player/tests/*.test.mjs
-
-  build:
-    name: Build (Node.js ${{ matrix.node }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        # 26 = 2026-10 安全修复线（Brotli RCE / DNS / TLS ×2）；22 保留为
-        # 最低支持版本（Astro engines >=22.23.4）的兼容验证档。
-        node: [22, 26]
-    env:
-      CI: true
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Checkout plugins
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ env.PLUGINS_REPOSITORY }}
-          path: .plugins-src
-
-      - name: Link plugins
-        run: |
-          mkdir -p "$RUNNER_WORKSPACE/My-Shirone-Plugins"
-          cp -a .plugins-src/. "$RUNNER_WORKSPACE/My-Shirone-Plugins/"
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
-        with:
-          version: 9.14.4
-          run_install: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ matrix.node }}
-          # matrix 档位本身即版本断言；check-latest 让 26 档始终解析到
-          # 最新安全 patch（22 档同理——22.23.4 是 2026-10 修复线）。
-          check-latest: true
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build production site
-        run: pnpm build

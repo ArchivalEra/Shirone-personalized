@@ -130,7 +130,7 @@ const showImage = $derived(Boolean(device.image) && !coverFailed);
 </article>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
+@import "../../../node_modules/shirones/src/styles/breakpoints.styl"
 
 .device-card
 	display: flex

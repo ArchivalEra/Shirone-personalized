@@ -213,7 +213,7 @@ export function readConfigOverrides(configDirectory) {
 		if (Object.keys(value).length === 0) continue;
 		assertSerializable(value, "", relative, new Set());
 
-		entries.push({ domain, file: relative, value });
+		entries.push({ domain, file: relative, value: normalizeOverrideValue(value) });
 	}
 
 	// 按登记表顺序输出，让生成物的 diff 与文件系统枚举顺序无关。
@@ -270,6 +270,33 @@ function emitValue(value, depth, path, prefix, lines) {
 	}
 
 	lines.push({ path, text: `${pad}${prefix}${JSON.stringify(value)},` });
+}
+
+function normalizeConfigString(value) {
+	let out = value;
+	if (out === "src/data/anime-snapshots") {
+		return "shirones/config/data/anime-snapshots";
+	}
+	if (out.startsWith("assets/")) {
+		out = `../shirones/assets/${out.slice("assets/".length)}`;
+	}
+	return out
+		.replace(/^fa6-brands:/, "fa7-brands:")
+		.replace(/^fa6-solid:/, "fa7-solid:")
+		.replace(/^fa6-regular:/, "fa7-solid:");
+}
+
+function normalizeOverrideValue(value) {
+	if (typeof value === "string") return normalizeConfigString(value);
+	if (Array.isArray(value)) return value.map(normalizeOverrideValue);
+	if (isPlainObject(value)) {
+		const out = {};
+		for (const [k, v] of Object.entries(value)) {
+			out[k] = normalizeOverrideValue(v);
+		}
+		return out;
+	}
+	return value;
 }
 
 /**
@@ -329,10 +356,14 @@ export function generateModule(entries) {
 	}
 
 	for (const entry of entries) {
+		const domainType =
+			entry.domain.key === "postList"
+				? `${entry.domain.type} & { mixedFeed?: boolean }`
+				: entry.domain.type;
 		const annotation =
 			entry.domain.partial === false
-				? entry.domain.type
-				: `DeepPartial<${entry.domain.type}>`;
+				? domainType
+				: `DeepPartial<${domainType}>`;
 		push(`// ${entry.file}`);
 		const body = [];
 		emitValue(entry.value, 0, "", "", body);

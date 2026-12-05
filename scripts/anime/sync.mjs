@@ -1,17 +1,34 @@
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
 	animeConfig,
 	resolveAnimeOptions,
-} from "../../src/config/animeConfig.ts";
-import {
-	normalizeAnimeItem,
-	sortAnimeList,
-} from "../../src/utils/anime/normalize.ts";
+} from "../../shirones/config/animeConfig.ts";
 import { loadEnvFile } from "./load-env.mjs";
 import { fetchBangumiData } from "./providers/bangumi.mjs";
 import { fetchBilibiliData } from "./providers/bilibili.mjs";
 import { commitSnapshot, isSnapshotStale } from "./snapshot-store.mjs";
+
+const require = createRequire(import.meta.url);
+const shironesPkg = require.resolve("shirones/package.json");
+const esbuild = require(createRequire(shironesPkg).resolve("esbuild"));
+const normalizeEntry = require.resolve("shirones/src/utils/anime/normalize.ts");
+const normalizeCache = fileURLToPath(
+	new URL("../../node_modules/.cache/shirone/anime-normalize.mjs", import.meta.url),
+);
+mkdirSync(dirname(normalizeCache), { recursive: true });
+await esbuild.build({
+	entryPoints: [normalizeEntry],
+	outfile: normalizeCache,
+	bundle: false,
+	format: "esm",
+	loader: { ".ts": "ts" },
+});
+const { normalizeAnimeItem, sortAnimeList } = await import(
+	pathToFileURL(normalizeCache).href
+);
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 

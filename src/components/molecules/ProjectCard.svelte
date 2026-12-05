@@ -22,12 +22,16 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import {
+	getProjectUiLabels,
+	type ProjectItem,
+	type ProjectPagesState,
+	type ProjectPhase,
+} from "@shirone-plugins/repo-inventory";
 import { reveal } from "@utils/motion";
-import type {
-	ProjectItem,
-	ProjectPagesState,
-	ProjectPhase,
-} from "@/types/projectsConfig";
+import { siteConfig } from "@/config";
+
+const uiLabels = getProjectUiLabels(siteConfig.lang ?? "zh_CN");
 
 let { project, delay = 0 }: { project: ProjectItem; delay?: number } = $props();
 
@@ -59,17 +63,17 @@ const phaseMeta: Record<
  * 颜色走中性描边（不注入角色色）：阶段胶囊已经占用了 tertiary/primary/secondary，
  * 这里再借一次会让两个胶囊同色不同义。
  */
-const mirrorMeta: Record<ProjectPagesState, { key: I18nKey; icon: string }> = {
+const mirrorMeta: Record<ProjectPagesState, { label: string; icon: string }> = {
 	ready: {
-		key: I18nKey.projectStateMirror,
+		label: uiLabels.mirrorReady,
 		icon: "material-symbols:cloud-done-outline-rounded",
 	},
 	absent: {
-		key: I18nKey.projectStateReadme,
+		label: uiLabels.mirrorReadme,
 		icon: "material-symbols:description-outline-rounded",
 	},
 	pending: {
-		key: I18nKey.projectStatePending,
+		label: uiLabels.mirrorPending,
 		icon: "material-symbols:hourglass-top-rounded",
 	},
 };
@@ -170,7 +174,7 @@ const mirror = $derived(
 			<div class="project-card__mirror" data-mirror={project.state.pages}>
 				<span class="project-card__mirror-pill">
 					<Icon icon={mirror.icon} aria-hidden="true" />
-					{i18n(mirror.key)}
+					{mirror.label}
 				</span>
 				{#if project.state.accelerated}
 					<span
@@ -178,7 +182,7 @@ const mirror = $derived(
 						data-mirror-accelerated="true"
 					>
 						<Icon icon="material-symbols:speed-rounded" aria-hidden="true" />
-						{i18n(I18nKey.projectStateAccelerated)}
+						{uiLabels.mirrorAccelerated}
 					</span>
 				{/if}
 			</div>
@@ -207,7 +211,7 @@ const mirror = $derived(
 				{/if}
 				{#if project.repository}
 					<a href={project.repository} target="_blank" rel="noopener noreferrer">
-						<Icon icon="fa6-brands:github" aria-hidden="true" />
+						<Icon icon="fa7-brands:github" aria-hidden="true" />
 						{i18n(I18nKey.projectSource)}
 					</a>
 				{/if}
@@ -217,7 +221,7 @@ const mirror = $derived(
 </article>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
+@import "../../../node_modules/shirones/src/styles/breakpoints.styl"
 
 .project-card
 	position: relative

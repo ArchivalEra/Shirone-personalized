@@ -3,7 +3,31 @@ import { Font, getImage } from "astro:assets";
 import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
+import {
+	AUTO_MODE,
+	BANNER_HEIGHT,
+	BANNER_HEIGHT_EXTEND,
+	BANNER_HEIGHT_HOME,
+	DARK_MODE,
+	DEFAULT_THEME,
+	LIGHT_MODE,
+	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
+} from "@constants/constants";
+import { defaultFavicons } from "@constants/icon";
 import { resolveAsset, resolveImageAsset } from "@utils/asset-utils";
+import { createDefaultSchemeStyle } from "@utils/default-scheme-style";
+import {
+	createFontRoleStyle,
+	getConfiguredFontRoles,
+} from "@utils/font-options";
+import { resolvePageWidth } from "@utils/responsive-utils";
+import { getShellStylesheetHref } from "@utils/shell-stylesheets";
+import {
+	SCHEME_CACHE_KEY,
+	SCHEME_CACHE_VERSION,
+	SPEC_KEY,
+	STYLE_KEY,
+} from "@utils/theme-utils";
 import { pathsEqual, toAbsoluteUrl, url } from "@utils/url-utils";
 import {
 	expressiveCodeConfig,
@@ -14,24 +38,10 @@ import {
 	siteConfig,
 	umamiConfig,
 } from "@/config";
+import type { BannerSourceValue, Favicon } from "@/types/config";
 import type { SidebarPage } from "@/types/sidebarConfig";
-import {
-	AUTO_MODE,
-	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
-	BANNER_HEIGHT_HOME,
-	DARK_MODE,
-	DEFAULT_THEME,
-	LIGHT_MODE,
-	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
-} from "../constants/constants";
-import { defaultFavicons } from "../constants/icon";
-import type { BannerSourceValue, Favicon } from "../types/config";
-import { createFontRoleStyle } from "../utils/font-options";
-import { resolvePageWidth } from "../utils/responsive-utils";
-import "../styles/main.css";
-import "../styles/font-faces.css";
-import textureStyles from "../styles/textures.css?raw";
+import "shirones/src/styles/main.css";
+import "shirones/src/styles/font-faces.css";
 
 interface Props {
 	title?: string;
@@ -41,10 +51,19 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	page?: SidebarPage;
+	canonical?: string;
 }
 
-let { title, banner, ogImage, description, lang, setOGTypeArticle, page } =
-	Astro.props;
+let {
+	title,
+	banner,
+	ogImage,
+	description,
+	lang,
+	setOGTypeArticle,
+	page,
+	canonical,
+} = Astro.props;
 
 const initialPage =
 	page ?? (pathsEqual(Astro.url.pathname, url("/")) ? "home" : undefined);
@@ -53,9 +72,10 @@ const initialPage =
 // integration's `updateConfig()` — Astro snapshots the build origin in the
 // build constructor before the `astro:config:setup` hook runs. Derive the
 // absolute URL from `Astro.site` ourselves so og/twitter URLs stay correct.
-const canonicalUrl = Astro.site
-	? new URL(Astro.url.pathname + Astro.url.search, Astro.site)
-	: Astro.url;
+const canonicalUrl = new URL(
+	canonical ?? Astro.url.pathname,
+	Astro.site ?? Astro.url,
+);
 function getFirstBannerImage(source: BannerSourceValue | undefined): string {
 	if (!source) return "";
 	if (Array.isArray(source)) return source[0] || "";
@@ -78,8 +98,17 @@ const resolvedOgImage = await resolveAsset(candidateOgImage);
 const absoluteOgImage = toAbsoluteUrl(resolvedOgImage, canonicalUrl);
 
 const configHue = siteConfig.themeColor.hue;
-const isFixedColor = Boolean(siteConfig.themeColor.fixed);
-
+const isFixedColor = siteConfig.themeColor.fixed;
+// For the inline script below, which restores a visitor's own color scheme
+// before first paint (the keys and the cache shape live in theme-utils).
+const schemeRestore = {
+	cacheKey: SCHEME_CACHE_KEY,
+	version: SCHEME_CACHE_VERSION,
+	styleKey: STYLE_KEY,
+	specKey: SPEC_KEY,
+	defaultStyle: siteConfig.themeColor.style,
+	defaultSpec: siteConfig.themeColor.spec,
+};
 const lightTheme =
 	expressiveCodeConfig.lightTheme ?? expressiveCodeConfig.theme;
 const darkTheme = expressiveCodeConfig.darkTheme ?? expressiveCodeConfig.theme;
@@ -88,6 +117,7 @@ const textureOptions = resolveTextureOptions();
 const defaultTexturePreset = textureOptions.defaultPreset;
 const defaultTextureOpacity = textureOptions.defaultOpacity;
 const textureEnabled = textureOptions.enable;
+const textureStylesheetHref = await getShellStylesheetHref("textures");
 const umamiOptions = resolveUmamiOptions(umamiConfig);
 
 const hasDesktopBanner = hasBannerImages(siteConfig.banner.src.desktop);
@@ -102,7 +132,6 @@ if (title) {
 
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
-// 本地图片经 Astro 图像管线压成 64px WebP；public 绝对路径、远程 URL 与 SVG 原样保留。
 const resolvedFavicons = await Promise.all(
 	favicons.map(async (favicon) => {
 		const asset = await resolveImageAsset(favicon.src);
@@ -127,13 +156,8 @@ if (!lang) {
 }
 const siteLang = lang.replace("_", "-");
 const fontRoleStyle = createFontRoleStyle(resolvedFontOptions);
-const customFontsEnabled = resolvedFontOptions.mode === "custom";
-const hasBodyFont =
-	customFontsEnabled && Boolean(resolvedFontOptions.roles.body.family);
-const hasCjkFont =
-	customFontsEnabled && Boolean(resolvedFontOptions.roles.cjk.family);
-const hasMonoFont =
-	customFontsEnabled && Boolean(resolvedFontOptions.roles.mono.family);
+const configuredFontRoles = getConfiguredFontRoles(resolvedFontOptions);
+const defaultSchemeStyle = createDefaultSchemeStyle();
 ---
 
 <!DOCTYPE html>
@@ -142,6 +166,7 @@ const hasMonoFont =
 		<style is:inline>@layer properties, theme, base, components, utilities;</style>
 
 		<title>{pageTitle}</title>
+		<link rel="canonical" href={canonicalUrl} />
 
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
@@ -166,11 +191,15 @@ const hasMonoFont =
 
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
+		<style is:inline set:html={defaultSchemeStyle}></style>
 		{fontRoleStyle && <style is:inline set:html={fontRoleStyle}></style>}
-		{textureEnabled && <style is:inline set:html={textureStyles}></style>}
-		{hasBodyFont && <Font cssVariable={resolvedFontOptions.roles.body.cssVariable as never} preload={resolvedFontOptions.roles.body.preload} />}
-		{hasCjkFont && <Font cssVariable={resolvedFontOptions.roles.cjk.cssVariable as never} preload={resolvedFontOptions.roles.cjk.preload} />}
-		{hasMonoFont && <Font cssVariable={resolvedFontOptions.roles.mono.cssVariable as never} preload={resolvedFontOptions.roles.mono.preload} />}
+		{textureStylesheetHref && <link rel="stylesheet" href={textureStylesheetHref} />}
+		{configuredFontRoles.map((role) => (
+			<Font
+				cssVariable={resolvedFontOptions.roles[role].cssVariable as never}
+				preload={resolvedFontOptions.roles[role].preload}
+			/>
+		))}
 		{umamiOptions?.websiteId && umamiOptions.scriptUrl && (
 			<script is:inline async src={umamiOptions.scriptUrl} data-website-id={umamiOptions.websiteId} data-auto-track="true"></script>
 		)}
@@ -182,8 +211,11 @@ const hasMonoFont =
 			/>
 		))}
 
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, isFixedColor, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled}}>
-			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
+		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, isFixedColor, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled, schemeRestore}}>
+			const readPreference = (key) => {
+				try { return localStorage.getItem(key); } catch { return null; }
+			};
+			const theme = readPreference('theme') || DEFAULT_THEME;
 			let isDark = false;
 			switch (theme) {
 				case LIGHT_MODE:
@@ -206,29 +238,50 @@ const hasMonoFont =
 			if (isFixedColor) {
 				try {
 					localStorage.removeItem('hue');
-					localStorage.removeItem('mc-style');
-					localStorage.removeItem('mc-spec');
-				} catch (e) {}
+					localStorage.removeItem(schemeRestore.styleKey);
+					localStorage.removeItem(schemeRestore.specKey);
+					localStorage.removeItem(schemeRestore.cacheKey);
+				} catch {}
 			}
-			const hue = isFixedColor ? configHue : (localStorage.getItem('hue') || configHue);
+			const hue = isFixedColor ? configHue : (readPreference('hue') || configHue);
 			document.documentElement.style.setProperty('--hue', hue);
-			if (localStorage.getItem('mc-motion') === 'reduced') {
+			// A visitor who picked their own colors gets them from the cache that
+			// theme-utils keeps, so the first paint is already right and the color
+			// engine is not downloaded. A miss leaves the site default in place and
+			// theme-utils resolves the scheme after load.
+			try {
+				const schemeCache = JSON.parse(readPreference(schemeRestore.cacheKey) || 'null');
+				const schemeKey = [
+					parseInt(hue, 10),
+					readPreference(schemeRestore.styleKey) || schemeRestore.defaultStyle,
+					readPreference(schemeRestore.specKey) || schemeRestore.defaultSpec,
+				].join('|');
+				const schemeVars = schemeCache && schemeCache.v === schemeRestore.version && schemeCache.key === schemeKey
+					? schemeCache[isDark ? 'dark' : 'light']
+					: null;
+				if (schemeVars) {
+					for (const name in schemeVars) {
+						document.documentElement.style.setProperty(name, schemeVars[name]);
+					}
+				}
+			} catch {}
+			if (readPreference('mc-motion') === 'reduced') {
 				document.documentElement.classList.add('motion-reduced');
 			}
-			const storedWallpaperMode = localStorage.getItem('wallpaper-mode');
+			const storedWallpaperMode = readPreference('wallpaper-mode');
 			const wallpaperMode = storedWallpaperMode === 'banner' || storedWallpaperMode === 'none'
 				? storedWallpaperMode
 				: defaultWallpaperMode;
 			document.documentElement.dataset.wallpaperMode = wallpaperMode;
 
 			if (textureEnabled) {
-				const storedTexturePreset = localStorage.getItem('texture-preset');
+				const storedTexturePreset = readPreference('texture-preset');
 				const validPresets = ['none', 'starlight', 'cyber-dots', 'topography', 'geometric', 'sakura'];
 				const texturePreset = storedTexturePreset && validPresets.includes(storedTexturePreset)
 					? storedTexturePreset
 					: defaultTexturePreset;
 				document.documentElement.dataset.texturePreset = texturePreset;
-				const storedTextureOpacity = localStorage.getItem('texture-opacity');
+				const storedTextureOpacity = readPreference('texture-opacity');
 				const textureOpacity = storedTextureOpacity ? parseFloat(storedTextureOpacity) : defaultTextureOpacity;
 				if (!isNaN(textureOpacity)) {
 					document.documentElement.style.setProperty('--texture-opacity', String(textureOpacity));
@@ -258,7 +311,7 @@ const hasMonoFont =
 		data-banner-has-mobile={String(hasMobileBanner)}
 	>
 		<ConfigCarrier></ConfigCarrier>
-		{umamiOptions && <UmamiRuntime />}
+		{umamiOptions?.shareUrl && <UmamiRuntime />}
 		{textureEnabled && (
 			<div
 				id="m3e-texture-canvas"
@@ -273,7 +326,7 @@ const hasMonoFont =
 </html>
 
 <style lang="stylus" is:global>
-@import "../styles/variables.styl"
+@import "../../node_modules/shirones/src/styles/variables.styl"
 </style>
 
 <style is:global define:vars={{
@@ -281,7 +334,7 @@ const hasMonoFont =
 	'banner-height': `${BANNER_HEIGHT}vh`,
 	'banner-panel-overlap': `${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem`,
 }}>
-@reference "../styles/main.css";
+@reference "../../node_modules/shirones/src/styles/main.css";
 	@layer components {
 		:root {
 			--banner-stage-height: var(--banner-height-home);
@@ -312,11 +365,10 @@ const hasMonoFont =
 </style>
 
 <script>
-import { initLastUpdatedNotices } from "../utils/last-updated-notice";
-import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
-import { applyCurrentScheme } from "../utils/theme-utils";
-import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
-import { copyPageLink } from "../utils/copy-page-link";
+import { initLastUpdatedNotices } from "@utils/last-updated-notice";
+import {getHue, getStoredTheme, setHue, setTheme} from "@utils/setting-utils";
+import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "@constants/constants";
+import { copyPageLink } from "@utils/copy-page-link";
 
 function setClickOutsideToClose(panel: string, ignores: string[]) {
 	document.addEventListener('click', event => {
@@ -337,9 +389,8 @@ function loadTheme() { setTheme(getStoredTheme()); }
 function loadHue() { setHue(getHue()); }
 
 function init() {
-	loadTheme();
 	loadHue();
-	applyCurrentScheme();
+	loadTheme();
 }
 init();
 initLastUpdatedNotices();
@@ -410,16 +461,24 @@ scrollFunction();
 </script>
 
 <script>
-import { bindFancyboxRuntime } from "../utils/fancybox-runtime";
-import { applyStoredLayoutMode } from "../utils/layout-mode";
+import { bindFancyboxRuntime } from "@utils/fancybox-runtime";
+import { applyStoredLayoutMode } from "@utils/layout-mode";
+import { packMasonry, setupMasonry } from "@utils/masonry";
 
 bindFancyboxRuntime();
 
-const setup = () => {
-	window.swup.hooks.on("content:replace", () => {
-		applyStoredLayoutMode(document.getElementById("post-list"));
+let disconnectPostList: (() => void) | undefined;
+const syncPostList = () => {
+	disconnectPostList?.();
+	disconnectPostList = undefined;
+	const container = document.getElementById("post-list");
+	if (!container) return;
+	applyStoredLayoutMode(container);
+	disconnectPostList = setupMasonry(container);
+	void document.fonts?.ready.then(() => {
+		if (container.isConnected) packMasonry(container);
 	});
 };
-if (window.swup) setup();
-else document.addEventListener("swup:enable", setup);
+document.addEventListener("swup:content:replace", syncPostList);
+syncPostList();
 </script>

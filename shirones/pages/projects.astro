@@ -1,0 +1,58 @@
+---
+import ProjectSection from "@components/organisms/ProjectSection.svelte";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import {
+	mergeProjectsWithInventory,
+	type ProjectItem,
+	sanitizeRepoInventory,
+} from "@shirone-plugins/repo-inventory";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { url } from "@utils/url-utils";
+import { projectsConfig } from "@/config/projectsConfig";
+import { projectsData } from "../config/data/projects";
+
+if (!projectsConfig.enable) {
+	return Astro.redirect("/404/");
+}
+
+const pageTitle = resolveI18nText(projectsConfig.title, I18nKey.projects);
+const pageDescription = resolveI18nText(
+	projectsConfig.description,
+	I18nKey.projectsBanner,
+);
+
+const inventoryModules = import.meta.glob<unknown>(
+	"../config/data/repo-inventory/snapshot.json",
+	{ eager: true, import: "default" },
+);
+const inventory = sanitizeRepoInventory(Object.values(inventoryModules)[0]);
+
+const items = mergeProjectsWithInventory({
+	config: {
+		disabledKeys: projectsConfig.disabledKeys,
+		items: projectsConfig.items as readonly ProjectItem[] | undefined,
+	},
+	items:
+		(projectsConfig.items as readonly ProjectItem[] | undefined) ??
+		(projectsData as readonly ProjectItem[]),
+	inventory,
+	resolveUrl: url,
+});
+const inventoryTime = inventory?.generatedAt ?? null;
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="projects"
+>
+	<ProjectSection
+		categories={projectsConfig.categories}
+		items={items}
+		title={pageTitle}
+		subtitle={pageDescription}
+		{inventoryTime}
+		client:visible
+	/>
+</MainGridLayout>

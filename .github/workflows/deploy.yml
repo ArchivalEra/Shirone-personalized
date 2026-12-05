@@ -175,8 +175,8 @@ jobs:
           node scripts/plugins/build.mjs
           node ../My-Shirone-Plugins/plugins/repo-inventory/bin/repo-inventory.mjs \
             --exclude-file "$CONTENT_DIR/data/repo-exclusions.txt" \
-            --out src/data/repo-inventory/snapshot.json
-          cp src/data/repo-inventory/snapshot.json public/sites.json
+            --out shirones/config/data/repo-inventory/snapshot.json
+          cp shirones/config/data/repo-inventory/snapshot.json public/sites.json
 
       - name: Build site
         run: pnpm build

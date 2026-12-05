@@ -9,15 +9,21 @@ import ProjectCard from "@components/molecules/ProjectCard.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import {
+	applyLiveInventory,
+	formatInventoryTimeUtc,
+	getProjectUiLabels,
+	type ProjectCategory,
+	type ProjectItem,
+	type RepoInventory,
+	repoNameFromRepository,
+} from "@shirone-plugins/repo-inventory";
 import { packMasonry, setupMasonry } from "@utils/masonry";
-import { repoNameFromRepository } from "@utils/repo-utils";
 import { url } from "@utils/url-utils";
 import { onMount } from "svelte";
-import type {
-	ProjectCategory,
-	ProjectItem,
-	RepoInventoryFile,
-} from "@/types/projectsConfig";
+import { siteConfig } from "@/config";
+
+const uiLabels = getProjectUiLabels(siteConfig.lang ?? "zh_CN");
 
 let {
 	categories = [] as ProjectCategory[],
@@ -51,18 +57,7 @@ type RefreshPhase = "idle" | "refreshing" | "failed";
 let refreshPhase = $state<RefreshPhase>("idle");
 
 /**
- * 固定 UTC 格式：SSR 与客户端必须产出同一字符串，否则水合会不一致。
- */
-function formatDataTime(iso: string): string {
-	const date = new Date(iso);
-	if (Number.isNaN(date.getTime())) return iso;
-	const pad = (value: number) => String(value).padStart(2, "0");
-	return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
-}
-
-/**
  * 手动刷新：只有用户显式点击才发起请求。
- * 遵循 maintaince.md 2.4 按需惰性加载契约——进入页面不拉取，刷新按钮即那个显式意图。
  */
 async function refreshInventory() {
 	if (refreshPhase === "refreshing") return;
@@ -70,23 +65,8 @@ async function refreshInventory() {
 	try {
 		const response = await fetch(url("/sites.json"), { cache: "no-store" });
 		if (!response.ok) throw new Error(String(response.status));
-		const data = (await response.json()) as RepoInventoryFile;
-		const entries = Array.isArray(data.entries) ? data.entries : [];
-		const byName = new Map(entries.map((entry) => [entry.name, entry]));
-		liveItems = liveItems.map((item) => {
-			const name = repoNameFromRepository(item.repository);
-			const found = name ? byName.get(name) : undefined;
-			return found
-				? {
-						...item,
-						state: {
-							pages: found.pages,
-							accelerated: found.accelerated,
-							pushedAt: found.pushedAt,
-						},
-					}
-				: item;
-		});
+		const data = (await response.json()) as RepoInventory;
+		liveItems = applyLiveInventory(liveItems, data);
 		if (typeof data.generatedAt === "string") dataTime = data.generatedAt;
 		refreshPhase = "idle";
 	} catch {
@@ -201,9 +181,13 @@ onMount(() => {
 	initialized = true;
 
 	if (!gridEl) return;
-	setupMasonry(gridEl);
-	document.fonts?.ready.then(() => packMasonry(gridEl)).catch(() => {});
+	const grid = gridEl;
+	const disconnect = setupMasonry(grid);
+	void document.fonts?.ready.then(() => {
+		if (grid.isConnected) packMasonry(grid);
+	});
 	return () => {
+		disconnect();
 		phaseTimers.forEach(clearTimeout);
 	};
 });
@@ -212,7 +196,8 @@ $effect(() => {
 	// 依赖 filteredItems 与 phase：过滤完成回到 idle 状态后重新打包
 	filteredItems;
 	if (phase === "idle" && gridEl) {
-		requestAnimationFrame(() => packMasonry(gridEl));
+		const grid = gridEl;
+		requestAnimationFrame(() => packMasonry(grid));
 	}
 });
 </script>
@@ -278,7 +263,7 @@ $effect(() => {
 	{#if dataTime}
 		<div class="projects-section__status" data-projects-status>
 			<span class="projects-section__status-time">
-				{i18n(I18nKey.statsUpdated)} · {formatDataTime(dataTime)}
+				{uiLabels.updatedPrefix} · {formatInventoryTimeUtc(dataTime)}
 			</span>
 			<button
 				type="button"
@@ -290,12 +275,12 @@ $effect(() => {
 			>
 				<Icon icon="material-symbols:refresh-rounded" aria-hidden="true" />
 				{refreshPhase === "refreshing"
-					? i18n(I18nKey.projectsRefreshing)
-					: i18n(I18nKey.projectsRefresh)}
+					? uiLabels.refreshing
+					: uiLabels.refresh}
 			</button>
 			{#if refreshPhase === "failed"}
 				<span class="projects-section__refresh-error" role="status">
-					{i18n(I18nKey.projectsRefreshFailed)}
+					{uiLabels.refreshFailed}
 				</span>
 			{/if}
 		</div>
@@ -330,7 +315,7 @@ $effect(() => {
 </Card>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
+@import "../../../node_modules/shirones/src/styles/breakpoints.styl"
 
 .projects-section
 	display: block
@@ -483,7 +468,8 @@ $effect(() => {
 		gap: 0.75rem
 		margin-top: 1.25rem
 
-		/* 瀑布流：仅 ≥md（单列下 packMasonry 自动清空定位，保持普通行距）。
+		/* 瀑布流：仅 ≥md（本断点内即使只排得下 1 列，packMasonry 也会写
+		   grid-row-end span，否则卡片只占 1 行 8px 会重叠）。
 		   约定与 PostPage/masonry.ts 同步：auto-rows 8px、row-gap 0、
 		   行距 16px 烘焙进 span（column-gap 与 ROW_GAP 同值） */
 		@media (min-width: bp-md)

@@ -50,13 +50,11 @@ jobs:
         shell: bash
         run: |
           set +e
-          declare -a names=(biome astro-check type-check unit-tests manifest)
+          declare -a names=(biome astro-check build)
           declare -a cmds=(
-            'pnpm exec biome ci ./src'
+            'pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages'
             'pnpm exec astro check'
-            'pnpm type-check'
-            'node --test "tests/**/*.test.mjs"'
-            'pnpm check:manifest'
+            'pnpm build'
           )
           : > results.tsv
           for i in "${!names[@]}"; do

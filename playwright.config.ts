@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { siteConfig } from "./src/config/siteConfig.ts";
+import { siteConfig } from "./shirones/config/siteConfig.ts";
 
 const rawBase = siteConfig.base ?? "/";
 const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;

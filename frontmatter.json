@@ -6,7 +6,7 @@
   "frontMatter.content.pageFolders": [
     {
       "title": "posts",
-      "path": "[[workspace]]/src/content/posts"
+      "path": "[[workspace]]/shirones/content/posts"
     }
   ],
   "frontMatter.taxonomy.contentTypes": [
@@ -54,6 +54,11 @@
         {
           "title": "draft",
           "name": "draft",
+          "type": "boolean"
+        },
+        {
+          "title": "hidden",
+          "name": "hidden",
           "type": "boolean"
         },
         {

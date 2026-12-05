@@ -14,10 +14,10 @@ export const CONFIG_DIRECTORY = "config";
 
 /** 页脚自定义 HTML：内容仓路径 -> 代码仓路径（原样拷贝，不参与 YAML 合并）。 */
 export const FOOTER_HTML_SOURCE = "footer.html";
-export const FOOTER_HTML_TARGET = "src/config/FooterConfig.html";
+export const FOOTER_HTML_TARGET = "shirones/config/FooterConfig.html";
 
-/** 生成物落点。放在 src/user/ 而非 src/generated/，否则图标收集会跳过它。 */
-export const GENERATED_CONFIG_FILE = "src/user/user-config.ts";
+/** 生成物落点。 */
+export const GENERATED_CONFIG_FILE = "shirones/user/user-config.ts";
 
 /**
  * @typedef {object} ConfigDomain
@@ -30,181 +30,181 @@ export const GENERATED_CONFIG_FILE = "src/user/user-config.ts";
 
 /** @type {readonly ConfigDomain[]} */
 export const CONFIG_DOMAINS = Object.freeze([
-	{ key: "site", file: "site", type: "SiteConfig", module: "@/types/config" },
+	{ key: "site", file: "site", type: "SiteConfig", module: "shirones/types/config.ts" },
 	{
 		key: "permalink",
 		file: "permalink",
 		type: "PermalinkConfig",
-		module: "@/types/permalinkConfig",
+		module: "shirones/types/permalinkConfig.ts",
 	},
 	{
 		key: "profile",
 		file: "profile",
 		type: "ProfileConfig",
-		module: "@/types/config",
+		module: "shirones/types/config.ts",
 	},
 	{
 		key: "license",
 		file: "license",
 		type: "LicenseConfig",
-		module: "@/types/config",
+		module: "shirones/types/config.ts",
 	},
 	{
 		key: "expressiveCode",
 		file: "expressive-code",
 		type: "ExpressiveCodeConfig",
-		module: "@/types/config",
+		module: "shirones/types/config.ts",
 	},
 	{
 		key: "announcement",
 		file: "announcement",
 		type: "AnnouncementConfig",
-		module: "@/types/announcementConfig",
+		module: "shirones/types/announcementConfig.ts",
 	},
 	{
 		key: "postList",
 		file: "post-list",
 		type: "PostListConfig",
-		module: "@/types/postListConfig",
+		module: "shirones/types/postListConfig.ts",
 	},
 	{
 		key: "article",
 		file: "article",
 		type: "ArticleConfig",
-		module: "@/types/articleConfig",
+		module: "shirones/types/articleConfig.ts",
 	},
 	{
 		key: "comment",
 		file: "comment",
 		type: "CommentConfig",
-		module: "@/types/commentConfig",
+		module: "shirones/types/commentConfig.ts",
 	},
 	{
 		key: "contextMenu",
 		file: "context-menu",
 		type: "ContextMenuConfig",
-		module: "@/types/contextMenuConfig",
+		module: "shirones/types/contextMenuConfig.ts",
 	},
-	{ key: "fab", file: "fab", type: "FabConfig", module: "@/types/fabConfig" },
+	{ key: "fab", file: "fab", type: "FabConfig", module: "shirones/types/fabConfig.ts" },
 	{
 		key: "sidebar",
 		file: "sidebar",
 		type: "SidebarConfig",
-		module: "@/types/sidebarConfig",
+		module: "shirones/types/sidebarConfig.ts",
 	},
 	{
 		key: "footer",
 		file: "footer",
 		type: "FooterConfig",
-		module: "@/types/footerConfig",
+		module: "shirones/types/footerConfig.ts",
 	},
 	{
 		key: "imageBloom",
 		file: "image-bloom",
 		type: "ImageBloomConfig",
-		module: "@/types/imageBloomConfig",
+		module: "shirones/types/imageBloomConfig.ts",
 	},
 	{
 		key: "skills",
 		file: "skills",
 		type: "SkillsConfig",
-		module: "@/types/skillsConfig",
+		module: "shirones/types/skillsConfig.ts",
 	},
 	{
 		key: "projects",
 		file: "projects",
 		type: "ProjectsConfig",
-		module: "@/types/projectsConfig",
+		module: "shirones/types/projectsConfig.ts",
 	},
 	{
 		key: "timeline",
 		file: "timeline",
 		type: "TimelineConfig",
-		module: "@/types/timelineConfig",
+		module: "shirones/types/timelineConfig.ts",
 	},
 	{
 		key: "devices",
 		file: "devices",
 		type: "DevicesConfig",
-		module: "@/types/devicesConfig",
+		module: "shirones/types/devicesConfig.ts",
 	},
 	{
 		key: "games",
 		file: "games",
 		type: "GamesConfig",
-		module: "@/types/gamesConfig",
+		module: "shirones/types/gamesConfig.ts",
 	},
 	{
 		key: "music",
 		file: "music",
 		type: "MusicConfig",
-		module: "@/types/musicConfig",
+		module: "shirones/types/musicConfig.ts",
 	},
 	{
 		key: "anime",
 		file: "anime",
 		type: "AnimeConfig",
-		module: "@/types/animeConfig",
+		module: "shirones/types/animeConfig.ts",
 	},
 	{
 		key: "font",
 		file: "font",
 		type: "FontConfig",
-		module: "@/types/fontConfig",
+		module: "shirones/types/fontConfig.ts",
 	},
 	{
 		key: "llms",
 		file: "llms",
 		type: "LlmsConfig",
-		module: "@/types/llmsConfig",
+		module: "shirones/types/llmsConfig.ts",
 	},
 	{
 		key: "umami",
 		file: "umami",
 		type: "UmamiConfig",
-		module: "@/types/umamiConfig",
+		module: "shirones/types/umamiConfig.ts",
 	},
 	{
 		key: "about",
 		file: "about",
 		type: "AboutConfig",
-		module: "@/types/aboutConfig",
+		module: "shirones/types/aboutConfig.ts",
 	},
 	{
 		key: "friends",
 		file: "friends",
 		type: "FriendsConfig",
-		module: "@/types/friendsConfig",
+		module: "shirones/types/friendsConfig.ts",
 	},
 	{
 		key: "moments",
 		file: "moments",
 		type: "MomentsConfig",
-		module: "@/types/momentsConfig",
+		module: "shirones/types/momentsConfig.ts",
 	},
 	{
 		key: "albums",
 		file: "albums",
 		type: "AlbumsConfig",
-		module: "@/types/albumsConfig",
+		module: "shirones/types/albumsConfig.ts",
 	},
 	{
 		key: "compass",
 		file: "compass",
 		type: "CompassConfig",
-		module: "@/types/compassConfig",
+		module: "shirones/types/compassConfig.ts",
 	},
 	{
 		key: "i18n",
 		file: "i18n",
 		type: "I18nConfig",
-		module: "@/types/i18nConfig",
+		module: "shirones/types/i18nConfig.ts",
 	},
 	{
 		key: "series",
 		file: "series",
 		type: "SeriesConfig",
-		module: "@/types/seriesConfig",
+		module: "shirones/types/seriesConfig.ts",
 	},
 	{
 		// 导航项要引用 LinkPresets 并调用 i18n()，无法用「默认值 ⊕ 覆盖」表达，
@@ -212,7 +212,7 @@ export const CONFIG_DOMAINS = Object.freeze([
 		key: "navBar",
 		file: "nav-bar",
 		type: "NavBarConfigOverride",
-		module: "@/types/navBarConfig",
+		module: "shirones/types/navBarConfig.ts",
 		partial: false,
 	},
 ]);

@@ -1,31 +1,26 @@
 {
-	"extends": "astro/tsconfigs/strict",
-	"include": ["src/**/*"],
-	"compilerOptions": {
-		"ignoreDeprecations": "6.0",
-		"strictNullChecks": true,
-		"allowJs": false,
-		"baseUrl": ".",
-		"declaration": true,
-		"plugins": [
-			{
-				"name": "@astrojs/ts-plugin"
-			}
-		],
-		"paths": {
-			"@/*": ["src/*"],
-			"@components/*": ["src/components/*"],
-			"@utils/*": ["src/utils/*"],
-			"@layouts/*": ["src/layouts/*"],
-			"@i18n/*": ["src/i18n/*"],
-			"@constants/*": ["src/constants/*"],
-			"@assets/*": ["src/assets/*"],
-			"@shirone/iconify-offline": [
-				"node_modules/@iconify/svelte/dist/OfflineIcon.svelte"
-			],
-			"@shirone/iconify-offline-functions": [
-				"node_modules/@iconify/svelte/dist/offline-functions.js"
-			]
-		}
-	}
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    ".content-src",
+    "zreflect",
+    "reflect-local"
+  ],
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "allowImportingTsExtensions": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./shirones/*", "./node_modules/shirones/src/*"],
+      "@components/*": ["./src/components/*", "./node_modules/shirones/src/components/*"],
+      "@utils/*": ["./node_modules/shirones/src/utils/*"],
+      "@layouts/*": ["./src/layouts/*", "./node_modules/shirones/src/layouts/*"],
+      "@i18n/*": ["./node_modules/shirones/src/i18n/*"],
+      "@constants/*": ["./node_modules/shirones/src/constants/*"],
+      "@assets/*": ["./shirones/assets/*", "./node_modules/shirones/src/assets/*"]
+    }
+  }
 }

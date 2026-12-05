@@ -38,9 +38,9 @@ export const SUPPORTED_SCHEMA_VERSION = 1;
  * 保持这一映射意味着 `banner.src: "assets/images/..."` 等现存配置写法语义不变。
  */
 export const DEFAULT_MOUNTS = Object.freeze({
-	content: "src/content",
-	data: "src/data",
-	assets: "src/assets",
+	content: "shirones/content",
+	data: "shirones/config/data",
+	assets: "shirones/assets",
 	public: "public",
 });
 
@@ -58,7 +58,7 @@ export const DEFAULT_MOUNTS = Object.freeze({
 export const PROTECTED_PATHS = Object.freeze([
 	"public/assets/anime/covers/**",
 	"public/assets/moments/thumbnails/**",
-	"src/assets/fonts/.subset/**",
+	".shirones/fonts/**",
 ]);
 
 const DISABLED_VALUES = new Set(["0", "false", "off", "no"]);

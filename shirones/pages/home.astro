@@ -1,0 +1,182 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import Pagination from "@components/molecules/Pagination.astro";
+import PostCard from "@components/organisms/PostCard.astro";
+import PostPage from "@components/organisms/PostPage.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { type FeedItem, mergeFeed } from "@shirone-plugins/mixed-feed";
+import { getPublishedInstant } from "@utils/content-date";
+import {
+	getListedPosts,
+	getSortedMoments,
+	type MomentItem,
+} from "@utils/content-utils";
+import { normalizePageSize } from "@utils/pagination";
+import { getPostUrl } from "@utils/url-utils";
+import type { GetStaticPaths } from "astro";
+import { getMomentAuthor } from "../components/author";
+import FeedMomentCard from "../components/FeedMomentCard.astro";
+import { POST_CARD_MIN_WIDTH, postListConfig } from "../config/postListConfig";
+
+type MomentWithCategory = MomentItem & { category?: string };
+
+export const getStaticPaths = (async ({ paginate }) => {
+	const posts = await getListedPosts();
+	if (!postListConfig.mixedFeed) {
+		return paginate(posts, {
+			pageSize: normalizePageSize(postListConfig.pageSize),
+		});
+	}
+
+	const [moments, rawMoments] = await Promise.all([
+		getSortedMoments(),
+		getCollection("moments"),
+	]);
+	const categoryById = new Map(
+		rawMoments.map((entry) => [
+			entry.id,
+			(entry.data as { category?: string }).category ?? "",
+		]),
+	);
+	const publicMoments: MomentWithCategory[] = moments
+		.filter((moment) => !moment.encrypted)
+		.map((moment) => ({
+			...moment,
+			category: categoryById.get(moment.id) || "",
+		}));
+
+	const feed = mergeFeed(posts, publicMoments, {
+		getPostPublished: (post) => getPublishedInstant(post.data),
+	});
+	return paginate(feed, {
+		pageSize: normalizePageSize(postListConfig.pageSize),
+	});
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const len = page.data.length;
+const isMixed = Boolean(postListConfig.mixedFeed);
+const momentAuthor = isMixed ? await getMomentAuthor() : null;
+const { mode, cover, cardWidth } = postListConfig.layout;
+const interval = 50;
+let delay = 0;
+---
+
+<MainGridLayout page="home">
+	{isMixed ? (
+		<div class:list={["m3e-post-list-shell", `m3e-post-list-shell--${cardWidth}`]}>
+			<div
+				id="post-list"
+				class:list={[
+					"transition m3e-post-list mb-4",
+					`m3e-post-list--${mode}`,
+					{ "m3e-post-list--cover-left": mode === "list" && cover === "left" },
+				]}
+				data-layout-mode={mode}
+				style={`--post-card-min: ${POST_CARD_MIN_WIDTH[cardWidth]};`}
+			>
+				{(page.data as FeedItem<CollectionEntry<"posts">, MomentWithCategory>[]).map((item) => {
+					const animStyle = `animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`;
+					if (item.type === "moment" && momentAuthor) {
+						return (
+							<FeedMomentCard
+								moment={item.data}
+								author={momentAuthor}
+								class="onload-animation"
+								style={animStyle}
+							/>
+						);
+					}
+					const entry = item.data as CollectionEntry<"posts">;
+					return (
+						<PostCard
+							entry={entry}
+							title={entry.data.title}
+							tags={entry.data.tags}
+							category={entry.data.category}
+							published={entry.data.published}
+							updated={entry.data.updated}
+							pinned={entry.data.pinned}
+							url={getPostUrl(entry)}
+							image={entry.data.image}
+							description={entry.data.description}
+							draft={entry.data.draft}
+							class:list="onload-animation"
+							style={animStyle}
+						/>
+					);
+				})}
+			</div>
+		</div>
+	) : (
+		<PostPage page={page} />
+	)}
+	<Pagination
+		class="mx-auto onload-animation"
+		page={page}
+		style={`animation-delay: calc(var(--content-delay) + ${len * 50}ms)`}
+	/>
+</MainGridLayout>
+
+{isMixed && (
+	<script is:inline>
+	(function () {
+		var el = document.getElementById("post-list");
+		if (!el) return;
+		let m;
+		try { m = localStorage.getItem("post-list-mode"); } catch { return; }
+		if (m !== "list" && m !== "grid") return;
+		if (m !== el.getAttribute("data-layout-mode")) {
+			el.classList.remove("m3e-post-list--list", "m3e-post-list--grid");
+			el.classList.add("m3e-post-list--" + m);
+			el.setAttribute("data-layout-mode", m);
+		}
+		if (m !== "grid") return;
+		var cols = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
+		if (cols <= 1) return;
+		var heights = new Array(cols).fill(0);
+		var cards = el.children;
+		for (var i = 0; i < cards.length; i++) {
+			var card = cards[i];
+			var shortest = 0;
+			for (var c = 1; c < cols; c++) if (heights[c] < heights[shortest]) shortest = c;
+			var h = card.offsetHeight + 16;
+			card.style.gridColumnStart = String(shortest + 1);
+			card.style.gridRowEnd = "span " + Math.ceil(h / 8);
+			heights[shortest] += h;
+		}
+	})();
+	</script>
+)}
+
+<style lang="stylus">
+@import "../../node_modules/shirones/src/styles/breakpoints.styl"
+.m3e-post-list-shell
+	container: post-list-layout / inline-size
+
+.m3e-post-list
+	display: flex
+	flex-direction: column
+	gap: var(--m3e-space-4)
+
+activate-post-grid()
+	display: grid
+	grid-template-columns: repeat(auto-fill, minmax(var(--post-card-min, 20rem), 1fr))
+	align-items: start
+	grid-auto-rows: 8px
+	row-gap: 0
+	column-gap: var(--m3e-space-4)
+
+@media (min-width: bp-md)
+	@container post-list-layout (min-width: 41rem)
+		.m3e-post-list-shell--compact .m3e-post-list--grid
+			activate-post-grid()
+
+	@container post-list-layout (min-width: 49rem)
+		.m3e-post-list-shell--regular .m3e-post-list--grid
+			activate-post-grid()
+
+	@container post-list-layout (min-width: 57rem)
+		.m3e-post-list-shell--relaxed .m3e-post-list--grid
+			activate-post-grid()
+</style>

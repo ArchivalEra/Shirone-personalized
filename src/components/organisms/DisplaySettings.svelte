@@ -19,8 +19,7 @@ import {
 	MC_STYLES,
 	type McSpec,
 	type McStyle,
-	resolveScheme,
-} from "@utils/mc-utils";
+} from "@utils/mc-types";
 import {
 	getDefaultHue,
 	getDefaultTextureOpacity,
@@ -36,7 +35,14 @@ import {
 	setTexturePreset,
 	setWallpaperMode,
 } from "@utils/setting-utils";
-import { getSpec, getStyle, setSpec, setStyle } from "@utils/theme-utils";
+import {
+	getSpec,
+	getStyle,
+	loadSchemeEngine,
+	setSpec,
+	setStyle,
+	warnSchemeEngineUnavailable,
+} from "@utils/theme-utils";
 import { onMount } from "svelte";
 import {
 	getDefaultSpec,
@@ -64,6 +70,25 @@ let dark = $state(
 );
 
 let motionReduced = $state(false);
+// 九宫格色卡在面板首次打开前不计算（9 次配色解算只在用户真正查看时发生）
+let panelOpened = $state(false);
+// 配色引擎（约 80 KB）不进首屏：面板首次打开时才加载，到达前色卡留空
+let schemeEngine = $state<Awaited<ReturnType<typeof loadSchemeEngine>> | null>(
+	null,
+);
+let schemeEngineRequested = false;
+// 加载失败（断网、部署后旧文件已不存在）时色卡继续留空，下次打开面板再试一次
+function requestSchemeEngine() {
+	if (schemeEngine || schemeEngineRequested) return;
+	schemeEngineRequested = true;
+	void loadSchemeEngine()
+		.then((engine) => {
+			schemeEngine = engine;
+		}, warnSchemeEngineUnavailable)
+		.finally(() => {
+			schemeEngineRequested = false;
+		});
+}
 
 // 文章列表布局（list/grid）：初始值取访客偏好，变化时存储 + FLIP 重排
 const defaultLayoutMode = defaultMode();
@@ -127,7 +152,30 @@ onMount(() => {
 		attributeFilter: ["class"],
 	});
 	motionReduced = getMotionPreference();
-	return () => observer.disconnect();
+	const panel = document.getElementById("display-setting");
+	// 引擎到手之前一直观察：每次打开面板都会再请求一次，直到加载成功
+	let panelWasOpen = false;
+	const onPanelClassChange = () => {
+		const open = !panel?.classList.contains("float-panel-closed");
+		if (open && !panelWasOpen) {
+			panelOpened = true;
+			requestSchemeEngine();
+		}
+		panelWasOpen = open;
+		if (schemeEngine) panelObserver.disconnect();
+	};
+	const panelObserver = new MutationObserver(onPanelClassChange);
+	if (panel) {
+		panelObserver.observe(panel, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+		onPanelClassChange();
+	}
+	return () => {
+		observer.disconnect();
+		panelObserver.disconnect();
+	};
 });
 
 /** 完整重置：色相 / 配色风格 / Color Spec / 列表布局 / 背景纹理 全部还原为站点默认（点击即生效，无确认弹窗） */
@@ -217,7 +265,8 @@ function styleKey(s: McStyle): I18nKey {
 
 /** 某个风格在当前色相/明暗/规范下的 primary/secondary/tertiary */
 function styleColors(s: McStyle, h: number, d: boolean, sp: McSpec) {
-	const scheme = resolveScheme(h, d, s, sp);
+	if (!schemeEngine) return null;
+	const scheme = schemeEngine.resolveScheme(h, d, s, sp);
 	return {
 		primary: scheme.primary ?? "#888",
 		secondary: scheme.secondary ?? "#888",
@@ -226,14 +275,17 @@ function styleColors(s: McStyle, h: number, d: boolean, sp: McSpec) {
 }
 
 /** 当前主色（标题右侧预览圆点） */
-const currentColor = $derived(styleColors(style, hue, dark, spec).primary);
+const currentColor = $derived(
+	(panelOpened ? styleColors(style, hue, dark, spec)?.primary : null) ??
+		"transparent",
+);
 
 /** 9 个风格的色卡预览（3×3 网格） */
 const stylePreviews = $derived(
 	MC_STYLES.map((s) => ({
 		style: s,
 		label: i18n(styleKey(s)),
-		colors: styleColors(s, hue, dark, spec),
+		colors: panelOpened ? styleColors(s, hue, dark, spec) : null,
 	})),
 );
 </script>
@@ -247,9 +299,9 @@ const stylePreviews = $derived(
                 <div class="flex gap-2 font-bold text-lg text-[var(--on-surface)] transition relative ml-3">
                     <AccentBar size="small" class="absolute -left-3 top-[0.33rem]" />
                     {i18n(I18nKey.themeColor)}
-                    <button aria-label="Reset to Default" class="float-control w-7 h-7 rounded-md active:scale-90 will-change-transform flex items-center justify-center"
+                    <button aria-label={i18n(I18nKey.resetToDefault)} class="float-control w-7 h-7 rounded-md active:scale-90 will-change-transform flex items-center justify-center"
                             class:opacity-0={!isDirty} class:pointer-events-none={!isDirty} onclick={confirmReset}>
-                        <Icon icon="fa6-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
+                        <Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
                     </button>
                 </div>
                 <div class="flex gap-1 items-center">
@@ -282,9 +334,9 @@ const stylePreviews = $derived(
                                 onclick={() => (style = p.style)}
                             >
                                 <span class="m3-style-cell__dots">
-                                    <span class="m3-style-cell__dot" style={`background: ${p.colors.primary}`}></span>
-                                    <span class="m3-style-cell__dot" style={`background: ${p.colors.secondary}`}></span>
-                                    <span class="m3-style-cell__dot" style={`background: ${p.colors.tertiary}`}></span>
+                                    <span class="m3-style-cell__dot" style={p.colors && `background: ${p.colors.primary}`}></span>
+                                    <span class="m3-style-cell__dot" style={p.colors && `background: ${p.colors.secondary}`}></span>
+                                    <span class="m3-style-cell__dot" style={p.colors && `background: ${p.colors.tertiary}`}></span>
                                 </span>
                                 <span class="m3-style-cell__name">{p.label}</span>
                             </button>

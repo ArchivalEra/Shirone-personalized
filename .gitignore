@@ -1,6 +1,11 @@
 # build output
 dist/
 
+# integration cache (esbuild config bundles, plugin-mode font subsets)
+.shirones/
+.shirones-ts-*/
+.shirones-backup/
+
 # content repository working copy, provenance, and safe cleanup backups
 .content-src/
 .content-backup/
@@ -26,39 +31,28 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
-.vercel
-
-package-lock.json
-bun.lockb
-yarn.lock
-
 # ide
 .idea
 
-# generated font subsets
-src/assets/fonts/.subset/
-
-# generated local icon collection
-src/generated/local-icon-collections.ts
-*.iml
-
 # anime snapshot data & downloaded covers
-src/data/anime-snapshots/*.json
+shirones/config/data/anime-snapshots/*.json
 public/assets/anime/covers/*
 !public/assets/anime/covers/.gitkeep
 
 # repository inventory (build-time probe output: joined at build, published for refresh)
-src/data/repo-inventory/*.json
+shirones/config/data/repo-inventory/*.json
 public/sites.json
 
-# Mellow-Player engine bundle (built on demand from a sibling checkout; the
-# player repo stays the source of truth, so a copy here would only go stale)
+# Mellow-Player engine bundle
 public/vendor/*
 !public/vendor/.gitkeep
 
 # generated responsive moment thumbnails
 public/assets/moments/thumbnails/*
 !public/assets/moments/thumbnails/.gitkeep
+
+# materialized local fonts for shirones font pipeline
+src/assets/fonts/
 
 # local tooling artifacts
 .zcode/
@@ -71,11 +65,4 @@ test-results/
 playwright-report/
 tests/site/visual.spec.ts-snapshots/
 
-# Lighthouse local reports
-artifacts/lighthouse/*
-!artifacts/lighthouse/.gitkeep
-.lighthouseci/
-
-# generated AI skills plugin packages
-artifacts/shirone-ai-*
-zreflect/__pycache__/
+__pycache__/

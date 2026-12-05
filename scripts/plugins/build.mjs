@@ -102,6 +102,13 @@ if (existsSync(steamRecentTs)) {
 	console.log("[plugins:build] ✓ @shirone-plugins/steam-recent built");
 }
 
+// 9. Build mixed-feed
+const mixedFeedTs = resolve(pluginsDir, "mixed-feed/tsconfig.json");
+if (existsSync(mixedFeedTs)) {
+	execFileSync(tscBin, ["-p", mixedFeedTs, ...tscArgs], { stdio: "inherit" });
+	console.log("[plugins:build] ✓ @shirone-plugins/mixed-feed built");
+}
+
 // 8. Bundle the Mellow-Player engine the surface loads on demand.
 // Deliberately outside the theme bundle: the theme depends on the module URL,
 // not on the player's source. A no-op when the sibling checkout is absent.

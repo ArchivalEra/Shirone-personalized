@@ -1,0 +1,41 @@
+{
+  "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
+  "knobs_sha256": "dc6d5b7c812d01fede0a41e7b79e953fbf54bd64bd62b66736f379e8b4e961b6",
+  "local_scripts": {
+    "reflect-local/hook.py": "133ef51078819b0c09e9da75d2630a389b991b465991380dfb748a58318fbeea",
+    "reflect-local/measure_site.py": "7a7833705a2fec2af6a5153af48c3a9b370cd2c655578eb4c8d4d5fcfe5db984"
+  },
+  "lock_core": true,
+  "off_gates": [
+    "check_ab.py",
+    "check_invariants.py",
+    "check_locks.py",
+    "check_pins.py",
+    "check_world.py",
+    "doctor.py"
+  ],
+  "policy_files": {
+    "secrets.json": "0de499ca0deb6b48fd3fbef910df8dfacdb2ce215ec2121cb5877c99b8f528cb"
+  },
+  "principles": {
+    "no_principles": false,
+    "principles_md_sha256": "ae3fd1024b23681e850d40f51ec629a817ef22deb096b94a509af87f4835e9df"
+  },
+  "questions": {
+    "questions/02-atoms-unlanded-majority.md": {
+      "body_sha256": "9dacf82d934885aa330a430a8a01275c1a729698da31140b7c45d96515cd0c29",
+      "settling": "`python3 -c \"import json,os,sys;p=json.load(open('package.json',encoding='utf-8'));ok=not os.path.exists('src/components/atoms/manifest.json') and 'shirones' in p.get('dependencies',{});print('package_mode_retired_atoms=%s' % ok);sys.exit(0 if ok else 1)\"` -- rc=0 => forked atoms manifest retired in favor of shirones package dependency; rc!=0 => forked atoms manifest still present or shirones dependency missing",
+      "sha256": "f946ef8c44bfaa228a298f901e6fb3e764dfd13ba54e69bd88cc4965f7e31514",
+      "status": "resolved"
+    }
+  },
+  "questions_dir": "questions",
+  "repo": "ArchivalEra/Shirone-personalized",
+  "revoked_ids": [],
+  "schema": 2,
+  "suite_seq": 33,
+  "suite_tree_sha256": "216cd38715abded2f2b587200260b24aa2090c2f5fffdcbeda8bd2e4a52dd934",
+  "upstream_ref": "refs/heads/main",
+  "upstream_repo": "ArchivalEra/Einfacht",
+  "upstream_workflow": "ArchivalEra/Einfacht/.github/workflows/attest-suite.yml"
+}

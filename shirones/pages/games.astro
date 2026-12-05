@@ -1,0 +1,53 @@
+---
+import GamesSection from "@components/organisms/GamesSection.svelte";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import {
+	type RecentGameItem,
+	resolveSteamRecentOptions,
+} from "@shirone-plugins/steam-recent";
+import SteamRecentSection from "@shirone-plugins/steam-recent/section/SteamRecentSection.svelte";
+import { resolveAsset } from "@utils/asset-utils";
+import { resolveGamesData } from "@utils/feature-data";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { gamesConfig } from "@/config/gamesConfig";
+
+if (!gamesConfig.enable) {
+	return Astro.redirect("/404/");
+}
+
+const pageTitle = resolveI18nText(gamesConfig.title, I18nKey.games);
+const pageDescription = resolveI18nText(
+	gamesConfig.description,
+	I18nKey.gamesBanner,
+);
+
+const recentModules = import.meta.glob<{ games?: RecentGameItem[] }>(
+	"../config/data/games.recent.json",
+	{ eager: true, import: "default" },
+);
+const recentGames = Object.values(recentModules)[0]?.games ?? [];
+const recentOptions = resolveSteamRecentOptions({ enable: true });
+
+const items = await Promise.all(
+	resolveGamesData(gamesConfig).map(async (game) => ({
+		...game,
+		cover: game.cover ? await resolveAsset(game.cover) : undefined,
+	})),
+);
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="games"
+>
+	<GamesSection
+		categories={gamesConfig.categories}
+		items={items}
+		title={pageTitle}
+		subtitle={pageDescription}
+		client:visible
+	/>
+	<SteamRecentSection options={recentOptions} games={recentGames} />
+</MainGridLayout>

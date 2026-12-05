@@ -55,11 +55,16 @@ const NON_CONTENT_DIRECTORIES = new Set([
 	".git",
 	".github",
 	".vscode",
+	".agents",
+	".githooks",
 	CONFIG_DIRECTORY,
 	"docs",
 	"node_modules",
+	"questions",
+	"reflect-hooks",
 	"scripts",
 	"templates",
+	"zreflect",
 ]);
 
 const args = new Set(process.argv.slice(2));
@@ -140,8 +145,27 @@ function collectDirectories(directory, prefix = "", accumulator = []) {
  */
 const MTIME_TOLERANCE_MS = 1;
 
-function needsCopy(sourcePath, targetPath) {
+function normalizeDataModuleText(text) {
+	return text
+		.replaceAll('from "../types/', 'from "@/types/')
+		.replaceAll("from '../types/", "from '@/types/")
+		.replaceAll('"assets/', '"../shirones/assets/')
+		.replaceAll("'assets/", "'../shirones/assets/")
+		.replaceAll("fa6-brands:", "fa7-brands:")
+		.replaceAll("fa6-solid:", "fa7-solid:")
+		.replaceAll("fa6-regular:", "fa7-solid:");
+}
+
+function isTransformedDataFile(targetDir, relativePath) {
+	return targetDir === "shirones/config/data" && relativePath.endsWith(".ts");
+}
+
+function needsCopy(sourcePath, targetPath, transform = false) {
 	if (!existsSync(targetPath)) return true;
+	if (transform) {
+		const nextText = normalizeDataModuleText(readFileSync(sourcePath, "utf8"));
+		return readFileSync(targetPath, "utf8") !== nextText;
+	}
 	const source = statSync(sourcePath);
 	const target = statSync(targetPath);
 	return (
@@ -150,8 +174,13 @@ function needsCopy(sourcePath, targetPath) {
 	);
 }
 
-function copyPreservingMtime(sourcePath, targetPath) {
+function copyPreservingMtime(sourcePath, targetPath, transform = false) {
 	mkdirSync(dirname(targetPath), { recursive: true });
+	if (transform) {
+		const nextText = normalizeDataModuleText(readFileSync(sourcePath, "utf8"));
+		writeFileSync(targetPath, nextText, "utf8");
+		return;
+	}
 	copyFileSync(sourcePath, targetPath);
 	const source = statSync(sourcePath);
 	utimesSync(targetPath, source.atime, source.mtime);
@@ -354,8 +383,9 @@ function syncMount(sourceRoot, sourceDir, targetDir, resolved) {
 
 		const sourcePath = join(sourceAbsolute, relativePath);
 		const targetPath = join(targetAbsolute, relativePath);
-		if (!needsCopy(sourcePath, targetPath)) continue;
-		if (!options.dryRun) copyPreservingMtime(sourcePath, targetPath);
+		const transform = isTransformedDataFile(targetDir, relativePath);
+		if (!needsCopy(sourcePath, targetPath, transform)) continue;
+		if (!options.dryRun) copyPreservingMtime(sourcePath, targetPath, transform);
 		copied += 1;
 	}
 
@@ -445,6 +475,15 @@ function runSync() {
 		mountStats[targetDir] = stats;
 		totalCopied += stats.copied;
 		totalRemoved += stats.removed;
+	}
+
+	// shirones@0.1.7 validates local font paths under `src/assets/fonts/` and
+	// resolves them from `<projectRoot>/src/assets/fonts/`. Mirror synced fonts there.
+	if (!options.dryRun && existsSync(join(sourceRoot, "assets/fonts"))) {
+		syncMount(sourceRoot, "assets/fonts", "src/assets/fonts", {
+			...resolved,
+			prune: true,
+		});
 	}
 
 	// 配置覆盖必须在挂载之后：类型校验会读到内容仓刚物化过来的 src/data/*.ts。

@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+import MomentSection from "@components/organisms/MomentSection.svelte";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getSortedMoments } from "@utils/content-utils";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { momentsConfig } from "@/config";
+import { getMomentAuthor } from "../components/author";
+
+if (!momentsConfig.enable) {
+	return Astro.redirect("/404/");
+}
+
+const pageTitle = resolveI18nText(momentsConfig.title, I18nKey.moments);
+const pageDescription = resolveI18nText(
+	momentsConfig.description,
+	I18nKey.momentsBanner,
+);
+
+const [rawMoments, rawEntries, author] = await Promise.all([
+	getSortedMoments(),
+	getCollection("moments"),
+	getMomentAuthor(),
+]);
+const categoryById = new Map(
+	rawEntries.map((entry) => [
+		entry.id,
+		(entry.data as { category?: string }).category ?? "",
+	]),
+);
+const moments = rawMoments.map((moment) => ({
+	...moment,
+	category: categoryById.get(moment.id) || "",
+}));
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription} page="moments">
+	<MomentSection {moments} {author} title={pageTitle} subtitle={pageDescription} client:visible />
+</MainGridLayout>

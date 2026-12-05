@@ -13,6 +13,7 @@ import { i18n } from "@i18n/translation";
 import type { MomentItem } from "@utils/content-utils";
 import { formatDateToYYYYMMDDHHmm } from "@utils/date-utils";
 import { reveal } from "@utils/motion";
+import type { Snippet } from "svelte";
 
 export type MomentAuthor = {
 	name: string;
@@ -23,17 +24,21 @@ export type MomentAuthor = {
 	url: string;
 };
 
+type MomentWithCategory = MomentItem & { category?: string };
+
 let {
 	moment,
 	author,
 	/** stagger 入场延迟 ms（由列表传入：第 i 项 i × step） */
 	delay = 0,
 	class: className = "",
+	children,
 }: {
-	moment: MomentItem;
+	moment: MomentWithCategory;
 	author: MomentAuthor;
 	delay?: number;
 	class?: string;
+	children?: Snippet;
 } = $props();
 
 const publishedAt = $derived(new Date(moment.published));
@@ -63,6 +68,12 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 					{moment.category}
 				</span>
 			{/if}
+			{#if moment.encrypted}
+				<span class="moment-card__badge moment-card__badge--encrypted">
+					<Icon icon="material-symbols:lock-rounded" aria-hidden="true" />
+					{i18n(I18nKey.postEncryptedBadge)}
+				</span>
+			{/if}
 			{#if moment.mood}
 				<span class="moment-card__badge" aria-hidden="true">
 					<Icon icon={moment.mood} />
@@ -79,38 +90,42 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 		<time class="moment-card__time" datetime={moment.published}>{timeText}</time>
 	</header>
 
-	{#if moment.html.trim()}
-		<div class="moment-card__content custom-md">
-			<!-- 正文为构建期渲染产物（站点 markdown 插件链），非用户输入 -->
-			{@html moment.html}
-		</div>
-	{/if}
+	{#if children}
+		{@render children()}
+	{:else}
+		{#if moment.html.trim()}
+			<div class="moment-card__content custom-md">
+				<!-- 正文为构建期渲染产物（站点 markdown 插件链），非用户输入 -->
+				{@html moment.html}
+			</div>
+		{/if}
 
-	{#if moment.images.length > 0}
-		<MomentGallery images={moment.images} />
-	{/if}
+		{#if moment.images.length > 0}
+			<MomentGallery images={moment.images} />
+		{/if}
 
-	{#if moment.location || moment.tags.length > 0}
-		<footer class="moment-card__footer">
-			{#if moment.location}
-				<span class="moment-card__location">
-					<Icon icon="material-symbols:location-on-outline-rounded" aria-hidden="true" />
-					{moment.location}
-				</span>
-			{/if}
-			{#if moment.tags.length > 0}
-				<div class="moment-card__tags">
-					{#each moment.tags as tag (tag)}
-						<span class="moment-card__tag">#{tag}</span>
-					{/each}
-				</div>
-			{/if}
-		</footer>
+		{#if moment.location || moment.tags.length > 0}
+			<footer class="moment-card__footer">
+				{#if moment.location}
+					<span class="moment-card__location">
+						<Icon icon="material-symbols:location-on-outline-rounded" aria-hidden="true" />
+						{moment.location}
+					</span>
+				{/if}
+				{#if moment.tags.length > 0}
+					<div class="moment-card__tags">
+						{#each moment.tags as tag (tag)}
+							<span class="moment-card__tag">#{tag}</span>
+						{/each}
+					</div>
+				{/if}
+			</footer>
+		{/if}
 	{/if}
 </article>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
+@import "../../../node_modules/shirones/src/styles/breakpoints.styl"
 
 .moment-card
 	display: flex
@@ -171,6 +186,10 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 		&--pinned
 			background: var(--primary-container)
 			color: var(--on-primary-container)
+
+		&--encrypted
+			background: var(--secondary-container)
+			color: var(--on-secondary-container)
 
 	&__time
 		margin-left: auto
