@@ -1,0 +1,74 @@
+THIRD-PARTY SOFTWARE AND ASSET LICENSES
+=======================================
+
+This repository (Shirone-personalized) is licensed under the Mozilla Public License Version 2.0 (MPL-2.0).
+It incorporates and builds upon upstream MIT-licensed works and redistributes open-source assets under the
+following licenses and copyright notices.
+
+--------------------------------------------------------------------------------
+1. Upstream Theme: Shirone / shirones (MIT)
+--------------------------------------------------------------------------------
+Copyright (c) 2024 saicaca
+Copyright (c) 2026 matsuzaka-yuki
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+2. Workspace Plugins: My-Shirone-Plugins (MIT)
+--------------------------------------------------------------------------------
+Copyright (c) 2026 ArchivalEra
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+3. Bundled Fonts (SIL Open Font License 1.1 - OFL-1.1)
+--------------------------------------------------------------------------------
+- Outfit:
+  Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+- JetBrains Mono:
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+- Roboto:
+  Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
+- Yozai Medium:
+  Copyright 2021-2024 The Yozai Font Project Authors (https://github.com/lxgw/yozai-font)
+
+Licensed under the SIL Open Font License, Version 1.1:
+https://scripts.sil.org/OFL
+
+--------------------------------------------------------------------------------
+4. Icon Sets (@iconify-json/fa7-brands, @iconify-json/fa7-solid - CC-BY-4.0)
+--------------------------------------------------------------------------------
+Font Awesome Free Icons — Copyright (c) Fonticons, Inc. (https://fontawesome.com/)
+Licensed under CC-BY-4.0: https://creativecommons.org/licenses/by/4.0/

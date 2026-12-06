@@ -17,6 +17,7 @@ permissions:
 env:
   PLUGINS_REPOSITORY: ArchivalEra/My-Shirone-Plugins
   MELLOW_REPOSITORY: ArchivalEra/Mellow-Player
+  CONTRACT_REPOSITORY: ArchivalEra/Static-Contract
 
 jobs:
   quality:
@@ -44,6 +45,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
         with:
+          version: 12.5.1
           run_install: false
 
       - name: Set up Node.js
@@ -86,6 +88,12 @@ jobs:
           repository: ${{ env.MELLOW_REPOSITORY }}
           path: .mellow-src
 
+      - name: Checkout Static-Contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.CONTRACT_REPOSITORY }}
+          path: .static-contract-src
+
       - name: Link plugins
         run: |
           mkdir -p "$RUNNER_WORKSPACE/My-Shirone-Plugins"
@@ -94,6 +102,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
         with:
+          version: 12.5.1
           run_install: false
 
       - name: Set up Node.js
@@ -115,6 +124,11 @@ jobs:
 
       - name: Build production site
         run: pnpm build
+
+      - name: Verify Static-Contract l2.1 rolling license compliance
+        run: |
+          pnpm license:emit
+          python3 .static-contract-src/tools/check-license-l2.py --base dist --profile rolling
 
       - name: Verify the player plugin against the engine build
         env:

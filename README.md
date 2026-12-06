@@ -32,7 +32,8 @@ pnpm test             # Run Playwright smoke tests
 
 > Optional external content mode: copy `.env.example` to `.env` and set `CONTENT_DIR` or `CONTENT_REPO_URL` if you want `pnpm content:sync` to pull posts from an external content repository. Without `.env`, it runs in self-contained `local` mode.
 
-## Credits
+## Credits & License
 
-- Upstream theme: [LyraVoid/Shirone](https://github.com/LyraVoid/Shirone) (`shirones` on npm)
-- Plugins: [ArchivalEra/My-Shirone-Plugins](https://github.com/ArchivalEra/My-Shirone-Plugins)
+- Repository license: [MPL-2.0](LICENSE) (third-party MIT, OFL-1.1, and CC-BY-4.0 notices preserved in [`public/THIRD_PARTY_LICENSES.txt`](public/THIRD_PARTY_LICENSES.txt); rolling `l2.1` manifest generated via `pnpm license:emit`).
+- Upstream theme: [LyraVoid/Shirone](https://github.com/LyraVoid/Shirone) (`shirones` on npm, MIT)
+- Plugins: [ArchivalEra/My-Shirone-Plugins](https://github.com/ArchivalEra/My-Shirone-Plugins) (MIT)

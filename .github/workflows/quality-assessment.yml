@@ -25,12 +25,12 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9.14.4
+          version: 12.5.1
           run_install: false
 
       - name: Install dependencies
@@ -87,7 +87,6 @@ jobs:
           {
             echo ""
             echo "Assessment uses each repository's existing gates (no new lint rules)."
-            echo "GitRoll context: findings are triaged as own / external bytes / false positive; see trash-can@gitroll/2026-11-12/_round3-internal-accounting.md."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload logs

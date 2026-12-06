@@ -3,7 +3,7 @@
   "type": "module",
   "version": "2.0.5",
   "description": "Personalized Material 3 Expressive frontend branch and style playground running on shirones npm package + My-Shirone-Plugins",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "private": true,
   "scripts": {
     "dev": "node scripts/plugins/build.mjs && node scripts/content/sync.mjs && astro dev",
@@ -18,6 +18,7 @@
     "content:validate": "node scripts/content/sync.mjs --dry-run",
     "anime:sync": "node scripts/anime/sync.mjs",
     "build": "node scripts/plugins/build.mjs && node scripts/content/sync.mjs && astro build",
+    "license:emit": "node scripts/license/emit-l2.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "format": "biome format --write ./src ./shirones/scripts ./shirones/pages",
