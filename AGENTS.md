@@ -1,26 +1,20 @@
-# Agent Instructions for Shirone-personalized (Package Mode)
+# Agent Instructions for Shirone-personalized
 
-## Truth Sources & Routing
+## Package-Mode Customization & Upstream Upgrades
 
-- **Measured live state**: [`STATE.md`](STATE.md) and [`FACTS.json`](FACTS.json) (`reflect-local/measure_site.py`).
-- **Hard rules**: [`PRINCIPLES.md`](PRINCIPLES.md) (`zreflect/doc.py` + `zreflect/registry.py`).
-- **Questions & resolutions**: [`questions/`](questions/).
-- **History & retired mechanisms**: [`HISTORY/`](HISTORY/) (`REFLECT_HISTORY_MODE=folder`, unscanned changelog and architectural notes).
+- Track upstream `LyraVoid/Shirone` via `pnpm up shirones` — **never** `git merge upstream/main` or copy core theme files from `node_modules/shirones` back into `src/`.
+- Layer customizations narrowest-first: `shirones/user/user-config.ts` (theme/feature config overrides) → `shirones/scripts/` & `shirones/pages/` (official plugin/route APIs) → `src/components/` & `src/layouts/` (minimal path-matched mirrors only when plugin hooks cannot reach).
+- `shirones/config/data/` holds `games.recent.json`, `games.steam.json`, and `repo-exclusions.txt` read via `import.meta.glob` in `shirones/pages/`, not by `shirones` core — ignore `[overrides] ... match no module` build warnings for those files.
 
-## Layout
+## Sibling Plugins & Local Traps
 
-- `shirones/config/` — base theme TypeScript config modules reading overrides from `shirones/user/user-config.ts`.
-- `shirones/config/data/` — showcase data modules (`friends.ts`, `projects.ts`, `skills.ts`, `games.ts`, etc.).
-- `shirones/content/` — sample posts, moments, spec, and series collections.
-- `shirones/scripts/` — official Shirone plugin scripts (`api.markdown.*`, `api.routes.*`, `api.icons.scan`).
-- `shirones/pages/` & `shirones/components/` — route replacements registered via `api.routes.replace(...)`.
-- `src/components/` & `src/layouts/` — minimal mirrored theme component/layout overrides.
-- `src/content.config.ts` — collection wiring using schemas imported from `shirones/collections`.
+- `@shirone-plugins/*` links to `../My-Shirone-Plugins/plugins/*`. After editing sibling plugins or on a fresh checkout, run `pnpm plugins:build` before `astro check` or `pnpm build`.
+- `pnpm build` executes `scripts/content/sync.mjs` first; keep `.env` free of `CONTENT_DIR` to stay in self-contained `local` mode (setting `CONTENT_DIR` overwrites `shirones/content/` and `shirones/user/user-config.ts`).
+- `playwright.config.ts` starts `astro dev`, which fails remote Fontsource fetches under proxy/offline shells; run `tests/smoke.spec.ts` against `pnpm exec astro preview --host` with `NO_PROXY=localhost,127.0.0.1` instead.
 
-## Rules & Workflow
+## Einfacht Governance & Verification
 
-- Use `pnpm` exclusively (`only-allow pnpm`); by default the repo runs in self-contained `local` mode (optional `CONTENT_DIR` syncs via `pnpm content:sync`).
-- Do not fork upstream theme core files back into `src/`; customize via `shirones/scripts/`, `shirones/pages/`, or narrow component overrides.
-- Persistent Swup shell components must rebind on `content:replace` / `page:view` and clean up listeners/timers on unmount; pure-SSR paths use `astro-icon`.
-- Run `pnpm plugins:build`, `pnpm exec astro check`, `pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages`, `pnpm build`, and `python3 zreflect/registry.py --run commit` before committing changes.
-- Remotes: `origin` (`ArchivalEra/Shirone-personalized`), `upstream` (`LyraVoid/Shirone`). Einfacht configuration lives in `knobs.json`, `ANCHORS.json`, `secrets.json`, `PRINCIPLES.md`, `STATE.md`, `HISTORY/`, `questions/`, and `reflect-local/`.
+- Truth sources: [`STATE.md`](STATE.md) + [`FACTS.json`](FACTS.json) (`reflect-local/measure_site.py`), [`PRINCIPLES.md`](PRINCIPLES.md), [`questions/`](questions/), and [`HISTORY/`](HISTORY/) (unscanned changelog folder).
+- `AGENTS.md` is on `REFLECT_DOCS` (`knobs.json`): avoid bare numbers and retired filenames; do not hand-edit `STATE.md` or `FACTS.json` (on legitimate structural count changes, run `python3 zreflect/facts.py --accept-changes=<key> && python3 zreflect/facts.py --render-doc`).
+- `zreflect/`, `knobs.json`, `ANCHORS.json`, `secrets.json`, `PRINCIPLES.md`, and `reflect-local/` are sealed (`trust.py`); do not edit them unless explicitly changing governance.
+- Verify before commit: `pnpm plugins:build && pnpm exec astro check && pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages && pnpm build && python3 zreflect/registry.py --run commit`.
