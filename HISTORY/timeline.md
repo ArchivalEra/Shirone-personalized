@@ -3,6 +3,11 @@
 > Historical changelog migrated from retired `maintaince.md` and root `HISTORY.md`.
 > Living state lives in `STATE.md`; hard rules live in `PRINCIPLES.md`; open/settled questions live in `questions/`.
 
+## 2026-12-06 — Retire `/MangoMesa/` Blog Deployment
+
+- Retired `/MangoMesa/` blog publishing on `isui.ren` and moved `/repo/` directly into `ArchivalEra/isui.ren-heart` (`scripts/repo-index/`).
+- Disabled automated triggers (`push`, `repository_dispatch`, `schedule`) in `.github/workflows/deploy.yml` with `if: false` on the deploy job so future pushes or cron events cannot overwrite `isui.ren-heart@deploy`.
+
 ## 2026-12-05 — Package-Mode Rebuild (`shirones@0.1.7`) & Overturned Question `02`
 
 - Rebuilt `Shirone-personalized` from a full upstream theme fork onto the `shirones@0.1.7` npm package (`astro.config.mjs` `integrations: [whatImDoing(), mellowPlayer(), shirones()]`), preserving external content sync from `ArchivalEra/isui.ren-Blog` and sibling plugins from `ArchivalEra/My-Shirone-Plugins`.

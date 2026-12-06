@@ -1,35 +1,15 @@
-# 双仓部署：内容仓推送 -> 本仓库重新构建 -> 推送到 heart 仓 deploy 分支的 MangoMesa/ 子目录。
-# 最终产物落点：https://isui.ren/MangoMesa/（isui.ren-heart@deploy:MangoMesa/）
-#
-# 由官方 .github/workflows/deploy.yml.example 改造：
-#   - CONTENT_REPOSITORY 改为 ArchivalEra/isui.ren-Blog
-#   - 内容仓 checkout token 改用 CONTENT_ACCESS_TOKEN（与主题仓已配 Secret 对齐）
-#   - Deploy 步骤替换为 SSH 跨仓推送 heart@deploy（HEART_DEPLOY_KEY）
+# RETIRED (2026-12-06): /MangoMesa/ 博客站已退役，/repo/ 已迁移至 ArchivalEra/isui.ren-heart。
+# 已停用 push / repository_dispatch / schedule 自动部署，仅保留空触发口防止误推覆盖 deploy 分支。
 
-name: Deploy
+name: Deploy (Retired)
 
 on:
-  # 代码变更。
-  push:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "rules/**"
-      - "README*.md"
-      - "*.md"
-  # 内容仓推送后由 trigger-build.yml 发来的事件。
-  repository_dispatch:
-    types: [content-updated]
-  # 手动触发；回滚时把 content_ref 填成旧的内容 SHA。
   workflow_dispatch:
     inputs:
       content_ref:
-        description: "内容仓 ref 或 commit SHA（留空使用 main）"
+        description: "已退役工作流（不再向 heart@deploy 推送）"
         required: false
         default: ""
-  # 兜底：repository_dispatch 事件偶尔会丢，每天重建一次保证最终一致。
-  schedule:
-    - cron: "17 4 * * *"
 
 # 并发控制：同一时间只允许一个部署流水线运行。
 concurrency:
@@ -51,7 +31,8 @@ env:
 
 jobs:
   deploy:
-    name: Build and deploy
+    if: false
+    name: Build and deploy (retired)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

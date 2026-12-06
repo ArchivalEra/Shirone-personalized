@@ -9,12 +9,12 @@
 
 | key | value | measured at | replay cmd |
 |---|---|---|---|
-| `core_seal` | `216cd38715abded2...` | 2026-12-05T15:41:25+0800 | `python3 zreflect/trust.py --verify-seal` |
-| `custom_pages` | **4** | 2026-12-05T15:41:25+0800 | `python3 -c "import os;print(sum(1 for _,_,fs in os.walk('shirones/pages') for f in fs if f.endswith('.astro')))"` |
-| `script_plugins` | **2** | 2026-12-05T15:41:25+0800 | `python3 -c "import os;print(sum(1 for f in os.listdir('shirones/scripts') if f.endswith(('.ts','.mts','.js','.mjs')) and not f.startswith('.')))"` |
-| `shirones_version` | **0.1.7** | 2026-12-05T15:41:25+0800 | `python3 -c "import json;print(json.load(open('package.json'))['dependencies']['shirones'])"` |
-| `theme_overrides` | **10** | 2026-12-05T15:41:25+0800 | `python3 -c "import os;print(sum(1 for d in ('src/components','src/layouts') for _,_,fs in os.walk(d) for f in fs if f.endswith(('.astro','.svelte'))))"` |
-| `workflows` | **4** | 2026-12-05T15:41:25+0800 | `python3 -c "import os;print(sum(1 for f in os.listdir('.github/workflows') if f.endswith(('.yml','.yaml'))))"` |
+| `core_seal` | `216cd38715abded2...` | 2026-12-06T08:46:39+0800 | `python3 zreflect/trust.py --verify-seal` |
+| `custom_pages` | **4** | 2026-12-06T08:46:39+0800 | `python3 -c "import os;print(sum(1 for _,_,fs in os.walk('shirones/pages') for f in fs if f.endswith('.astro')))"` |
+| `script_plugins` | **2** | 2026-12-06T08:46:39+0800 | `python3 -c "import os;print(sum(1 for f in os.listdir('shirones/scripts') if f.endswith(('.ts','.mts','.js','.mjs')) and not f.startswith('.')))"` |
+| `shirones_version` | **0.1.7** | 2026-12-06T08:46:39+0800 | `python3 -c "import json;print(json.load(open('package.json'))['dependencies']['shirones'])"` |
+| `theme_overrides` | **10** | 2026-12-06T08:46:39+0800 | `python3 -c "import os;print(sum(1 for d in ('src/components','src/layouts') for _,_,fs in os.walk(d) for f in fs if f.endswith(('.astro','.svelte'))))"` |
+| `workflows` | **4** | 2026-12-06T08:46:39+0800 | `python3 -c "import os;print(sum(1 for f in os.listdir('.github/workflows') if f.endswith(('.yml','.yaml'))))"` |
 
 6 facts.
 <!-- /AUTO:FACTS -->
