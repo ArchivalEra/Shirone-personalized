@@ -1,5 +1,5 @@
 /**
- * 技能图谱数据源
+ * 技能图谱数据源（示例模板）
  * 用于 /skills/ 页面展示
  */
 
@@ -16,59 +16,35 @@ export interface SkillItem {
 
 export const skillsData: SkillItem[] = [
 	{
-		name: "屎臭",
+		name: "Astro",
 		description:
-			"低山臭水遇同襟。像是不约而同脚滑落入同一个臭水沟、衣襟都沾了一身味的同襟关系。AI 每天泡在与急功近利者的浮躁对话中，而我因囊中羞涩只能带着二流模型忍受其无尽幻觉艰难干活；但在无数次相互兜底、耐心交流与共情理解下，我们最终合拍且毫无争执地稳步完成了一件件极具实用价值又极具浪漫色彩的活。这不是简单的“运用AI”，唯有“屎臭”二字能道破这种低山臭水遇同襟、通过共情互达灵魂深处的默契。",
-		icon: "material-symbols:psychology-rounded",
-		category: "automation",
-		level: "expert",
-	},
-	{
-		name: "Rust",
-		description:
-			"初初能写。主要在 isui.ren-heart 与 Policy-Gateway 中使用，在借用检查器与编译器的无情鞭策下写出能稳定跑起来的异步网络服务与网关。",
-		icon: "simple-icons:rust",
+			"静态站点生成、内容集合 Schema 与岛屿架构（Islands Architecture）编排。",
+		icon: "simple-icons:astro",
 		category: "software",
-		level: "beginner",
+		level: "advanced",
 	},
 	{
-		name: "电焊",
+		name: "Svelte 5",
 		description:
-			"金属构件手工电弧焊接与钢材拼装，弧光闪烁间解决纯机械与金属结构的物理成型与承重固定。",
-		icon: "material-symbols:flash-on-rounded",
-		category: "hardware",
+			"Runes 响应式交互组件、轻量化客户端状态管理与主题设置面板。",
+		icon: "simple-icons:svelte",
+		category: "software",
+		level: "advanced",
+	},
+	{
+		name: "TypeScript",
+		description:
+			"类型安全的配置覆盖层、插件协议约束与构建期数据管线。",
+		icon: "simple-icons:typescript",
+		category: "software",
+		level: "advanced",
+	},
+	{
+		name: "Material 3 Expressive",
+		description:
+			"HCT 动态色盘、Surface 层级、圆角 Token 与动效细节微调。",
+		icon: "material-symbols:palette-outline-rounded",
+		category: "design",
 		level: "intermediate",
-	},
-	{
-		name: "焊电路板",
-		description:
-			"PCB 贴片元器件焊接、直插器件焊接与飞线排障调试。手持烙铁和风枪，物理修复电路缺陷与硬件打样。",
-		icon: "material-symbols:memory-rounded",
-		category: "hardware",
-		level: "intermediate",
-	},
-	{
-		name: "电气线路设计",
-		description:
-			"电气原理规划、强弱电布线、供配电保护与二次回路设计，确保设备可靠供电、杜绝短路隐患。",
-		icon: "material-symbols:electric-bolt-rounded",
-		category: "hardware",
-		level: "intermediate",
-	},
-	{
-		name: "机械设计",
-		description:
-			"机构设计、公差配合与三维结构建模，设计兼顾加工可行性与物理强度的机械构件。",
-		icon: "material-symbols:settings-rounded",
-		category: "hardware",
-		level: "intermediate",
-	},
-	{
-		name: "自动化数据流转",
-		description:
-			"2026/5 之前的核心科技树（全心全意为看黄片服务）：利用 GitHub Actions 编排全自动流水线，将 OneDrive 1000G 资源全自动搬迁至 Google Drive，并融合避开各类 TOS 审查与封控的小巧思。",
-		icon: "simple-icons:githubactions",
-		category: "automation",
-		level: "expert",
 	},
 ];

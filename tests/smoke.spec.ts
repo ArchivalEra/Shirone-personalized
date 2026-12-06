@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { siteConfig } from "../shirones/config/siteConfig.ts";
+
+const rawBase = siteConfig.base ?? "/";
+const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+const route = (path = "") => `${base}${path.replace(/^\/+/, "")}`;
 
 test.describe("Shirone package-mode smoke checks", () => {
 	test("home mixed feed renders posts & moments, rainbow bio, fixed theme, zero Bahnhof UI, and SVG icons", async ({
@@ -17,23 +22,24 @@ test.describe("Shirone package-mode smoke checks", () => {
 		});
 		page.on("pageerror", (err) => pageErrors.push(err.message));
 
-		await page.goto("/MangoMesa/");
+		await page.goto(route());
 		await page.waitForSelector("#post-list");
 
 		const feedMoments = await page.locator(".m3-feed-moment-card").count();
 		expect(feedMoments).toBeGreaterThan(0);
 
-		const hasRainbowBio = await page.locator(".m3-profile__bio.bio-rainbow").count();
+		const hasRainbowBio = await page
+			.locator(".m3-profile__bio.bio-rainbow")
+			.count();
 		expect(hasRainbowBio).toBe(1);
 
-		// Bahnhof UI hacks were retired cleanly.
 		await expect(page.locator(".m3-profile__shuttle-capsule")).toHaveCount(0);
 
-		// Profile SVG icons render non-empty vector paths (fa6 -> fa7 mapped).
-		const profileSvgPaths = await page.locator(".m3-profile__links svg path").count();
+		const profileSvgPaths = await page
+			.locator(".m3-profile__links svg path")
+			.count();
 		expect(profileSvgPaths).toBeGreaterThan(0);
 
-		// Fixed themeColor keeps configured hue (85) and hides display color controls.
 		const hue = await page.evaluate(() =>
 			document.documentElement.style.getPropertyValue("--hue").trim(),
 		);
@@ -50,25 +56,25 @@ test.describe("Shirone package-mode smoke checks", () => {
 		const pageErrors: string[] = [];
 		page.on("pageerror", (err) => pageErrors.push(err.message));
 
-		await page.goto("/MangoMesa/");
+		await page.goto(route());
 		await page.waitForSelector("#swup-container");
 
-		// Navigate directly to dynamic-svg + strip-first-h1 post
-		await page.goto("/MangoMesa/posts/持续训练的反力工skill/");
-		await expect(page.locator('svg[data-dynamic-svg="true"]').first()).toBeVisible();
+		await page.goto(route("posts/welcome-to-shirone/"));
+		await expect(
+			page.locator('svg[data-dynamic-svg="true"]').first(),
+		).toBeVisible();
 		await expect(page.locator("h1")).toHaveCount(1);
 
-		// Client navigation to projects & games
-		await page.goto("/MangoMesa/projects/");
+		await page.goto(route("projects/"));
 		await expect(page.locator(".projects-section")).toBeVisible();
 
-		await page.goto("/MangoMesa/games/");
+		await page.goto(route("games/"));
 		await expect(page.locator(".steam-recent")).toBeVisible();
 
-		await page.goto("/MangoMesa/moments/");
+		await page.goto(route("moments/"));
 		await expect(page.locator(".moment-card").first()).toBeVisible();
 
-		await page.goto("/MangoMesa/devices/");
+		await page.goto(route("devices/"));
 		await expect(page.locator(".device-card").first()).toBeVisible();
 
 		expect(pageErrors).toEqual([]);

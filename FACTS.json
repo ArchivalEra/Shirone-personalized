@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated": "2026-12-06T08:46:39+0800",
+ "generated": "2026-12-06T21:53:05+0800",
  "_why": "事实台账：每条 = 一个测出来的值 + 复跑命令 + 出处。别手改，跑 zreflect/facts.py。",
  "facts": {
   "shirones_version": {
    "value": "0.1.7",
    "cmd": "python3 -c \"import json;print(json.load(open('package.json'))['dependencies']['shirones'])\"",
    "source": "package.json",
-   "measured_at": "2026-12-06T08:46:39+0800",
+   "measured_at": "2026-12-06T21:53:05+0800",
    "first_seen": "2026-12-05",
    "note": "Declared shirones npm package version in package.json"
   },
@@ -15,7 +15,7 @@
    "value": 2,
    "cmd": "python3 -c \"import os;print(sum(1 for f in os.listdir('shirones/scripts') if f.endswith(('.ts','.mts','.js','.mjs')) and not f.startswith('.')))\"",
    "source": "shirones/scripts/",
-   "measured_at": "2026-12-06T08:46:39+0800",
+   "measured_at": "2026-12-06T21:53:05+0800",
    "first_seen": "2026-12-05",
    "note": "Official shirones plugin scripts registered at Astro setup"
   },
@@ -23,7 +23,7 @@
    "value": 4,
    "cmd": "python3 -c \"import os;print(sum(1 for _,_,fs in os.walk('shirones/pages') for f in fs if f.endswith('.astro')))\"",
    "source": "shirones/pages/",
-   "measured_at": "2026-12-06T08:46:39+0800",
+   "measured_at": "2026-12-06T21:53:05+0800",
    "first_seen": "2026-12-05",
    "note": "Custom route replacement pages under shirones/pages/"
   },
@@ -31,23 +31,23 @@
    "value": 10,
    "cmd": "python3 -c \"import os;print(sum(1 for d in ('src/components','src/layouts') for _,_,fs in os.walk(d) for f in fs if f.endswith(('.astro','.svelte'))))\"",
    "source": "src/",
-   "measured_at": "2026-12-06T08:46:39+0800",
+   "measured_at": "2026-12-06T21:53:05+0800",
    "first_seen": "2026-12-05",
    "note": "Minimal component and layout overrides in src/components and src/layouts"
   },
   "workflows": {
-   "value": 4,
+   "value": 3,
    "cmd": "python3 -c \"import os;print(sum(1 for f in os.listdir('.github/workflows') if f.endswith(('.yml','.yaml'))))\"",
    "source": ".github/workflows/",
-   "measured_at": "2026-12-06T08:46:39+0800",
-   "first_seen": "2026-12-05",
+   "measured_at": "2026-12-06T21:53:05+0800",
+   "first_seen": "2026-12-06",
    "note": "GitHub Actions workflow files"
   },
   "core_seal": {
    "value": "216cd38715abded2f2b587200260b24aa2090c2f5fffdcbeda8bd2e4a52dd934",
    "cmd": "python3 zreflect/trust.py --verify-seal",
    "source": "seal",
-   "measured_at": "2026-12-06T08:46:39+0800",
+   "measured_at": "2026-12-06T21:53:05+0800",
    "first_seen": "2026-12-05",
    "note": "共享核心双层 SHA-256 Merkle 根（由 trust.py --verify-seal 复跑验证）"
   }

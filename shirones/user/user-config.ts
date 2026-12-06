@@ -1,35 +1,8 @@
 /**
- * 用户配置覆盖层（由 `pnpm content:sync` 生成，请勿手工编辑）。
+ * 个性化配置覆盖层（基于 `shirones` 包默认配置深度合并）。
  *
- * 内容来自内容仓的以下文件，改配置请改那边：
- * - config/site.yaml
- * - config/permalink.yaml
- * - config/profile.yaml
- * - config/license.yaml
- * - config/expressive-code.yaml
- * - config/announcement.yaml
- * - config/post-list.yaml
- * - config/article.yaml
- * - config/comment.yaml
- * - config/context-menu.yaml
- * - config/fab.yaml
- * - config/sidebar.yaml
- * - config/footer.yaml
- * - config/image-bloom.yaml
- * - config/skills.yaml
- * - config/projects.yaml
- * - config/timeline.yaml
- * - config/devices.yaml
- * - config/games.yaml
- * - config/music.yaml
- * - config/anime.yaml
- * - config/font.yaml
- * - config/llms.yaml
- * - config/umami.yaml
- * - config/nav-bar.yaml
- *
- * 每个领域的类型标注让 `tsc` 直接校验用户配置：拼错的键、越界的枚举、填错的类型
- * 都会在这里报错，错误信息里的行号可以对回上面的 YAML 文件。
+ * 这里保留本分支的 M3E 视觉与布局定制（固定主题色 hue=85 vibrant、居中顶栏、
+ * 混合信息流首页、双栏侧边栏等），同时保持纯模板化示例数据，不含个人隐私或私域端点。
  */
 
 import type { AnimeConfig } from "shirones/types/animeConfig.ts";
@@ -55,24 +28,17 @@ import type { SkillsConfig } from "shirones/types/skillsConfig.ts";
 import type { TimelineConfig } from "shirones/types/timelineConfig.ts";
 import type { UmamiConfig } from "shirones/types/umamiConfig.ts";
 
-/**
- * 用户只需要写想改的键，因此每个领域都按「深度可选」校验。
- *
- * 数组保持原类型不放宽：清单类配置（侧栏 widget、社交链接）的覆盖语义是整体替换，
- * 半个元素没有意义，而且保留完整类型才能让判别联合的 `type` 字段继续生效。
- */
 type DeepPartial<T> = T extends readonly unknown[]
 	? T
 	: T extends object
 		? { [K in keyof T]?: DeepPartial<T[K]> }
 		: T;
 
-// config/site.yaml
 const site: DeepPartial<SiteConfig> = {
-	site: "https://isui.ren/",
-	base: "/MangoMesa/",
-	title: "isui.ren",
-	subtitle: "Mango Mesa",
+	site: "https://shirone.mysqil.com/",
+	base: "/",
+	title: "Shirone Personalized",
+	subtitle: "Material 3 Expressive Frontend Branch",
 	lang: "zh_CN",
 	timeZone: "Asia/Shanghai",
 	topAppBar: {
@@ -88,17 +54,13 @@ const site: DeepPartial<SiteConfig> = {
 	},
 	banner: {
 		src: {
-			desktop: [
-				"../shirones/assets/images/banner/desktop/1.png",
-			],
-			mobile: [
-				"../shirones/assets/images/banner/mobile/1.png",
-			],
+			desktop: ["assets/images/banner/desktop/1.webp"],
+			mobile: ["assets/images/banner/mobile/1.webp"],
 		},
 		homeText: {
 			enable: true,
-			title: "isui.ren",
-			subtitle: "Mango Mesa",
+			title: "Shirone Personalized",
+			subtitle: "Material 3 Expressive · Package Mode · Plugin Showcase",
 			typewriter: {
 				enable: false,
 				speed: 100,
@@ -118,69 +80,58 @@ const site: DeepPartial<SiteConfig> = {
 	},
 };
 
-// config/permalink.yaml
 const permalink: DeepPartial<PermalinkConfig> = {
 	enable: false,
 	format: "%postname%",
 };
 
-// config/profile.yaml
 const profile: DeepPartial<ProfileConfig> = {
-	avatar: "../shirones/assets/images/avatar.jpg",
-	name: "ArchivalEra",
-	bio: "<----AUTO:INTRODUCTION---->",
+	avatar: "assets/images/demo-avatar.webp",
+	name: "Shirone Personalized",
+	bio: "Material 3 Expressive · Package Mode · Plugin Showcase",
 	links: [
 		{
-			name: "GitHub",
+			name: "Shirone-personalized",
 			icon: "fa7-brands:github",
-			url: "https://github.com/ArchivalEra",
+			url: "https://github.com/ArchivalEra/Shirone-personalized",
 		},
 		{
-			name: "Bilibili",
-			icon: "fa7-brands:bilibili",
-			url: "https://space.bilibili.com/248600523",
+			name: "My-Shirone-Plugins",
+			icon: "material-symbols:extension-outline-rounded",
+			url: "https://github.com/ArchivalEra/My-Shirone-Plugins",
 		},
 		{
-			name: "Email",
-			icon: "material-symbols:mail-outline-rounded",
-			url: "mailto:i@isui.ren",
-		},
-		{
-			name: "Telegram",
-			icon: "fa7-brands:telegram",
-			url: "https://t.me/archivalera",
+			name: "Upstream Shirone",
+			icon: "material-symbols:palette-outline-rounded",
+			url: "https://github.com/LyraVoid/Shirone",
 		},
 	],
 };
 
-// config/license.yaml
 const license: DeepPartial<LicenseConfig> = {
 	enable: true,
 	name: "CC BY-NC-SA 4.0",
 	url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
 };
 
-// config/expressive-code.yaml
 const expressiveCode: DeepPartial<ExpressiveCodeConfig> = {
 	theme: "github-dark",
 	lightTheme: "github-light",
 	darkTheme: "github-dark",
 };
 
-// config/announcement.yaml
 const announcement: DeepPartial<AnnouncementConfig> = {
 	title: "",
-	content: "The only way to do great work is to love what you do.",
+	content: "Built on shirones npm package mode with modular plugins.",
 	closable: true,
 	link: {
 		enable: true,
 		text: "GitHub",
-		url: "https://github.com",
+		url: "https://github.com/ArchivalEra/Shirone-personalized",
 		external: true,
 	},
 };
 
-// config/post-list.yaml
 const postList: DeepPartial<PostListConfig & { mixedFeed?: boolean }> = {
 	pageSize: 8,
 	mixedFeed: true,
@@ -191,7 +142,6 @@ const postList: DeepPartial<PostListConfig & { mixedFeed?: boolean }> = {
 	},
 };
 
-// config/article.yaml
 const article: DeepPartial<ArticleConfig> = {
 	lastUpdated: {
 		enable: true,
@@ -214,40 +164,16 @@ const article: DeepPartial<ArticleConfig> = {
 	},
 };
 
-// config/comment.yaml
 const comment: DeepPartial<CommentConfig> = {
-	enable: true,
-	provider: "giscus",
-	lazy: false,
-	giscus: {
-		repo: "ArchivalEra/isui.ren-Blog-discussion",
-		repoId: "R_kgDOUOGRWw",
-		category: "Announcements",
-		categoryId: "DIC_kwDOUOGRW84DE22u",
-		mapping: "pathname",
-		strict: false,
-		reactionsEnabled: true,
-		emitMetadata: false,
-		inputPosition: "top",
-		theme: {
-			light: "light",
-			dark: "transparent_dark",
-		},
-		lang: "zh-CN",
-	},
+	enable: false,
+	provider: "none",
 };
 
-// config/context-menu.yaml
 const contextMenu: DeepPartial<ContextMenuConfig> = {
 	enable: true,
-	actions: [
-		"copySelection",
-		"backToTop",
-		"sharePageLink",
-	],
+	actions: ["copySelection", "backToTop", "sharePageLink"],
 };
 
-// config/fab.yaml
 const fab: DeepPartial<FabConfig> = {
 	enable: true,
 	align: "end",
@@ -260,49 +186,31 @@ const fab: DeepPartial<FabConfig> = {
 		{
 			type: "top",
 			enable: true,
-			devices: [
-				"mobile",
-				"tablet",
-				"desktop",
-			],
+			devices: ["mobile", "tablet", "desktop"],
 		},
 		{
 			type: "toc",
 			enable: true,
-			devices: [
-				"mobile",
-				"tablet",
-			],
-			pages: [
-				"post",
-			],
+			devices: ["mobile", "tablet"],
+			pages: ["post"],
 			depth: 3,
 			closeOnSelect: true,
 		},
 		{
 			type: "comment",
-			enable: true,
-			devices: [
-				"mobile",
-				"tablet",
-			],
-			pages: [
-				"post",
-			],
+			enable: false,
+			devices: ["mobile", "tablet"],
+			pages: ["post"],
 		},
 		{
 			type: "home",
 			enable: true,
-			devices: [
-				"mobile",
-				"tablet",
-			],
+			devices: ["mobile", "tablet"],
 			onlySubPages: true,
 		},
 	],
 };
 
-// config/sidebar.yaml
 const sidebar: DeepPartial<SidebarConfig> = {
 	enable: true,
 	arrangement: "dual",
@@ -315,16 +223,14 @@ const sidebar: DeepPartial<SidebarConfig> = {
 		},
 		{
 			type: "music",
-			enable: true,
+			enable: false,
 			slot: "top",
 		},
 		{
 			type: "announcement",
 			enable: false,
 			slot: "top",
-			pages: [
-				"home",
-			],
+			pages: ["home"],
 		},
 		{
 			type: "categories",
@@ -343,12 +249,7 @@ const sidebar: DeepPartial<SidebarConfig> = {
 			enable: true,
 			slot: "top",
 			column: "secondary",
-			pages: [
-				"home",
-				"archive",
-				"categories",
-				"tags",
-			],
+			pages: ["home", "archive", "categories", "tags"],
 		},
 		{
 			type: "calendar",
@@ -361,19 +262,15 @@ const sidebar: DeepPartial<SidebarConfig> = {
 			enable: true,
 			slot: "sticky",
 			column: "secondary",
-			pages: [
-				"post",
-			],
+			pages: ["post"],
 		},
 	],
 };
 
-// config/footer.yaml
 const footer: DeepPartial<FooterConfig> = {
 	enable: false,
 };
 
-// config/image-bloom.yaml
 const imageBloom: DeepPartial<ImageBloomConfig> = {
 	enable: true,
 	blurRadius: 20,
@@ -381,29 +278,22 @@ const imageBloom: DeepPartial<ImageBloomConfig> = {
 	transitionDuration: 300,
 };
 
-// config/skills.yaml
 const skills: DeepPartial<SkillsConfig> = {
 	enable: true,
 	categories: [
 		{
 			key: "software",
-			label: "软件开发",
+			label: "软件工程",
 			icon: "material-symbols:terminal-rounded",
 		},
 		{
-			key: "hardware",
-			label: "工程与硬件",
-			icon: "material-symbols:precision-manufacturing-rounded",
-		},
-		{
-			key: "automation",
-			label: "自动化与数据流转",
-			icon: "material-symbols:cloud-sync-rounded",
+			key: "design",
+			label: "设计系统",
+			icon: "material-symbols:palette-outline-rounded",
 		},
 	],
 };
 
-// config/projects.yaml
 const projects: DeepPartial<ProjectsConfig> = {
 	enable: true,
 	categories: [
@@ -413,24 +303,13 @@ const projects: DeepPartial<ProjectsConfig> = {
 			icon: "material-symbols:palette-outline-rounded",
 		},
 		{
-			key: "app",
-			label: "应用",
-			icon: "material-symbols:apps-rounded",
-		},
-		{
 			key: "tool",
-			label: "工具",
+			label: "插件与工具",
 			icon: "material-symbols:build-outline-rounded",
-		},
-		{
-			key: "discovered",
-			label: "自动收录",
-			icon: "material-symbols:travel-explore-rounded",
 		},
 	],
 };
 
-// config/timeline.yaml
 const timeline: DeepPartial<TimelineConfig> = {
 	enable: true,
 	categories: [
@@ -444,21 +323,10 @@ const timeline: DeepPartial<TimelineConfig> = {
 			label: "项目",
 			icon: "material-symbols:code-rounded",
 		},
-		{
-			key: "career",
-			label: "经历",
-			icon: "material-symbols:work-rounded",
-		},
-		{
-			key: "life",
-			label: "生活",
-			icon: "material-symbols:favorite-rounded",
-		},
 	],
 	order: "desc",
 };
 
-// config/devices.yaml
 const devices: DeepPartial<DevicesConfig> = {
 	enable: true,
 	categories: [
@@ -466,92 +334,38 @@ const devices: DeepPartial<DevicesConfig> = {
 			key: "desk",
 			label: "桌面工作站",
 			icon: "material-symbols:desktop-windows-outline-rounded",
-			description: "生产力与开发主力工作台",
+			description: "主力开发环境示例",
 		},
 		{
 			key: "mobile",
 			label: "移动便携",
 			icon: "material-symbols:phone-iphone",
-			description: "随身电子设备与便携数码",
-		},
-		{
-			key: "audio",
-			label: "影音音频",
-			icon: "material-symbols:headphones-rounded",
-			description: "耳机、音响与音频器材",
-		},
-		{
-			key: "peripheral",
-			label: "外设配件",
-			icon: "material-symbols:keyboard-outline-rounded",
-			description: "键盘、鼠标与桌面配件",
+			description: "移动调试与预览设备示例",
 		},
 	],
 };
 
-// config/games.yaml
 const games: DeepPartial<GamesConfig> = {
 	enable: true,
 };
 
-// config/music.yaml
 const music: DeepPartial<MusicConfig> = {
-	enable: true,
-	provider: "mixed",
+	enable: false,
+	provider: "local",
 	defaultVolume: 0.7,
 	defaultMode: "sequence",
-	meting: {
-		server: "netease",
-		type: "playlist",
-		id: "1983391647",
-	},
 };
 
-// config/anime.yaml
 const anime: DeepPartial<AnimeConfig> = {
 	enable: true,
 	source: {
-		kind: "snapshot",
-		provider: "bilibili",
-		file: "bilibili.json",
-		fetchOnDev: true,
+		kind: "local",
 	},
 	fallback: {
 		kind: "local",
 	},
-	providers: {
-		bangumi: {
-			enable: false,
-			userId: "",
-			request: {
-				pageSize: 30,
-				maxItems: 300,
-				minDelayMs: 300,
-			},
-		},
-		bilibili: {
-			enable: true,
-			vmid: "248600523",
-			sessdataEnv: "BILI_SESSDATA",
-			cover: {
-				mode: "local",
-				useWebp: true,
-			},
-			request: {
-				pageSize: 30,
-				maxItems: 300,
-				minDelayMs: 300,
-			},
-		},
-	},
-	snapshot: {
-		directory: "shirones/config/data/anime-snapshots",
-		staleAfterDays: 30,
-		keepLastValid: true,
-	},
 };
 
-// config/font.yaml
 const font: DeepPartial<FontConfig> = {
 	mode: "custom",
 	fontFamilies: [
@@ -577,11 +391,7 @@ const font: DeepPartial<FontConfig> = {
 					style: "normal",
 				},
 			],
-			fallback: [
-				"ui-sans-serif",
-				"system-ui",
-				"sans-serif",
-			],
+			fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 			display: "swap",
 			preload: false,
 		},
@@ -597,10 +407,7 @@ const font: DeepPartial<FontConfig> = {
 					style: "normal",
 				},
 			],
-			fallback: [
-				"system-ui",
-				"sans-serif",
-			],
+			fallback: ["system-ui", "sans-serif"],
 			display: "swap",
 			preload: false,
 		},
@@ -621,82 +428,47 @@ const font: DeepPartial<FontConfig> = {
 					style: "italic",
 				},
 			],
-			fallback: [
-				"ui-monospace",
-				"monospace",
-			],
+			fallback: ["ui-monospace", "monospace"],
 			display: "swap",
 			preload: false,
 		},
 	],
 };
 
-// config/llms.yaml
 const llms: DeepPartial<LlmsConfig> = {
 	enable: true,
 	generateFull: true,
 };
 
-// config/umami.yaml
 const umami: DeepPartial<UmamiConfig> = {
-	enable: true,
-	shareUrl: "https://cloud.umami.is/analytics/eu/share/BywgdGzJ6ra6T7Pb",
-	websiteId: "d631deee-65eb-49f6-877b-d8cbd5be6573",
-	scriptUrl: "https://cloud.umami.is/script.js",
+	enable: false,
+	shareUrl: "",
+	websiteId: "",
+	scriptUrl: "",
 };
 
-// config/nav-bar.yaml
 const navBar: NavBarConfigOverride = {
 	links: [
-		{
-			preset: "Home",
-		},
-		{
-			preset: "Archive",
-		},
-		{
-			preset: "Moments",
-		},
-		{
-			preset: "Albums",
-		},
-		{
-			name: "Bahnhof",
-			icon: "material-symbols:train-outline-rounded",
-			url: "https://isui.ren/Bahnhof/",
-			external: true,
-		},
-		{
-			preset: "Compass",
-		},
+		{ preset: "Home" },
+		{ preset: "Archive" },
+		{ preset: "Moments" },
+		{ preset: "Albums" },
+		{ preset: "Compass" },
 		{
 			name: "更多",
 			icon: "material-symbols:apps-rounded",
 			children: [
-				{
-					preset: "Anime",
-				},
-				{
-					preset: "Timeline",
-				},
-				{
-					preset: "Projects",
-				},
-				{
-					preset: "Devices",
-				},
-				{
-					preset: "Skills",
-				},
-				{
-					preset: "About",
-				},
+				{ preset: "Anime" },
+				{ preset: "Timeline" },
+				{ preset: "Projects" },
+				{ preset: "Devices" },
+				{ preset: "Skills" },
+				{ preset: "About" },
 			],
 		},
 	],
 };
 
-/** 领域名 -> 该领域的用户覆盖值（仅包含用户显式声明的键）。 */
 export const userConfigOverrides: Readonly<Record<string, unknown>> = {
 	site,
 	permalink,
@@ -725,31 +497,4 @@ export const userConfigOverrides: Readonly<Record<string, unknown>> = {
 	navBar,
 };
 
-/** 本次生成消费了内容仓中的哪些文件，用于溯源与错误提示。 */
-export const userConfigSources: readonly string[] = [
-	"config/site.yaml",
-	"config/permalink.yaml",
-	"config/profile.yaml",
-	"config/license.yaml",
-	"config/expressive-code.yaml",
-	"config/announcement.yaml",
-	"config/post-list.yaml",
-	"config/article.yaml",
-	"config/comment.yaml",
-	"config/context-menu.yaml",
-	"config/fab.yaml",
-	"config/sidebar.yaml",
-	"config/footer.yaml",
-	"config/image-bloom.yaml",
-	"config/skills.yaml",
-	"config/projects.yaml",
-	"config/timeline.yaml",
-	"config/devices.yaml",
-	"config/games.yaml",
-	"config/music.yaml",
-	"config/anime.yaml",
-	"config/font.yaml",
-	"config/llms.yaml",
-	"config/umami.yaml",
-	"config/nav-bar.yaml",
-];
+export const userConfigSources: readonly string[] = [];

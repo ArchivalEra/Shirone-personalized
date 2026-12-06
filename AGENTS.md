@@ -9,9 +9,9 @@
 
 ## Layout
 
-- `shirones/config/` — base theme TypeScript config modules reading compiled YAML overrides from `shirones/user/user-config.ts`.
-- `shirones/config/data/` — materialized data modules (`friends.ts`, `projects.ts`, `skills.ts`, `games.ts`, etc.).
-- `shirones/content/` — materialized posts, moments, spec, and series collections.
+- `shirones/config/` — base theme TypeScript config modules reading overrides from `shirones/user/user-config.ts`.
+- `shirones/config/data/` — showcase data modules (`friends.ts`, `projects.ts`, `skills.ts`, `games.ts`, etc.).
+- `shirones/content/` — sample posts, moments, spec, and series collections.
 - `shirones/scripts/` — official Shirone plugin scripts (`api.markdown.*`, `api.routes.*`, `api.icons.scan`).
 - `shirones/pages/` & `shirones/components/` — route replacements registered via `api.routes.replace(...)`.
 - `src/components/` & `src/layouts/` — minimal mirrored theme component/layout overrides.
@@ -19,8 +19,8 @@
 
 ## Rules & Workflow
 
-- Use `pnpm` exclusively (`only-allow pnpm`); external content lives in `CONTENT_DIR` (`ArchivalEra/isui.ren-Blog`) and syncs via `pnpm content:sync` or `pnpm content:watch`.
+- Use `pnpm` exclusively (`only-allow pnpm`); by default the repo runs in self-contained `local` mode (optional `CONTENT_DIR` syncs via `pnpm content:sync`).
 - Do not fork upstream theme core files back into `src/`; customize via `shirones/scripts/`, `shirones/pages/`, or narrow component overrides.
 - Persistent Swup shell components must rebind on `content:replace` / `page:view` and clean up listeners/timers on unmount; pure-SSR paths use `astro-icon`.
-- Run `pnpm plugins:build`, `pnpm content:sync`, `pnpm exec astro check`, `pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages`, `pnpm build`, and `python3 zreflect/registry.py --run commit` before committing changes.
-- Remotes: `origin` (`ArchivalEra/Shirone-personalized`), `fork` (`ArchivalEra/Shirone`), `upstream` (`LyraVoid/Shirone`). Einfacht configuration lives in `knobs.json`, `ANCHORS.json`, `secrets.json`, `PRINCIPLES.md`, `STATE.md`, `HISTORY/`, `questions/`, and `reflect-local/`.
+- Run `pnpm plugins:build`, `pnpm exec astro check`, `pnpm exec biome ci ./src ./shirones/scripts ./shirones/pages`, `pnpm build`, and `python3 zreflect/registry.py --run commit` before committing changes.
+- Remotes: `origin` (`ArchivalEra/Shirone-personalized`), `upstream` (`LyraVoid/Shirone`). Einfacht configuration lives in `knobs.json`, `ANCHORS.json`, `secrets.json`, `PRINCIPLES.md`, `STATE.md`, `HISTORY/`, `questions/`, and `reflect-local/`.

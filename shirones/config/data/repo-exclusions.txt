@@ -1,27 +1,2 @@
-# 不上项目页的仓库：一行一个名字，# 之后是注释。
-#
-# 构建期探测器列出该账号全部公开仓库，减去这里的名字，就是项目页自动收录的范围。
-# 排除按**名字**而不是模式，所以藏掉一个仓不会顺手藏掉它的邻居。
-#
-# 默认只挡 profile README 仓——它是主页，不是一个项目。
-ArchivalEra
-
-# ── 2026-10-03 清理：同项目重复与非项目仓库 ──
-# 上游 fork：uTLS-Gone 已代表该项目
-utls
-# 项目前身仓：README 已指向 Clouddrive-as-Origin
-Onedrive-as-Origin
-# 一代目网页播放器：由 Clouddrive-as-Origin / Mellow-Player 接棒
-omp_for_cloudflare_worker-20260707
-# 评论区后端（Giscus Discussions），不是项目
-isui.ren-Blog-discussion
-# 个人环境配置杂物，不上展台
-my-themes-on-linux
-vps-related
-
-# ── 2026-10-04：Octave-Full-Wasm 构建的依赖 fork（不是展台项目）──
-gl4es
-OpenBLAS
-rapidjson
-octave
-SuiteSparse
+# Repositories to exclude when using @shirone-plugins/repo-inventory auto-discovery.
+# One repository name per line; lines starting with # are comments.

@@ -27,23 +27,22 @@ function resolveMellowEngineUrl() {
 }
 
 const lang = siteConfig.lang ?? "zh_CN";
+const activityEndpoint = process.env.WHAT_IM_DOING_ENDPOINT?.trim();
 
 export default defineConfig({
 	integrations: [
-		whatImDoing({
-			endpoint: "https://api.mango-mesa.ccwu.cc/activity",
-			routeFilter: ["/MangoMesa"],
-		}),
+		...(activityEndpoint
+			? [
+					whatImDoing({
+						endpoint: activityEndpoint,
+					}),
+				]
+			: []),
 		mellowPlayer({
 			engine: "auto",
 			engineUrl: resolveMellowEngineUrl(),
 			diagnostics: true,
 			labels: getDefaultPlayerLabels(lang),
-			routeFilter: ["/MangoMesa"],
-			ticket: {
-				endpoint: "/api/mp-ticket",
-				hosts: ["cdn-oracle.isui.ren"],
-			},
 		}),
 		shirones(),
 	],

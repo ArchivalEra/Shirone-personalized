@@ -2,7 +2,7 @@
   "name": "shirone-personalized",
   "type": "module",
   "version": "2.0.5",
-  "description": "Personalized blog build for isui.ren/MangoMesa running on shirones npm package + My-Shirone-Plugins",
+  "description": "Personalized Material 3 Expressive frontend branch and style playground running on shirones npm package + My-Shirone-Plugins",
   "license": "MIT",
   "private": true,
   "scripts": {
